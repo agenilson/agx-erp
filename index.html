@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A1A3A">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AGX Engenharia ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3F5F9,#0A101C);--card:light-dark(#FFFFFF,#121A2B);--ink:light-dark(#0A1A3A,#E6EBF4);--mut:light-dark(#566175,#9CA8BE);--line:light-dark(#DCE1EA,#25314A);--navy:light-dark(#0A1A3A,#1B2C52);--blue:light-dark(#1F6BFF,#6A9DFF);--sub:light-dark(#E7EFFF,#172848);--subink:light-dark(#0F3FA8,#B9CFFF);--ok:light-dark(#0D7A48,#4CC38A);--bad:light-dark(#B42318,#FF8A80);--warn:light-dark(#9A5B00,#F2B14C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.1}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+input,select{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;font-size:16px;width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0A1A3A;color:#fff}
+.hd{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;align-items:center;gap:12px}
+.brand b{display:block;font:700 20px/1 Sora,sans-serif;letter-spacing:.04em}
+.brand span{font-size:10px;letter-spacing:.42em;color:#AEB8CC}
+nav{max-width:1240px;margin:0 auto;padding:10px 12px 0;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#C5CEDF;text-decoration:none;padding:10px 12px 12px;font-size:15px;font-weight:500;border-bottom:3px solid transparent}
+nav a[aria-current]{color:#fff;border-color:#4D8BFF}
+#st{margin-left:auto;font-size:12px;color:#AEB8CC}
+</style>
+<header>
+<div class="hd">
+<svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" fill="#fff"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" stroke="#0A1A3A" stroke-width="3" paint-order="stroke"/></svg>
+<div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
+<span id="st">Carregando…</span>
+
+</div>
+<nav aria-label="Módulos">
+<a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#composicoes">Composições</a><a href="#financeiro">Financeiro</a><a href="#fisico">Físico-financeiro</a><a href="#config">Configurações</a>
+</nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.top h1{font-size:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi p{margin:0;font-size:13px;color:var(--mut)}
+.kpi strong{display:block;font:600 21px/1.2 Sora,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row label{flex:1 1 160px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.mut{color:var(--mut);font-size:13px}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--sub);color:var(--subink)}
+.bar{height:10px;border-radius:99px;background:var(--sub);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:99px}
+.bar.pv i{background:var(--mut);opacity:.55}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btnlike{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;font-size:16px;color:var(--ink)}
+.empty{text-align:center;padding:36px 16px;color:var(--mut)}
+</style>
+<main id="app" aria-live="polite"><p class="empty">Carregando…</p></main>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--mut);text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle;font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+.sheet input,.sheet select{height:36px}
+.sheet tr.sh td{font-size:11px;font-weight:600;color:var(--mut);padding:6px;background:light-dark(#F7F9FC,#0E1626);white-space:nowrap}
+.sheet td.num{white-space:nowrap;color:var(--mut);font-size:13px}
+tr.l1 td{background:var(--navy);color:#fff;font-weight:600}
+tr.l1 input{background:transparent;border-color:transparent;color:#fff;font-weight:600}
+tr.l2 td{background:var(--sub);color:var(--subink);font-weight:600}
+tr.l2 input{background:transparent;border-color:transparent;color:var(--subink);font-weight:600}
+tr.l1 td.num{color:#fff;font-size:14px}tr.l2 td.num{color:var(--subink);font-size:14px}
+.ac{display:flex;gap:2px;flex-wrap:nowrap}
+.ac button{white-space:nowrap}
+.ac button{min-height:34px;width:34px;padding:0;font-size:15px;border-radius:8px}
+tr.l1 .ac button{background:transparent;color:#fff;border-color:#3A4A6B}
+.w-d{min-width:220px}.w-u{width:128px}.w-q{width:96px}.w-p{width:120px}.w-t{width:130px}.w-pc{width:92px}
+.sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px 20px;margin-top:12px}
+.sum div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0}
+.sum b{font-variant-numeric:tabular-nums}
+.ri{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 12px;min-height:44px;font-weight:400;font-size:14px;line-height:1.35;font-family:Arial,Helvetica,sans-serif;background:var(--card)}
+.ri:hover,.ri:focus-visible{background:var(--sub)}
+.lk{min-height:30px;padding:0 6px;border:0;background:none;color:var(--blue);text-decoration:underline;font-weight:500}
+.drop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;box-shadow:0 8px 24px rgba(10,26,58,.18)}
+.drop:empty{display:none}
+.sheet input[data-f=d]{min-width:220px}
+.sheet select[data-f=src]{min-width:104px}.sheet select[data-f=u]{min-width:92px}
+.sheet td{position:relative}
+#ac{position:fixed;z-index:50;overscroll-behavior:contain;width:min(560px,92vw);background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(10,26,58,.2)}
+.sheet input[data-f=q],.sheet input[data-f=mat],.sheet input[data-f=mo]{min-width:86px}.sheet input[data-f=cod]{min-width:80px}
+.sheet input[data-f=d],.sheet td.dsc{font-family:Arial,Helvetica,sans-serif;text-transform:uppercase}
+.paper{background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;width:100%;min-width:720px;max-width:900px;margin:0 auto;padding:36px 40px;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.paper table{font-size:11px}.paper th{color:#000;border-bottom:1.5px solid #0A1A3A;font-size:10.5px}.paper td{border-color:#d4d8df;padding:5px 6px}
+.paper tr.p1 td{background:#0A1A3A;color:#fff;font-weight:700}.paper tr.p2 td{background:#E3E8F1;font-weight:700}
+.paper .ph{display:flex;align-items:center;gap:12px;border-bottom:3px solid #1F6BFF;padding-bottom:14px;margin-bottom:16px}
+.paper .meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:12px;margin-bottom:16px}
+.paper .tot{margin-left:auto;width:320px;font-size:12px;margin-top:14px}.paper .tot div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #d4d8df}
+.paper .tot div:last-child{background:#0A1A3A;color:#fff;font-weight:700;padding:8px;border:0;font-size:13px}
+</style>
+
+<script>
+{
+const U=['un','m','m²','m³','kg','t','l','h','dia','diária','empreitada','mês','km','pç','cj','sc','gl','vb'];
+const SRC=['','SINAPI','SICRO','ORSE','SEINFRA','Próprio','Cotação'];
+const mat=r=>r.mat!=null?(+r.mat||0):(+r.p||0),pu=r=>mat(r)+(+r.mo||0);
+const ST=['Em orçamento','Em andamento','Paralisada','Cancelada','Concluída'];
+const stOf=o=>o.status==='Pausada'?'Paralisada':(o.status||ST[0]);
+const STC={'Em orçamento':'','Em andamento':'','Paralisada':'background:light-dark(#FFF1D6,#3A2A08);color:var(--warn)','Cancelada':'background:light-dark(#FDE4E1,#3B1512);color:var(--bad)','Concluída':'background:light-dark(#DDF5E8,#0F2E20);color:var(--ok)'};
+const CAT=['Material','Mão de obra','Equipamento','Serviços de terceiros','Administrativo','Impostos','Medição / recebimento','Outros'];
+const S={obras:{},clientes:{},lanc:{},precos:{}};
+const dirty=new Set(),timers={},busy={},ver={},lastW={},lastT={};
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+let preview=false,comBdi=true,sepMo=true,loaded=false,cur=null,tab='obras',edit={obra:null,cli:null},showForm={obra:false,cli:false},finObra='';
+const app=document.getElementById('app'),st=document.getElementById('st');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f2=v=>nf.format(isFinite(v)?v:0);
+const R=v=>'R$ '+f2(v);
+const P=v=>isFinite(v)?(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%':'—';
+const X=v=>isFinite(v)&&v>0?v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
+const num=s=>{s=String(s??'').trim().replace(/\s|R\$/g,'');if(!s)return 0;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:0};
+const inp=v=>v==null||v===''?'':String(v).replace('.',',');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dbr=s=>s&&/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):'';
+const clamp=v=>Math.max(0,Math.min(100,+v||0));
+const byName=o=>Object.entries(o).sort((a,b)=>String(a[1].nome||'').localeCompare(String(b[1].nome||''),'pt-BR'));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+cur=ls.get('agx-obra');
+
+function calc(o){
+  const rows=(o&&o.rows)||[],n=[],t=rows.map(()=>0),tm=rows.map(()=>0),to=rows.map(()=>0),exMo=rows.map(()=>0),ex=rows.map(()=>0),pv=rows.map(()=>0);
+  let a=0,b=0,c=0,i1=-1,i2=-1;
+  rows.forEach((r,i)=>{
+    if(r.l==1){a++;b=0;c=0;n.push(String(a));i1=i;i2=-1;return}
+    if(r.l==2){if(!a)a=1;b++;c=0;n.push(a+'.'+b);i2=i;return}
+    c++;n.push(b?a+'.'+b+'.'+c:(a?a+'.'+c:String(c)));
+    const q=+r.q||0,vm=q*mat(r),vo=q*(+r.mo||0),v=vm+vo,e=v*clamp(r.real)/100,p=v*clamp(r.prev)/100;
+    for(const k of [i,i2,i1])if(k>=0){t[k]+=v;tm[k]+=vm;to[k]+=vo;ex[k]+=e;pv[k]+=p;exMo[k]+=vo*clamp(r.real)/100}
+  });
+  let custo=0,exC=0,pvC=0,cMat=0,cMo=0,eMo=0;rows.forEach((r,i)=>{if(r.l==3){custo+=t[i];exC+=ex[i];pvC+=pv[i];cMat+=tm[i];cMo+=to[i];eMo+=exMo[i]}});
+  const bdi=(+o?.bdi||0)/100,imp=(+o?.imp||0)/100,venda=custo*(1+bdi),exV=exC*(1+bdi),pvV=pvC*(1+bdi);
+  let gasto=0,receb=0,gMo=0;for(const l of Object.values(S.lanc))if(l.obraId===o?.id){if(l.tipo==='receita')receb+=+l.valor||0;else{gasto+=+l.valor||0;if(l.cat==='Mão de obra')gMo+=+l.valor||0}}
+  const lucroOrc=venda*(1-imp)-custo,lucroAp=exV*(1-imp)-exC,lucroReal=exV*(1-imp)-gasto;
+  const idc=gasto>0?exC/gasto:NaN,idp=pvC>0?exC/pvC:NaN,eac=gasto>0&&exC>0?gasto+(custo-exC)/idc:custo;
+  return {n,t,tm,to,cMat,cMo,eMo,gMo,ex,pv,custo,exC,pvC,venda,exV,pvV,bdi,imp,gasto,receb,lucroOrc,lucroAp,lucroReal,idc,idp,eac,lucroProj:venda*(1-imp)-eac,fis:custo?exC/custo:0,fisP:custo?pvC/custo:0,mOrc:venda?lucroOrc/venda:NaN,mAp:exV?lucroAp/exV:NaN,mReal:exV&&gasto?lucroReal/exV:NaN};
+}
+
+
+function obraSel(attr){
+  const l=byName(S.obras);
+  return `<select ${attr} aria-label="Obra">${l.map(([id,o])=>`<option value="${esc(id)}"${id===cur?' selected':''}>${esc(o.nome)}</option>`).join('')}</select>`;
+}
+function ensureCur(){if(!cur||!S.obras[cur]){cur=byName(S.obras)[0]?.[0]||null}}
+function noObra(){return `<div class="card empty"><p>Cadastre uma obra para começar.</p><button class="pri" data-act="goNova">Nova obra</button></div>`}
+
+/* ---------- OBRAS ---------- */
+function vObras(){
+  const l=byName(S.obras),e=edit.obra?S.obras[edit.obra]:null,cl=byName(S.clientes);
+  const form=showForm.obra?`<form class="card" data-form="obra"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar obra':'Nova obra'}</h2>
+  <div class="row"><label>Nome da obra<input name="nome" required value="${esc(e?.nome)}"></label>
+  <label>Cliente<select name="clienteId"><option value="">Sem cliente</option>${cl.map(([id,c])=>`<option value="${esc(id)}"${e?.clienteId===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+  <label>Endereço<input name="endereco" value="${esc(e?.endereco)}"></label></div>
+  <div class="row" style="margin-top:10px"><label>Início<input type="date" name="inicio" value="${esc(e?.inicio)}"></label><label>Término previsto<input type="date" name="fim" value="${esc(e?.fim)}"></label>
+  <label>Situação<select name="status">${ST.map(s=>`<option${(e?stOf(e):ST[0])===s?' selected':''}>${s}</option>`).join('')}</select></label></div>
+  <div class="row" style="margin-top:10px"><label>Data da paralisação ou cancelamento<input type="date" name="dataSt" value="${esc(e?.dataSt)}"></label><label style="flex:2 1 260px">Motivo (se paralisada ou cancelada)<input name="motivo" value="${esc(e?.motivo)}" placeholder="Ex.: aguardando liberação da prefeitura"></label></div>
+  <div class="btns" style="margin-top:14px"><button class="pri">${e?'Salvar':'Criar obra'}</button><button type="button" data-act="cancelObra">Cancelar</button></div></form>`:'';
+  const cards=l.map(([id,o])=>{const c=calc(o),cli=S.clientes[o.clienteId];return `<article class="card" style="display:flex;flex-direction:column;gap:10px">
+   <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><h2 style="font-size:19px">${esc(o.nome)}</h2><p class="mut" style="margin:4px 0 0">${esc(cli?.nome||'Sem cliente')}${o.fim?' · término '+dbr(o.fim):''}</p></div><select data-st="${esc(id)}" aria-label="Situação da obra" class="chip" style="width:auto;height:32px;border:0;font-size:13px;font-weight:600;${STC[stOf(o)]}">${ST.map(x=>`<option${stOf(o)===x?' selected':''}>${x}</option>`).join('')}</select></div>
+   ${/Paralisada|Cancelada/.test(stOf(o))?`<p style="margin:0;font-size:13px;${STC[stOf(o)]};padding:8px 10px;border-radius:8px">${esc(stOf(o))}${o.dataSt?' em '+dbr(o.dataSt):''}${o.motivo?': '+esc(o.motivo):''}</p>`:''}
+   <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>Avanço físico</span><b>${P(c.fis)}</b></div><div class="bar" style="margin-top:4px"><i style="width:${(c.fis*100).toFixed(1)}%"></i></div></div>
+   <div class="sum" style="margin:0;grid-template-columns:1fr 1fr"><div><span class="mut">Venda</span><b>${R(c.venda)}</b></div><div><span class="mut">Executado</span><b>${R(c.exV)}</b></div><div><span class="mut">Custo real</span><b>${R(c.gasto)}</b></div><div><span class="mut">Lucro apropriado</span><b class="${c.lucroAp<0?'neg':'pos'}">${R(c.lucroAp)}</b></div></div>
+   <div class="btns"><button data-act="goto" data-tab="orcamento" data-id="${esc(id)}">Orçamento</button><button data-act="goto" data-tab="fisico" data-id="${esc(id)}">Físico-financeiro</button><button data-act="editObra" data-id="${esc(id)}">Editar</button><button data-act="delObra" data-id="${esc(id)}">Excluir</button></div></article>`}).join('');
+  let tv=0,te=0,tg=0,tl=0;const cnt={};l.forEach(([,o])=>{cnt[stOf(o)]=(cnt[stOf(o)]||0)+1});l.forEach(([,o])=>{const c=calc(o);if(stOf(o)!=='Cancelada')tv+=c.venda;te+=c.exV;tg+=c.gasto;tl+=c.lucroAp});
+  return `<div class="top"><h1>Obras</h1><div class="btns"><button data-act="backup">Fazer backup (Excel)</button><button class="pri" data-act="novaObra">Nova obra</button></div></div>
+  ${l.length?`<div class="kpis"><div class="kpi"><p>Obras</p><strong>${l.length}</strong><small>${ST.filter(x=>cnt[x]).map(x=>cnt[x]+' '+x.toLowerCase()).join(' · ')}</small></div><div class="kpi"><p>Carteira (venda, sem canceladas)</p><strong>${R(tv)}</strong></div><div class="kpi"><p>Executado</p><strong>${R(te)}</strong></div><div class="kpi"><p>Custo real</p><strong>${R(tg)}</strong></div><div class="kpi"><p>Lucro apropriado</p><strong class="${tl<0?'neg':'pos'}">${R(tl)}</strong></div></div>`:''}
+  ${form}${l.length?`<div class="grid">${cards}</div>`:(showForm.obra?'':noObra())}`;
+}
+
+/* ---------- CLIENTES ---------- */
+function vClientes(){
+  const l=byName(S.clientes),e=edit.cli?S.clientes[edit.cli]:null;
+  const form=showForm.cli?`<form class="card" data-form="cli"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar cliente':'Novo cliente'}</h2>
+  <div class="row"><label>Nome ou razão social<input name="nome" required value="${esc(e?.nome)}"></label><label>CPF / CNPJ<input name="doc" value="${esc(e?.doc)}"></label></div>
+  <div class="row" style="margin-top:10px"><label>Telefone<input name="tel" inputmode="tel" value="${esc(e?.tel)}"></label><label>E-mail<input name="email" type="email" value="${esc(e?.email)}"></label><label>Cidade<input name="cidade" value="${esc(e?.cidade)}"></label></div>
+  <div class="btns" style="margin-top:14px"><button class="pri">${e?'Salvar':'Cadastrar'}</button><button type="button" data-act="cancelCli">Cancelar</button></div></form>`:'';
+  const cards=l.map(([id,c])=>{const ob=Object.values(S.obras).filter(o=>o.clienteId===id);return `<article class="card"><h2 style="font-size:18px">${esc(c.nome)}</h2>
+   <p class="mut" style="margin:6px 0">${[c.doc,c.tel,c.email,c.cidade].filter(Boolean).map(esc).join(' · ')||'Sem dados de contato'}</p>
+   <p style="margin:0 0 10px;font-size:14px">${ob.length?ob.length+(ob.length>1?' obras: ':' obra: ')+ob.map(o=>esc(o.nome)).join(', '):'Nenhuma obra'}</p>
+   <div class="btns"><button data-act="editCli" data-id="${esc(id)}">Editar</button><button data-act="delCli" data-id="${esc(id)}">Excluir</button></div></article>`}).join('');
+  return `<div class="top"><h1>Clientes</h1><button class="pri" data-act="novoCli">Novo cliente</button></div>${form}
+  ${l.length?`<div class="grid">${cards}</div>`:(showForm.cli?'':`<div class="card empty"><p>Cadastre seu primeiro cliente.</p><button class="pri" data-act="novoCli">Novo cliente</button></div>`)}`;
+}
+
+/* ---------- ORÇAMENTO ---------- */
+function vOrc(){
+  ensureCur();const o=S.obras[cur];if(!o)return `<div class="top"><h1>Orçamento</h1></div>`+noObra();
+  if(preview)return vPrev(o);
+  const c=calc(o),rows=o.rows||[];
+  const tr=rows.map((r,i)=>{
+    const plus=r.l==1?`<button data-act="addIn" data-i="${i}" data-l="2" title="Novo subtítulo neste título" style="width:auto;padding:0 7px;font-size:12px">+Sub</button><button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste título" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:r.l==2?`<button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste subtítulo" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:`<button data-act="addIn" data-i="${i}" data-l="3" aria-label="Novo item abaixo" title="Novo item abaixo">+</button><button data-act="pickComp" data-i="${i}" aria-label="Escolher composição para este item" title="Escolher composição">⌕</button>`;
+    const ac=`<td><div class="ac">${plus}<button data-act="mv" data-i="${i}" data-d="-1" aria-label="Subir linha">↑</button><button data-act="mv" data-i="${i}" data-d="1" aria-label="Descer linha">↓</button><button data-act="lv" data-i="${i}" data-d="-1" aria-label="Subir nível">←</button><button data-act="lv" data-i="${i}" data-d="1" aria-label="Descer nível">→</button><button data-act="rm" data-i="${i}" aria-label="Excluir linha" title="Excluir">−</button></div></td>`;
+    if(r.l<3)return `<tr class="l${r.l}"><td class="num">${c.n[i]}</td>${ac}<td colspan="3"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="${r.l==1?'Título':'Subtítulo'}"></td><td colspan="2"></td><td class="r" data-tm="${i}">${f2(c.tm[i])}</td><td class="r" data-to="${i}">${f2(c.to[i])}</td><td class="r" data-t="${i}">${f2(c.t[i])}</td></tr>`+(r.l==2?SH:'');
+    return `<tr><td class="num">${c.n[i]}</td>${ac}<td><select data-i="${i}" data-f="src" aria-label="Fonte">${SRC.map(x=>`<option value="${x}"${x===(r.src||'')?' selected':''}>${x||'—'}</option>`).join('')}</select></td><td><input data-i="${i}" data-f="cod" value="${esc(r.cod)}" aria-label="Código" inputmode="numeric"></td><td><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="Descrição"></td><td><select data-i="${i}" data-f="u" aria-label="Unidade">${U.concat(U.includes(r.u)||!r.u?[]:[r.u]).map(u=>`<option${u===r.u?' selected':''}>${esc(u)}</option>`).join('')}</select></td><td><input data-i="${i}" data-f="q" inputmode="decimal" style="text-align:right" value="${esc(inp(r.q))}" aria-label="Quantidade"></td><td><input data-i="${i}" data-f="mat" inputmode="decimal" style="text-align:right" value="${esc(inp(mat(r)))}" aria-label="Material unitário"></td><td><input data-i="${i}" data-f="mo" inputmode="decimal" style="text-align:right" value="${esc(inp(r.mo||0))}" aria-label="Mão de obra unitária"></td><td class="r" data-t="${i}">${f2(c.t[i])}</td></tr>`;
+  }).join('');
+  return `<div class="top"><h1>Orçamento</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>
+  <div class="btns"><button data-act="ver">Visualizar</button><button class="pri" data-act="pdf">Imprimir (PDF)</button></div>
+  <div class="card"><div class="row" style="margin-bottom:12px"><label>BDI (%)<input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}"></label><label>Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}"></label></div>
+  <p style="margin:0 0 6px;font-size:14px;font-weight:600">${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p>
+  <div style="position:relative;margin-bottom:12px"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar composição por código ou descrição para adicionar" aria-label="Buscar composição" style="height:46px"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div>
+  <div class="scroll"><table class="sheet"><colgroup><col style="width:64px"><col style="width:236px"><col style="width:112px"><col style="width:100px"><col style="min-width:220px"><col style="width:128px"><col style="width:96px"><col style="width:120px"><col style="width:120px"><col style="width:130px"></colgroup><tbody>${tr||`<tr><td colspan="10" class="empty">Comece adicionando um título.</td></tr>`}</tbody></table></div>
+  <div class="btns" style="margin-top:12px"><button data-act="add" data-l="1">+ Título</button><button data-act="add" data-l="2">+ Subtítulo</button><button data-act="add" data-l="3">+ Item</button>${rows.some(r=>r.comp)?'<button data-act="refreshComp">Atualizar preços das composições</button>':''}</div>
+  <div class="sum" id="orcSum">${orcSum(c)}</div></div>`;
+}
+function orcSum(c){const pm=c.custo?c.cMat/c.custo:0;return `<div><span>Material</span><b>${R(c.cMat)} <small class="mut">${P(pm)}</small></b></div><div><span>Mão de obra</span><b>${R(c.cMo)} <small class="mut">${P(c.custo?1-pm:0)}</small></b></div><div><span>Custo direto</span><b>${R(c.custo)}</b></div><div><span>BDI (${P(c.bdi)})</span><b>${R(c.venda-c.custo)}</b></div><div><span>Preço de venda</span><b>${R(c.venda)}</b></div><div><span>Impostos</span><b>${R(c.venda*c.imp)}</b></div><div><span>Lucro previsto</span><b class="${c.lucroOrc<0?'neg':'pos'}">${R(c.lucroOrc)}</b></div><div><span>Margem prevista</span><b>${P(c.mOrc)}</b></div>`}
+function patchOrc(){const o=S.obras[cur],c=calc(o);for(const[a,arr]of[['t',c.t],['tm',c.tm],['to',c.to]])app.querySelectorAll(`[data-${a}]`).forEach(el=>el.textContent=f2(arr[+el.getAttribute('data-'+a)]));const s=document.getElementById('orcSum');if(s)s.innerHTML=orcSum(c)}
+
+const SH='<tr class="sh"><td>Nº</td><td></td><td>Fonte</td><td>Código</td><td>Descrição</td><td>Un</td><td class="r">Qtd</td><td class="r">Material unit. (R$)</td><td class="r">Mão de obra unit. (R$)</td><td class="r">Total (R$)</td></tr>';
+/* ---------- IMPRESSÃO ---------- */
+function prevData(o){
+  const c=calc(o),k=comBdi?1+c.bdi:1,cli=S.clientes[o.clienteId]||{};
+  const rows=(o.rows||[]).map((r,i)=>({l:r.l,n:c.n[i],src:r.l==3?r.src||'':'',cod:r.l==3?r.cod||'':'',d:String(r.d||'').toUpperCase(),u:r.l==3?r.u||'':'',q:r.l==3?(+r.q||0):null,m:r.l==3?mat(r)*k:null,mo:r.l==3?(+r.mo||0)*k:null,p:r.l==3?pu(r)*k:null,t:c.t[i]*k}));
+  return {c,k,cli,rows};
+}
+function vPrev(o){
+  const {c,cli,rows}=prevData(o),sp=sepMo;
+  const cols=sp?['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','MATERIAL UNIT.','M. OBRA UNIT.','TOTAL (R$)']:['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','PREÇO UNIT. (R$)','TOTAL (R$)'];
+  const nc=cols.length;
+  const tb=rows.map(r=>r.l<3?`<tr class="p${r.l}"><td>${r.n}</td><td colspan="${nc-2}">${esc(r.d)}</td><td class="r">${f2(r.t)}</td></tr>`:`<tr><td>${r.n}</td><td>${esc(r.src)}</td><td>${esc(r.cod)}</td><td>${esc(r.d)}</td><td>${esc(r.u)}</td><td class="r">${f2(r.q)}</td>${sp?`<td class="r">${f2(r.m)}</td><td class="r">${f2(r.mo)}</td>`:`<td class="r">${f2(r.p)}</td>`}<td class="r">${f2(r.t)}</td></tr>`).join('');
+  const k=comBdi?1+c.bdi:1;
+  return `<div class="top"><h1>Visualizar orçamento</h1><div class="btns"><button data-act="voltar">Voltar à edição</button><button class="pri" data-act="pdf">Imprimir (PDF)</button></div></div>
+  <div class="btns" style="gap:18px"><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-act="bdiTog" style="width:20px;height:20px"${comBdi?' checked':''}> Preços com BDI (versão para o cliente)</label>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-act="moTog" style="width:20px;height:20px"${sepMo?' checked':''}> Separar material e mão de obra</label></div>
+  <div class="scroll" style="padding:4px 2px 12px"><div class="paper" style="max-width:${sp?1100:900}px;min-width:${sp?900:720}px">
+  <div class="ph"><svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" fill="#0A1A3A"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#1F6BFF" stroke="#fff" stroke-width="3" paint-order="stroke"/></svg>
+  <div><div style="font:700 22px/1 Arial,sans-serif;color:#0A1A3A;letter-spacing:.04em">AGX</div><div style="font-size:9px;letter-spacing:.42em;color:#0A1A3A">ENGENHARIA</div></div>
+  <div style="margin-left:auto;text-align:right"><div style="font:700 18px Arial,sans-serif;color:#0A1A3A">ORÇAMENTO</div><div style="font-size:11px">Emitido em ${dbr(today())}</div></div></div>
+  <div class="meta"><div><b>OBRA:</b> ${esc(String(o.nome||'').toUpperCase())}</div><div><b>CLIENTE:</b> ${esc(String(cli.nome||'—').toUpperCase())}</div><div><b>ENDEREÇO:</b> ${esc(String(o.endereco||'—').toUpperCase())}</div><div><b>CPF/CNPJ:</b> ${esc(cli.doc||'—')}</div></div>
+  <table><thead><tr>${cols.map((h,j)=>`<th${j>=5?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${tb}</tbody></table>
+  <div class="tot">${sp?`<div><span>MATERIAL</span><b>${R(c.cMat*k)}</b></div><div><span>MÃO DE OBRA</span><b>${R(c.cMo*k)}</b></div>`:''}${comBdi?'':`<div><span>CUSTO DIRETO</span><b>${R(c.custo)}</b></div><div><span>BDI (${P(c.bdi)})</span><b>${R(c.venda-c.custo)}</b></div>`}<div><span>VALOR TOTAL</span><span>${R(c.venda)}</span></div></div>
+  </div></div>`;
+}
+const loadJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+async function pdf(b){
+  const o=S.obras[cur];if(!o)return;
+  const t=b.textContent;b.textContent='Gerando…';
+  try{
+    if(!window.jspdf)await loadJs('lib/jspdf.umd.min.js');
+    if(!window.jspdf.jsPDF.API.autoTable)await loadJs('lib/jspdf.plugin.autotable.min.js');
+    const doc=buildPdf(o);
+    const name=('Orcamento '+String(o.nome||'obra')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _.-]/g,'').trim()+'.pdf';
+    saveFile(name,doc.output('blob'));mark('PDF pronto');
+  }catch(e){mark(e&&e.code==='declined'?'Impressão cancelada':e&&e.code==='host_unavailable'?'Abra no navegador para baixar o PDF':'Não foi possível gerar o PDF')}
+  finally{if(b.isConnected)b.textContent=t}
+}
+function buildPdf(o){
+  const {c,cli,rows}=prevData(o),sp=sepMo,k=comBdi?1+c.bdi:1;
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,NV=[10,26,58],BL=[31,107,255];
+  const poly=(pts,x,y,s,col)=>{doc.setFillColor(...col);const d=[];for(let i=1;i<pts.length;i++)d.push([(pts[i][0]-pts[i-1][0])*s,(pts[i][1]-pts[i-1][1])*s]);doc.lines(d,x+pts[0][0]*s,y+pts[0][1]*s,[1,1],'F',true)};
+  poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],14,11,.2,NV);poly([[1,47],[59,19],[63,27],[5,55]],14,11,.2,BL);
+  doc.setFont('helvetica','bold');doc.setTextColor(...NV);doc.setFontSize(17);doc.text('AGX',29,18.5);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setCharSpace(1.2);doc.text('ENGENHARIA',29,22.5);doc.setCharSpace(0);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('ORÇAMENTO',W-14,18,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(0);doc.text('Emitido em '+dbr(today()),W-14,23,{align:'right'});
+  doc.setDrawColor(...BL);doc.setLineWidth(.8);doc.line(14,28,W-14,28);
+  doc.setFontSize(8.5);
+  [['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['CPF/CNPJ: ',cli.doc||'—']].forEach(([a,v],i)=>{const x=i%2?W/2:14,y=35+Math.floor(i/2)*5;doc.setFont('helvetica','bold');doc.text(a,x,y);const w=doc.getTextWidth(a);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(v,W/2-20-w)[0]||'',x+w,y)});
+  const head=sp?['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','MATERIAL UNIT. (R$)','M. OBRA UNIT. (R$)','TOTAL (R$)']:['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','PREÇO UNIT. (R$)','TOTAL (R$)'];
+  const nc=head.length,B={fontStyle:'bold'};
+  const body=rows.map(r=>r.l<3?[{content:r.n,styles:B},{content:r.d,colSpan:nc-2,styles:B},{content:f2(r.t),styles:{...B,halign:'right'}}]:[r.n,r.src,r.cod,r.d,r.u,f2(r.q)].concat(sp?[f2(r.m),f2(r.mo)]:[f2(r.p)],[f2(r.t)]));
+  const cs={0:{cellWidth:14},1:{cellWidth:16},2:{cellWidth:18},4:{cellWidth:20},5:{cellWidth:16,halign:'right'}};
+  if(sp){cs[6]={cellWidth:27,halign:'right'};cs[7]={cellWidth:27,halign:'right'};cs[8]={cellWidth:28,halign:'right'}}else{cs[6]={cellWidth:28,halign:'right'};cs[7]={cellWidth:28,halign:'right'}}
+  doc.autoTable({startY:44,head:[head],body,theme:'grid',margin:{left:14,right:14,bottom:14},
+    styles:{font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:NV,textColor:255,fontSize:7.5},columnStyles:cs,
+    didParseCell:d=>{if(d.section==='body'){const r=rows[d.row.index];if(r.l==1){d.cell.styles.fillColor=NV;d.cell.styles.textColor=255}else if(r.l==2)d.cell.styles.fillColor=[227,232,241]}},
+    didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text('AGX Engenharia · página '+doc.internal.getNumberOfPages(),W/2,H-6,{align:'center'})}});
+  let y=doc.lastAutoTable.finalY+7;const lines=(sp?[['MATERIAL',R(c.cMat*k)],['MÃO DE OBRA',R(c.cMo*k)]]:[]).concat(comBdi?[]:[['CUSTO DIRETO',R(c.custo)],['BDI ('+P(c.bdi)+')',R(c.venda-c.custo)]]);
+  if(y+lines.length*6+8>H-14){doc.addPage();y=20}
+  const x0=W-14-90;doc.setFontSize(9);doc.setTextColor(0);doc.setFont('helvetica','normal');
+  lines.forEach(([a,v])=>{doc.text(a,x0+3,y);doc.text(v,W-16,y,{align:'right'});y+=6});
+  doc.setFillColor(...NV);doc.rect(x0,y-5,90,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.text('VALOR TOTAL',x0+3,y);doc.text(R(c.venda),W-16,y,{align:'right'});
+  return doc;
+}
+
+/* ---------- FÍSICO-FINANCEIRO ---------- */
+function vFis(){
+  ensureCur();const o=S.obras[cur];if(!o)return `<div class="top"><h1>Físico-financeiro</h1></div>`+noObra();
+  const rows=o.rows||[],nn=calc(o).n;
+  const tr=rows.map((r,i)=>{
+    if(r.l<3)return `<tr class="l${r.l}"><td class="num">${nn[i]}</td><td class="dsc">${esc(r.d)}</td><td class="r" data-fv="${i}"></td><td class="r" data-fw="${i}"></td><td class="r" data-fp="${i}"></td><td class="r" data-fr="${i}"></td><td class="r" data-fe="${i}"></td></tr>`;
+    return `<tr><td class="num">${nn[i]}</td><td class="dsc">${esc(r.d)}</td><td class="r" data-fv="${i}"></td><td class="r" data-fw="${i}"></td><td><input data-i="${i}" data-f="prev" inputmode="decimal" style="text-align:right" value="${esc(inp(r.prev))}" aria-label="% previsto"></td><td><input data-i="${i}" data-f="real" inputmode="decimal" style="text-align:right" value="${esc(inp(r.real))}" aria-label="% realizado"></td><td class="r" data-fe="${i}"></td></tr>`;
+  }).join('');
+  return `<div class="top"><h1>Físico-financeiro</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>
+  <p class="mut" style="margin:-6px 0 0">Informe o % previsto até hoje e o % realizado de cada serviço. O custo real e os recebimentos vêm do Financeiro.</p>
+  <div class="kpis" id="fk"></div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:10px">Avanço por etapa</h2><div id="fb" style="display:flex;flex-direction:column;gap:12px"></div><p class="mut" style="margin:10px 0 0"><span style="display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--blue)"></span> Realizado &nbsp; <span style="display:inline-block;width:14px;height:8px;border-radius:4px;background:var(--mut);opacity:.55"></span> Previsto</p></div>
+  <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Nº</th><th class="w-d">Serviço</th><th class="w-t r">Valor (venda)</th><th class="r">Peso</th><th class="w-pc r">% previsto</th><th class="w-pc r">% realizado</th><th class="w-t r">Executado (R$)</th></tr></thead><tbody>${tr||`<tr><td colspan="7" class="empty">Monte o orçamento desta obra primeiro.</td></tr>`}</tbody></table></div></div>`;
+}
+function patchFis(){
+  const o=S.obras[cur];if(!o)return;const c=calc(o),k=1+c.bdi,rows=o.rows||[];
+  rows.forEach((r,i)=>{const q=s=>app.querySelector(`[data-${s}="${i}"]`),set=(s,v)=>{const e=q(s);if(e)e.textContent=v};
+    set('fv',f2(c.t[i]*k));set('fw',P(c.custo?c.t[i]/c.custo:0));set('fe',f2(c.ex[i]*k));
+    if(r.l<3){set('fp',P(c.t[i]?c.pv[i]/c.t[i]:0));set('fr',P(c.t[i]?c.ex[i]/c.t[i]:0))}});
+  const K=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`,sg=v=>v<0?'neg':'pos';
+  const fk=document.getElementById('fk');if(fk)fk.innerHTML=
+    K('Avanço físico',P(c.fis),'Previsto: '+P(c.fisP))+
+    K('Valor executado (medição)',R(c.exV),'de '+R(c.venda))+
+    K('Custo apropriado',R(c.exC),'Custo orçado do que foi feito')+
+    K('Mão de obra apropriada',R(c.eMo),'Paga (financeiro): '+R(c.gMo),c.gMo>c.eMo?'neg':'')+
+    K('Custo real (financeiro)',R(c.gasto),c.gasto?(c.gasto>c.exC?'Acima do previsto em '+R(c.gasto-c.exC):'Economia de '+R(c.exC-c.gasto)):'Sem despesas lançadas',c.gasto>c.exC?'neg':'')+
+    K('Lucro apropriado',R(c.lucroAp),'Margem '+P(c.mAp),sg(c.lucroAp))+
+    K('Lucro real até hoje',c.gasto?R(c.lucroReal):'—',c.gasto?'Margem '+P(c.mReal):'Lance despesas no Financeiro',c.gasto?sg(c.lucroReal):'')+
+    K('IDC (custo)',X(c.idc),isFinite(c.idc)?(c.idc>=1?'Gastando menos que o orçado':'Gastando mais que o orçado'):'Precisa de custo real',isFinite(c.idc)?(c.idc>=1?'pos':'neg'):'')+
+    K('IDP (prazo)',X(c.idp),isFinite(c.idp)?(c.idp>=1?'Adiantada':'Atrasada'):'Informe o % previsto',isFinite(c.idp)?(c.idp>=1?'pos':'neg'):'')+
+    K('Custo estimado no término',R(c.eac),'Orçado: '+R(c.custo))+
+    K('Lucro projetado no término',R(c.lucroProj),'Previsto: '+R(c.lucroOrc),sg(c.lucroProj))+
+    K('Recebido',R(c.receb),'A receber do executado: '+R(Math.max(0,c.exV-c.receb)))+
+    K('Saldo a executar',R(c.venda-c.exV),P(1-c.fis)+' da obra');
+  const fb=document.getElementById('fb');if(fb){const it=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==1);
+    fb.innerHTML=it.length?it.map(([r,i])=>{const a=c.t[i]?c.ex[i]/c.t[i]:0,p=c.t[i]?c.pv[i]/c.t[i]:0;return `<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${esc(c.n[i]+' '+r.d)}</span><b>${P(a)} <span class="mut">/ ${P(p)}</span></b></div><div class="bar" style="margin-top:4px"><i style="width:${(a*100).toFixed(1)}%"></i></div><div class="bar pv" style="margin-top:3px;height:6px"><i style="width:${(p*100).toFixed(1)}%"></i></div></div>`}).join(''):'<p class="mut" style="margin:0">Sem títulos no orçamento.</p>'}
+}
+
+/* ---------- FINANCEIRO ---------- */
+function vFin(){
+  const ob=byName(S.obras);let l=Object.entries(S.lanc).filter(([,x])=>!finObra||x.obraId===finObra).sort((a,b)=>String(b[1].data).localeCompare(String(a[1].data)));
+  let rc=0,dp=0;l.forEach(([,x])=>x.tipo==='receita'?rc+=+x.valor||0:dp+=+x.valor||0);
+  const opt=ob.map(([id,o])=>`<option value="${esc(id)}"${id===(finObra||cur)?' selected':''}>${esc(o.nome)}</option>`).join('');
+  return `<div class="top"><h1>Financeiro</h1><div style="flex:1 1 260px;max-width:420px"><select data-sel="fin" aria-label="Filtrar por obra"><option value="">Todas as obras</option>${ob.map(([id,o])=>`<option value="${esc(id)}"${id===finObra?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></div></div>
+  <div class="kpis"><div class="kpi"><p>Receitas</p><strong class="pos">${R(rc)}</strong></div><div class="kpi"><p>Despesas</p><strong class="neg">${R(dp)}</strong></div><div class="kpi"><p>Saldo</p><strong class="${rc-dp<0?'neg':'pos'}">${R(rc-dp)}</strong></div></div>
+  ${ob.length?`<form class="card" data-form="lanc"><h2 style="font-size:18px;margin-bottom:12px">Novo lançamento</h2>
+  <div class="row"><label>Data<input type="date" name="data" value="${today()}" required></label><label>Obra<select name="obraId">${opt}</select></label>
+  <label>Tipo<select name="tipo"><option value="despesa">Despesa (custo)</option><option value="receita">Receita (recebimento)</option></select></label></div>
+  <div class="row" style="margin-top:10px"><label>Categoria<select name="cat">${CAT.map(x=>`<option>${x}</option>`).join('')}</select></label><label style="flex:2 1 220px">Descrição<input name="desc" required></label><label>Valor (R$)<input name="valor" inputmode="decimal" required></label></div>
+  <div class="btns" style="margin-top:14px"><button class="pri">Lançar</button></div></form>`:noObra()}
+  <div class="card"><div class="scroll"><table><thead><tr><th>Data</th><th>Obra</th><th>Categoria</th><th>Descrição</th><th class="r">Valor (R$)</th><th></th></tr></thead><tbody>
+  ${l.map(([id,x])=>`<tr><td>${dbr(x.data)}</td><td>${esc(S.obras[x.obraId]?.nome||'—')}</td><td>${esc(x.cat)}</td><td>${esc(x.desc)}</td><td class="r ${x.tipo==='receita'?'pos':'neg'}">${x.tipo==='receita'?'+':'−'} ${f2(+x.valor||0)}</td><td class="r"><button data-act="delLanc" data-id="${esc(id)}" aria-label="Excluir lançamento" style="min-height:34px;width:34px;padding:0">×</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">Nenhum lançamento.</td></tr>`}
+  </tbody></table></div></div>`;
+}
+
+/* ---------- COMPOSIÇÕES ---------- */
+let pickRow=null,COMP=null,compP=null,compN=null,memo={},cq='',csel=null,cmode='comp',iq='',oq='';
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const UM={M2:'m²',M3:'m³',UN:'un',M:'m',KG:'kg',H:'h',L:'l',T:'t',MES:'mês',CJ:'cj',KM:'km',DIA:'dia'};
+const r2=x=>Math.round(x*100)/100;
+function loadComp(){
+  if(compP)return compP;
+  compP=(async()=>{
+    const r=await fetch('composicoes.json');if(!r.ok)throw new Error('http');let txt;
+    const rd=r.body&&r.body.getReader?r.body.getReader():null;
+    if(rd){const ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;const e=document.getElementById('cprog');if(e)e.textContent='Carregando composições… '+(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB'}
+      const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}txt=new TextDecoder().decode(b)}else txt=await r.text();
+    COMP=JSON.parse(txt);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0])]);return COMP})();
+  compP.catch(()=>{compP=null});return compP;
+}
+function searchComp(q,lim=40){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!compN)return[];const out=[];const ex=q.trim();if(COMP.c[ex])out.push(ex);for(const[k,s]of compN){if(k!==ex&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=lim)break}}return out}
+const PR=k=>{const p=S.precos[k];return p&&p.v!=null?+p.v:null};
+const isLab=c=>/COM ENCARGOS COMPLEMENTARES/.test(COMP.c[c]?.[0]||'');
+const isEqp=c=>{const v=COMP.c[c];return !!v&&(v[1]==='CHP'||v[1]==='CHI')};
+const insMo=c=>{const v=COMP.i[c];return !!v&&(v[1]==='H'||/HORISTA|MENSALISTA/.test(v[0]))};
+const kindC=c=>isLab(c)?'mo':isEqp(c)?'eq':'mat';
+function unitCost(t,c,st){
+  if(t===1){const p=PR('i'+c),v=p??0,k=insMo(c)?'mo':'mat';return {mat:k==='mat'?v:0,mo:k==='mo'?v:0,eq:0,tot:v,miss:p==null?1:0}}
+  const p=PR('c'+c);if(p!=null){const k=kindC(c);return {mat:k==='mat'?p:0,mo:k==='mo'?p:0,eq:k==='eq'?p:0,tot:p,miss:0}}
+  const s=cost(c,st),k=kindC(c);if(k==='mat')return s;return {mat:0,mo:k==='mo'?s.tot:0,eq:k==='eq'?s.tot:0,tot:s.tot,miss:s.miss};
+}
+function cost(code,st=new Set()){
+  if(memo[code])return memo[code];const v=COMP.c[code],r={mat:0,mo:0,eq:0,tot:0,miss:0};if(!v||st.has(code))return r;
+  st.add(code);for(const[t,c,k]of v[3]){const u=unitCost(t,c,st);r.mat+=k*u.mat;r.mo+=k*u.mo;r.eq+=k*u.eq;r.miss+=u.miss}st.delete(code);
+  r.tot=r.mat+r.mo+r.eq;memo[code]=r;return r;
+}
+function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:'SINAPI',cod:code,d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code}}
+function needComp(){if(COMP)return true;loadComp().then(()=>soft(),()=>{const e=document.getElementById('cprog');if(e)e.textContent='Não foi possível carregar as composições. Recarregue a página.'});return false}
+
+function vComp(){
+  const head=`<div class="top"><h1>Composições</h1><div class="btns"><button data-act="cmode" data-m="comp"${cmode==='comp'?' class="pri"':''}>Composições</button><button data-act="cmode" data-m="ins"${cmode==='ins'?' class="pri"':''}>Meus preços de insumos</button></div></div>`;
+  if(!needComp())return head+`<div class="card empty" id="cprog">Carregando composições…</div>`;
+  const nP=Object.keys(S.precos).filter(k=>k[0]==='i').length,nI=Object.keys(COMP.i).length;
+  if(cmode==='ins')return head+`<p class="mut" style="margin:-6px 0 0">Você definiu o preço de ${nP.toLocaleString('pt-BR')} de ${nI.toLocaleString('pt-BR')} insumos. O preço vale para todas as composições que usam o insumo.</p>
+   <input data-cs="ins" value="${esc(iq)}" placeholder="Buscar insumo por código ou nome" aria-label="Buscar insumo" style="height:48px">
+   <div class="card" style="padding:8px 12px"><div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Un</th><th class="w-p r">Meu preço (R$)</th></tr></thead><tbody id="ires">${insRows()}</tbody></table></div></div>`;
+  return head+`<p class="mut" style="margin:-6px 0 0">${Object.keys(COMP.c).length.toLocaleString('pt-BR')} composições da sua planilha analítica. Digite seus preços nos insumos e o custo do serviço é calculado pelos coeficientes.</p>
+   <input data-cs="comp" value="${esc(cq)}" placeholder="Buscar composição por código ou descrição" aria-label="Buscar composição" style="height:48px">
+   <div id="cres" class="card" style="padding:0;overflow:hidden${cq.trim()?'':';display:none'}">${compRes(cq)}</div>
+   <div id="cdet">${csel?compDet(csel):`<div class="card empty">Pesquise e escolha uma composição para ver os itens e calcular o preço.</div>`}</div>`;
+}
+function compRes(q,act='openComp'){const l=searchComp(q);if(!q.trim())return'';if(!l.length)return `<p class="mut" style="margin:0;padding:12px">Nenhuma composição encontrada.</p>`;
+  return l.map(k=>`<button class="ri" data-act="${act}" data-id="${esc(k)}"><b>${esc(k)}</b> · ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('')}
+function insRows(){const t=norm(iq).split(/\s+/).filter(Boolean);let l=Object.entries(COMP.i);
+  l=t.length?l.filter(([k,v])=>{const s=norm(k+' '+v[0]);return t.every(w=>s.includes(w))}):l.filter(([k])=>S.precos['i'+k]);
+  if(!l.length)return `<tr><td colspan="4" class="empty">${t.length?'Nenhum insumo encontrado.':'Busque um insumo para definir o preço.'}</td></tr>`;
+  return l.slice(0,80).map(([k,v])=>`<tr><td class="num">${esc(k)}</td><td class="dsc">${esc(v[0])}</td><td>${esc(v[1])}</td><td><input data-pk="i${esc(k)}" inputmode="decimal" style="text-align:right" value="${esc(inp(PR('i'+k)))}" aria-label="Preço"></td></tr>`).join('')}
+function compDet(code){
+  const v=COMP.c[code];if(!v)return '';const s=cost(code);
+  const tr=v[3].map(([t,c,k],j)=>{const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([code])),p=PR((t===1?'i':'c')+c),kd=t===1?(insMo(c)?'Mão de obra':'Material'):({mo:'Mão de obra',eq:'Equipamento',mat:'Composição'})[kindC(c)];
+    return `<tr><td><span class="chip">${t===1?'Insumo':'Composição'}</span><div class="mut" style="font-size:11px;margin-top:2px">${kd}</div></td><td class="num">${t===0?`<button class="lk" data-act="openComp" data-id="${esc(c)}">${esc(c)}</button>`:esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${k.toLocaleString('pt-BR',{maximumFractionDigits:7})}</td>
+    <td><input data-pk="${t===1?'i':'c'}${esc(c)}" inputmode="decimal" style="text-align:right" value="${esc(inp(p))}" placeholder="${t===0?esc(f2(u.tot)):'0,00'}" aria-label="Meu preço" data-ph="${t===0?esc(c):''}"></td><td class="r" data-ct="${j}">${f2(k*u.tot)}</td></tr>`}).join('');
+  return `<div class="card"><p class="mut" style="margin:0 0 4px">${esc(code)} · ${esc(COMP.k[v[2]])}</p><h2 style="font-size:19px;line-height:1.3;font-family:Arial,Helvetica,sans-serif">${esc(v[0])}</h2><p class="mut" style="margin:4px 0 12px">Unidade: ${esc(v[1])}</p>
+  <div class="scroll"><table class="sheet"><thead><tr><th>Tipo</th><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Coeficiente</th><th class="w-p r">Meu preço (R$)</th><th class="w-t r">Total (R$)</th></tr></thead><tbody>${tr}</tbody></table></div>
+  <p class="mut" style="margin:8px 0 0">Nas composições auxiliares, o valor em cinza é calculado pelos insumos dela. Digite um preço para usar o seu no lugar.</p>
+  <div class="sum" id="csum">${compSum(code)}</div>
+  <div class="row" style="margin-top:14px"><label style="flex:2 1 220px">Adicionar ao orçamento da obra${Object.keys(S.obras).length?obraSel('data-sel="obra"'):'<span>Cadastre uma obra primeiro</span>'}</label><label style="flex:0 1 120px">Quantidade<input id="cqty" inputmode="decimal" value="1"></label><button class="pri" data-act="compToOrc" data-id="${esc(code)}">Adicionar ao orçamento</button></div></div>`;
+}
+function compSum(code){const s=cost(code);return `<div><span>Material</span><b>${R(s.mat)}</b></div><div><span>Mão de obra</span><b>${R(s.mo)}</b></div><div><span>Equipamento</span><b>${R(s.eq)}</b></div><div><span>Custo do serviço por ${esc(COMP.c[code][1])}</span><b style="font-size:18px">${R(s.tot)}</b></div>${s.miss?`<div style="grid-column:1/-1;border:0"><span class="neg" style="font-size:13px">Há insumos sem preço nesta composição (incluindo as auxiliares). O custo está incompleto.</span></div>`:''}`}
+function patchComp(){memo={};
+  if(tab==='composicoes'&&csel&&COMP){const v=COMP.c[csel];v[3].forEach(([t,c,k],j)=>{const e=app.querySelector(`[data-ct="${j}"]`);if(e)e.textContent=f2(k*unitCost(t,c,new Set([csel])).tot)});
+    app.querySelectorAll('[data-ph]').forEach(e=>{if(e.dataset.ph)e.placeholder=f2(cost(e.dataset.ph).tot)});const s=document.getElementById('csum');if(s)s.innerHTML=compSum(csel)}}
+
+/* ---------- BACKUP ---------- */
+async function backup(b){
+  const t=b.textContent;b.textContent='Gerando…';
+  try{
+    if(!window.XLSX)await loadJs('lib/xlsx.full.min.js');
+    const X=window.XLSX,wb=X.utils.book_new(),add=(n,a)=>{const ws=X.utils.json_to_sheet(a.length?a:[{}]);ws['!cols']=Object.keys(a[0]||{}).map(k=>({wch:Math.min(60,Math.max(10,k.length+2,...a.slice(0,200).map(r=>String(r[k]??'').length)))}));X.utils.book_append_sheet(wb,ws,n)};
+    const on=id=>S.obras[id]?.nome||'',cn=id=>S.clientes[id]?.nome||'';
+    add('Obras',byName(S.obras).map(([id,o])=>{const c=calc(o);return {'Obra':o.nome,'Cliente':cn(o.clienteId),'Endereço':o.endereco||'','Início':dbr(o.inicio),'Término previsto':dbr(o.fim),'Situação':stOf(o),'Data paralisação/cancelamento':dbr(o.dataSt),'Motivo':o.motivo||'','BDI %':+o.bdi||0,'Impostos %':+o.imp||0,'Custo direto':r2(c.custo),'Preço de venda':r2(c.venda),'Avanço físico %':r2(c.fis*100),'Executado':r2(c.exV),'Custo real':r2(c.gasto),'Recebido':r2(c.receb),'Lucro apropriado':r2(c.lucroAp)}}));
+    add('Clientes',byName(S.clientes).map(([,c])=>({'Nome':c.nome,'CPF/CNPJ':c.doc||'','Telefone':c.tel||'','E-mail':c.email||'','Cidade':c.cidade||''})));
+    const orc=[];byName(S.obras).forEach(([,o])=>{const c=calc(o);(o.rows||[]).forEach((r,i)=>orc.push({'Obra':o.nome,'Nº':c.n[i],'Nível':r.l==1?'Título':r.l==2?'Subtítulo':'Item','Fonte':r.l==3?r.src||'':'','Código':r.l==3?r.cod||'':'','Descrição':String(r.d||'').toUpperCase(),'Un':r.l==3?r.u||'':'','Qtd':r.l==3?+r.q||0:'','Material unit.':r.l==3?mat(r):'','Mão de obra unit.':r.l==3?+r.mo||0:'','Total':r2(c.t[i]),'% previsto':r.l==3?+r.prev||0:'','% realizado':r.l==3?+r.real||0:''}))});
+    add('Orçamentos',orc);
+    add('Financeiro',Object.values(S.lanc).sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(x=>({'Data':dbr(x.data),'Obra':on(x.obraId),'Tipo':x.tipo==='receita'?'Receita':'Despesa','Categoria':x.cat||'','Descrição':x.desc||'','Valor':+x.valor||0})));
+    add('Preços de insumos',Object.entries(S.precos).map(([k,p])=>{const ins=k[0]==='i',cod=k.slice(1),nm=COMP?(ins?COMP.i[cod]:COMP.c[cod]):null;return {'Tipo':ins?'Insumo':'Composição','Código':cod,'Descrição':nm?nm[0]:'','Un':nm?nm[1]:'','Meu preço':+p.v||0}}));
+    const buf=X.write(wb,{type:'array',bookType:'xlsx'});
+    saveFile('Backup AGX ERP '+today()+'.xlsx',new Blob([buf]));mark('Backup salvo');
+  }catch(e){mark(e&&e.code==='declined'?'Backup cancelado':e&&e.code==='host_unavailable'?'Abra no navegador para baixar o backup':'Não foi possível gerar o backup')}
+  finally{if(b.isConnected)b.textContent=t}
+}
+
+/* ---------- AUTOCOMPLETAR NO ITEM ---------- */
+let acEl=null;
+function acPlace(box,el){const rc=el.getBoundingClientRect(),below=innerHeight-rc.bottom;box.style.left=Math.max(8,Math.min(rc.left,innerWidth-Math.min(560,innerWidth*.92)-8))+'px';box.style.top=box.style.bottom='';if(below<240&&rc.top>below){box.style.bottom=(innerHeight-rc.top+4)+'px';box.style.maxHeight=Math.min(300,rc.top-12)+'px'}else{box.style.top=(rc.bottom+4)+'px';box.style.maxHeight=Math.min(300,below-12)+'px'}}
+function acClose(){acHold=false;document.getElementById('ac')?.remove()}
+function acShow(el){
+  const i=+el.dataset.i,v=el.value.trim();acClose();if(v.length<(el.dataset.f==='cod'?2:3))return;
+  const box=document.createElement('div');box.id='ac';box.dataset.for=el.dataset.i+'-'+el.dataset.f;document.body.appendChild(box);acEl=el;acPlace(box,el);
+  if(!COMP){box.innerHTML='<p class="mut" style="margin:0;padding:12px">Carregando composições…</p>';loadComp().then(()=>{if(document.activeElement===el)acShow(el)},()=>{box.innerHTML='<p class="neg" style="margin:0;padding:12px">Não foi possível carregar as composições. Recarregue a página.</p>'});return}
+  const l=searchComp(v,40);if(!l.length){acClose();return}
+  box.innerHTML='<p class="mut" style="margin:0;padding:8px 12px;font-size:12px">Toque para preencher este item com a composição</p>'+l.map(k=>`<button class="ri" data-act="acPick" data-i="${i}" data-id="${esc(k)}"><b>${esc(k)}</b> · ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('');
+}
+
+/* ---------- ROUTER ---------- */
+const V={config:vConfig,obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis};
+function render(){
+  if(!loaded)return;
+  const nt=V[location.hash.slice(1)]?location.hash.slice(1):'obras';if(nt!==tab){preview=false;pickRow=null}tab=nt;
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));
+  const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+const busyField=()=>(app.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))||!!app.querySelector('.drop .ri')||!!document.getElementById('ac');
+let pend=false;addEventListener('scroll',e=>{if(e.target&&e.target.closest&&e.target.closest('#ac'))return;const a=document.getElementById('ac');if(a&&acEl&&acEl.isConnected)acPlace(a,acEl);else if(a)acClose()},true);
+let acHold=false;document.addEventListener('mousedown',e=>{const a=document.getElementById('ac');if(!a)return;if(e.target.closest('#ac')){acHold=true;if(e.target.closest('.ri'))e.preventDefault()}else{acHold=false;const el=e.target.closest('input');if(!el||el.dataset.i+'-'+el.dataset.f!==a.dataset.for)acClose()}});
+document.addEventListener('click',e=>{const b=e.target.closest('#ac [data-act]');if(b){e.preventDefault();A[b.dataset.act](b)}});
+app.addEventListener('focusout',()=>setTimeout(()=>{const a=document.getElementById('ac');if(a&&!acHold){const el=document.activeElement;if(!el||el.dataset.i+'-'+el.dataset.f!==a.dataset.for)acClose()}if(pend&&!busyField()){pend=false;render()}},50));
+function soft(){if(busyField())pend=true;else render()}
+
+const twice={};
+function confirm2(b,fn){const k=b.dataset.act+b.dataset.id;if(twice[k]){delete twice[k];fn();return}twice[k]=1;const t=b.textContent;b.textContent='Confirmar?';b.style.width='auto';b.style.padding='0 8px';setTimeout(()=>{delete twice[k];if(b.isConnected)b.textContent=t},3000)}
+const A={
+  novaObra(){showForm.obra=true;edit.obra=null;render()},goNova(){location.hash='#obras';showForm.obra=true;edit.obra=null;render()},cancelObra(){showForm.obra=false;edit.obra=null;render()},
+  editObra(b){showForm.obra=true;edit.obra=b.dataset.id;render();scrollTo(0,0)},
+  delObra(b){confirm2(b,()=>{const id=b.dataset.id;for(const[k,x]of Object.entries(S.lanc))if(x.obraId===id)del('lanc',k);del('obras',id);render()})},
+  goto(b){cur=b.dataset.id;ls.set('agx-obra',cur);if(location.hash==='#'+b.dataset.tab)render();else location.hash='#'+b.dataset.tab},
+  novoCli(){showForm.cli=true;edit.cli=null;render()},cancelCli(){showForm.cli=false;edit.cli=null;render()},
+  editCli(b){showForm.cli=true;edit.cli=b.dataset.id;render();scrollTo(0,0)},
+  delCli(b){confirm2(b,()=>{const id=b.dataset.id;del('clientes',id);for(const[k,o]of Object.entries(S.obras))if(o.clienteId===id){o.clienteId='';save('obras',k)}render()})},
+  delLanc(b){confirm2(b,()=>{del('lanc',b.dataset.id);render()})},
+  add(b){const o=S.obras[cur];o.rows=o.rows||[];const l=+b.dataset.l;o.rows.push(l==3?{id:uid(),l:3,src:'',cod:'',d:'',u:'un',q:1,mat:0,mo:0,prev:0,real:0}:{id:uid(),l,d:l==1?'Novo título':'Novo subtítulo'});save('obras',cur);render();const ins=app.querySelectorAll(`[data-i="${o.rows.length-1}"][data-f="d"]`);if(ins[0]){ins[0].focus();ins[0].select()}},
+  mv(b){const o=S.obras[cur],i=+b.dataset.i,j=i+ +b.dataset.d;if(j<0||j>=o.rows.length)return;[o.rows[i],o.rows[j]]=[o.rows[j],o.rows[i]];save('obras',cur);render();app.querySelector(`[data-act="mv"][data-i="${j}"][data-d="${b.dataset.d}"]`)?.focus()},
+  lv(b){const o=S.obras[cur],r=o.rows[+b.dataset.i],l=Math.max(1,Math.min(3,r.l+ +b.dataset.d));if(l===r.l)return;r.l=l;if(l==3){r.u=r.u||'un';r.q=r.q??1;r.mat=r.mat??r.p??0;r.mo=r.mo??0;r.prev=r.prev??0;r.real=r.real??0}save('obras',cur);render()},
+  ver(){preview=true;render();scrollTo(0,0)},voltar(){preview=false;render()},pdf(b){pdf(b)},
+  backup(b){backup(b)},
+  syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';status();render()})},
+  expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
+  cmode(b){cmode=b.dataset.m;render()},
+  openComp(b){csel=b.dataset.id;if(tab!=='composicoes'){location.hash='#composicoes';return}render();document.getElementById('cdet')?.scrollIntoView({block:'start'})},
+  compToOrc(b){const o=S.obras[cur];if(!o){mark('Cadastre uma obra primeiro');return}o.rows=o.rows||[];o.rows.push(rowFromComp(b.dataset.id,num(document.getElementById('cqty')?.value)||1));save('obras',cur);mark('Adicionado ao orçamento de '+o.nome);const t=b.textContent;b.textContent='Adicionado ✓';setTimeout(()=>{if(b.isConnected)b.textContent=t},2000)},
+  compAdd(b){const o=S.obras[cur];o.rows=o.rows||[];let i;
+    if(pickRow!=null&&o.rows[pickRow]){const old=o.rows[pickRow],nr=rowFromComp(b.dataset.id,old.q||1);o.rows[pickRow]={...nr,id:old.id,prev:old.prev||0,real:old.real||0};i=pickRow}
+    else{let at=o.rows.length;for(let k=o.rows.length-1;k>=0;k--){if(o.rows[k].l<3){at=k+1;while(at<o.rows.length&&o.rows[at].l==3)at++;break}}o.rows.splice(at,0,rowFromComp(b.dataset.id,1));i=at}
+    pickRow=null;oq='';save('obras',cur);render();const q=app.querySelector(`[data-i="${i}"][data-f="q"]`);if(q){q.focus();q.select()}},
+  pickComp(b){pickRow=+b.dataset.i;oq='';render();const x=app.querySelector('[data-cs="orc"]');if(x){x.scrollIntoView({block:'center'});x.focus()}},
+  pickCancel(){pickRow=null;oq='';render()},
+  refreshComp(){if(!COMP){mark('Carregando composições…');loadComp().then(()=>A.refreshComp(),()=>mark('Não foi possível carregar as composições'));return}memo={};const o=S.obras[cur];let n=0;for(const r of o.rows||[])if(r.comp&&COMP.c[r.comp]){const s=unitCost(0,r.comp,new Set());r.mat=r2(s.mat+s.eq);r.mo=r2(s.mo);n++}save('obras',cur);render();mark(n+' composições atualizadas')},
+  addIn(b){const o=S.obras[cur],i=+b.dataset.i,l=+b.dataset.l,r=o.rows[i];let at;
+    if(r.l==3)at=i+1;else{at=i+1;while(at<o.rows.length&&o.rows[at].l>r.l)at++}
+    const nr=l==3?{id:uid(),l:3,src:'',cod:'',d:'',u:'un',q:1,mat:0,mo:0,prev:0,real:0}:{id:uid(),l:2,d:'NOVO SUBTÍTULO'};
+    o.rows.splice(at,0,nr);save('obras',cur);render();const x=app.querySelector(`[data-i="${at}"][data-f="d"]`);if(x){x.focus();x.select()}},
+  acPick(b){const o=S.obras[cur],i=+b.dataset.i,old=o.rows[i],nr=rowFromComp(b.dataset.id,old.q||1);o.rows[i]={...nr,id:old.id,prev:old.prev||0,real:old.real||0};save('obras',cur);acClose();render();const q=app.querySelector(`[data-i="${i}"][data-f="q"]`);if(q){q.focus();q.select()}},
+  rm(b){confirm2(b,()=>{S.obras[cur].rows.splice(+b.dataset.i,1);save('obras',cur);render()})}
+};
+app.addEventListener('keydown',e=>{if(e.key==='Escape')acClose()});
+app.addEventListener('mousedown',e=>{if(e.target.closest('.ri'))e.preventDefault()});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.dataset.act==='bdiTog'){comBdi=b.checked;render();return}if(b&&b.dataset.act==='moTog'){sepMo=b.checked;render();return}if(b&&A[b.dataset.act]){e.preventDefault();A[b.dataset.act](b)}});
+app.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.pk){const k=el.dataset.pk,v=el.value.trim();if(v===''){if(S.precos[k])del('precos',k)}else{S.precos[k]={id:k,v:num(v)};save('precos',k)}patchComp();return}
+  if(el.dataset.cs==='comp'){cq=el.value;const r=document.getElementById('cres');if(r){r.innerHTML=compRes(cq);r.style.display=cq.trim()?'':'none'}return}
+  if(el.dataset.cs==='ins'){iq=el.value;const r=document.getElementById('ires');if(r)r.innerHTML=insRows();return}
+  if(el.dataset.cs==='orc'){oq=el.value;const r=document.getElementById('ores');if(!r)return;if(!COMP){r.innerHTML='<p class="mut" style="margin:0;padding:12px">Carregando composições…</p>';loadComp().then(()=>{const x=document.getElementById('ores');if(x)x.innerHTML=compRes(oq,'compAdd')},()=>{const x=document.getElementById('ores');if(x)x.innerHTML='<p class="neg" style="margin:0;padding:12px">Não foi possível carregar as composições. Recarregue a página.</p>'});return}r.innerHTML=compRes(oq,'compAdd');return}
+  if(el.dataset.of){const o=S.obras[cur];o[el.dataset.of]=num(el.value);save('obras',cur);patchOrc();return}
+  if(el.dataset.i==null||!el.dataset.f)return;const o=S.obras[cur],r=o.rows[+el.dataset.i],f=el.dataset.f;
+  if(tab==='orcamento'&&r&&r.l==3&&(f==='d'||f==='cod'))setTimeout(()=>{if(document.activeElement===el)acShow(el)},0);
+  if(f==='d'){const p=el.selectionStart,v=el.value.toUpperCase();if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(_){}}r.d=v}else if(f==='u'||f==='cod'||f==='src')r[f]=el.value;else r[f]=f==='prev'||f==='real'?clamp(num(el.value)):num(el.value);
+  save('obras',cur);if(tab==='fisico')patchFis();else patchOrc();
+});
+app.addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.imp){const f=el.files&&el.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);let n=0;for(const c of COLS)for(const[id,d]of Object.entries(j[c]||{})){STORE[c][id]={...d,_t:Math.max(+d._t||0,Date.now())};n++}
+    persist();loadLocal();mark(n+' registros importados');queueSync(500);render()}).catch(()=>mark('Arquivo inválido'));return}
+  if(el.dataset.st){const o=S.obras[el.dataset.st];if(o){o.status=el.value;if(/Paralisada|Cancelada/.test(el.value)&&!o.dataSt)o.dataSt=today();save('obras',el.dataset.st);el.blur();render();if(/Paralisada|Cancelada/.test(el.value)&&!o.motivo){mark('Use Editar para anotar o motivo')}}return}
+  if(el.dataset.sel==='obra'){cur=el.value;ls.set('agx-obra',cur);render()}
+  else if(el.dataset.sel==='fin'){finObra=el.value;render()}
+  else if(el.dataset.f==='src'){S.obras[cur].rows[+el.dataset.i].src=el.value;save('obras',cur)}
+  else if(el.dataset.f==='u'){S.obras[cur].rows[+el.dataset.i].u=el.value;save('obras',cur)}
+  else if(el.dataset.f==='prev'||el.dataset.f==='real'){el.value=inp(S.obras[cur].rows[+el.dataset.i][el.dataset.f])}
+});
+app.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,d=Object.fromEntries(new FormData(fm));
+  if(fm.dataset.form==='obra'){const id=edit.obra||uid(),old=S.obras[id]||{rows:[],bdi:25,imp:0};S.obras[id]={...old,...d,id,nome:d.nome.trim()};save('obras',id);if(!edit.obra){cur=id;ls.set('agx-obra',id)}showForm.obra=false;edit.obra=null}
+  if(fm.dataset.form==='cli'){const id=edit.cli||uid();S.clientes[id]={...(S.clientes[id]||{}),...d,id,nome:d.nome.trim()};save('clientes',id);showForm.cli=false;edit.cli=null}
+  if(fm.dataset.form==='sync'){const old=cfg()||{};const tok=d.token&&!/^•+$/.test(d.token)?d.token.trim():old.token;if(!tok){mark('Informe o token');return}
+    localStorage.setItem(CFK,JSON.stringify({owner:d.owner.trim(),repo:d.repo.trim(),path:'dados.json',token:tok}));syncErr='';sync().then(()=>{if(tab==='config')render()});return}
+  if(fm.dataset.form==='lanc'){const v=num(d.valor);if(!(v>0)){mark('Informe um valor maior que zero');return}const id=uid();S.lanc[id]={...d,id,valor:v};save('lanc',id)}
+  render();
+});
+
+/* ---------- DADOS LOCAIS + SINCRONIZAÇÃO (GitHub) ---------- */
+const COLS=['obras','clientes','lanc','precos'],LSK='agx-erp-dados-v1',CFK='agx-erp-sync-v1';
+let STORE={obras:{},clientes:{},lanc:{},precos:{}},syncT=null,syncing=false,lastSync=ls.get('agx-last-sync')||'',syncErr='';
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)for(const c of COLS)STORE[c]=j[c]||{}}catch(e){}
+  for(const c of COLS){S[c]={};for(const[id,d]of Object.entries(STORE[c]))if(!d._del)S[c][id]=JSON.parse(JSON.stringify(d))}}
+let lsT=null;function persist(){clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(STORE))}catch(e){mark('Espaço do navegador cheio: faça um backup')}},200)}
+function save(col,id){const d=S[col][id];if(!d)return;STORE[col][id]={...JSON.parse(JSON.stringify(d)),_t:Date.now()};persist();status();queueSync()}
+function del(col,id){delete S[col][id];STORE[col][id]={_del:true,_t:Date.now()};persist();status();queueSync()}
+function mark(t){st.textContent=t}
+function cfg(){try{return JSON.parse(localStorage.getItem(CFK)||'null')}catch(e){return null}}
+function status(t){if(t){mark(t);return}const c=cfg();if(!c){mark('Salvo no aparelho');return}
+  if(!navigator.onLine){mark('Offline · salvo no aparelho');return}if(syncErr){mark(syncErr);return}
+  mark(syncing?'Sincronizando…':lastSync?'Sincronizado '+lastSync:'Salvo no aparelho')}
+function queueSync(ms=2500){clearTimeout(syncT);if(cfg()&&navigator.onLine)syncT=setTimeout(sync,ms)}
+const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+async function gh(c,method,body,raw){
+  const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path||'dados.json'}`+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
+    headers:{Authorization:'Bearer '+c.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+  return r;
+}
+function merge(remote){let localNewer=false,changed=false;
+  for(const c of COLS){const R=(remote&&remote[c])||{},L=STORE[c];
+    for(const id of new Set([...Object.keys(R),...Object.keys(L)])){const a=L[id],b=R[id];
+      if(!b){localNewer=true;continue}
+      if(!a||(+b._t||0)>(+a._t||0)){L[id]=b;changed=true}else if((+a._t||0)>(+b._t||0))localNewer=true}}
+  if(changed){persist();for(const c of COLS){S[c]={};for(const[id,d]of Object.entries(STORE[c]))if(!d._del)S[c][id]=JSON.parse(JSON.stringify(d))}}
+  return {localNewer,changed};
+}
+async function sync(){
+  const c=cfg();if(!c||!navigator.onLine)return status();if(syncing){queueSync(1500);return}
+  syncing=true;syncErr='';status();
+  try{
+    for(let tries=0;tries<3;tries++){
+      let r=await gh(c,'GET'),sha=null,remote=null;
+      if(r.status===404){remote={}}else if(r.ok){const j=await r.json();sha=j.sha;
+        if(j.content)remote=JSON.parse(b64d(j.content)||'{}');else{const rr=await gh(c,'GET',null,true);remote=rr.ok?JSON.parse(await rr.text()||'{}'):{}}}
+      else throw new Error(r.status===401||r.status===403?'Token do GitHub sem permissão':'GitHub respondeu '+r.status);
+      const m=merge(remote);if(m.changed&&!busyField())render();
+      if(!m.localNewer&&sha)break;
+      const body={message:'ERP AGX: dados '+new Date().toLocaleString('pt-BR'),content:b64e(JSON.stringify(STORE)),...(sha?{sha}:{})};
+      const p=await gh(c,'PUT',body);if(p.ok)break;
+      if(p.status===409||p.status===422)continue;
+      throw new Error(p.status===401||p.status===403?'Token do GitHub sem permissão':'GitHub respondeu '+p.status);
+    }
+    lastSync=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});ls.set('agx-last-sync',lastSync);
+  }catch(e){syncErr='Erro na sincronização: '+(e&&e.message||'sem resposta')}
+  finally{syncing=false;status()}
+}
+addEventListener('online',()=>{status();sync()});addEventListener('offline',()=>status());
+setInterval(()=>{if(document.visibilityState==='visible'&&!busyField())sync()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+function saveFile(name,data,type){const blob=data instanceof Blob?data:new Blob([data],{type:type||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+
+/* ---------- CONFIGURAÇÕES ---------- */
+function vConfig(){const c=cfg()||{};
+  return `<div class="top"><h1>Configurações</h1></div>
+  <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Sincronização com o GitHub</h2>
+  <p class="mut" style="margin:0 0 12px">Os dados ficam sempre salvos neste aparelho e funcionam sem internet. Com internet, são enviados para um repositório privado seu no GitHub, e os outros aparelhos configurados recebem as alterações.</p>
+  <form data-form="sync"><div class="row"><label>Usuário do GitHub<input name="owner" value="${esc(c.owner)}" placeholder="seu-usuario" autocomplete="off" required></label><label>Repositório dos dados (privado)<input name="repo" value="${esc(c.repo||'agx-erp-dados')}" required></label></div>
+  <div class="row" style="margin-top:10px"><label style="flex:2 1 300px">Token de acesso (fine-grained)<input name="token" type="password" value="${c.token?'••••••••':''}" placeholder="github_pat_…" autocomplete="off" ${c.token?'':'required'}></label></div>
+  <div class="btns" style="margin-top:14px"><button class="pri">Salvar e sincronizar</button>${c.owner?'<button type="button" data-act="syncNow">Sincronizar agora</button><button type="button" data-act="syncOff">Desligar sincronização</button>':''}</div></form>
+  <p class="mut" style="margin:12px 0 0">${c.owner?`Situação: ${esc(st.textContent)}`:'Sincronização desligada: os dados ficam só neste aparelho.'}</p></div>
+  <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
+  <p class="mut" style="margin:0 0 12px">O arquivo JSON guarda tudo e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
+  <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><label class="btnlike">Importar dados (.json)<input type="file" accept=".json,application/json" data-imp="1" hidden></label></div></div>
+  <p class="mut">AGX Engenharia ERP · versão offline 1</p>`;
+}
+
+/* ---------- INÍCIO ---------- */
+loadLocal();loaded=true;status();render();sync();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
