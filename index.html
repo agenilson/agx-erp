@@ -175,7 +175,8 @@ function vObras(){
   const l=byName(S.obras),e=edit.obra?S.obras[edit.obra]:null,cl=byName(S.clientes);
   const form=showForm.obra?`<form class="card" data-form="obra"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar obra':'Nova obra'}</h2>
   <div class="row"><label>Nome da obra<input name="nome" required value="${esc(e?.nome)}"></label>
-  <label>Cliente<select name="clienteId"><option value="">Sem cliente</option>${cl.map(([id,c])=>`<option value="${esc(id)}"${e?.clienteId===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+  <label>Cliente<select name="clienteId"><option value="">${cl.length?'Sem cliente':'Nenhum cliente cadastrado'}</option>${cl.map(([id,c])=>`<option value="${esc(id)}"${e?.clienteId===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+  <label>Ou cadastre um cliente novo<input name="novoCliente" placeholder="Nome do cliente"></label>
   <label>Endereço<input name="endereco" value="${esc(e?.endereco)}"></label></div>
   <div class="row" style="margin-top:10px"><label>Início<input type="date" name="inicio" value="${esc(e?.inicio)}"></label><label>Término previsto<input type="date" name="fim" value="${esc(e?.fim)}"></label>
   <label>Situação<select name="status">${ST.map(s=>`<option${(e?stOf(e):ST[0])===s?' selected':''}>${s}</option>`).join('')}</select></label></div>
@@ -527,7 +528,7 @@ app.addEventListener('change',e=>{const el=e.target;
   else if(el.dataset.f==='prev'||el.dataset.f==='real'){el.value=inp(S.obras[cur].rows[+el.dataset.i][el.dataset.f])}
 });
 app.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,d=Object.fromEntries(new FormData(fm));
-  if(fm.dataset.form==='obra'){const id=edit.obra||uid(),old=S.obras[id]||{rows:[],bdi:25,imp:0};S.obras[id]={...old,...d,id,nome:d.nome.trim()};save('obras',id);if(!edit.obra){cur=id;ls.set('agx-obra',id)}showForm.obra=false;edit.obra=null}
+  if(fm.dataset.form==='obra'){const id=edit.obra||uid(),old=S.obras[id]||{rows:[],bdi:25,imp:0};const nc=(d.novoCliente||'').trim();delete d.novoCliente;if(nc){const cid=uid();S.clientes[cid]={id:cid,nome:nc};save('clientes',cid);d.clienteId=cid}S.obras[id]={...old,...d,id,nome:d.nome.trim()};save('obras',id);if(!edit.obra){cur=id;ls.set('agx-obra',id)}showForm.obra=false;edit.obra=null}
   if(fm.dataset.form==='cli'){const id=edit.cli||uid();S.clientes[id]={...(S.clientes[id]||{}),...d,id,nome:d.nome.trim()};save('clientes',id);showForm.cli=false;edit.cli=null}
   if(fm.dataset.form==='sync'){const old=cfg()||{};const nt=(d.token||'').replace(/[•\s]/g,'');const tok=nt||old.token;if(!tok){mark('Informe o token');return}
     localStorage.setItem(CFK,JSON.stringify({owner:d.owner.trim(),repo:d.repo.trim(),path:'dados.json',token:tok}));syncErr='';sync().then(()=>{if(tab==='config')render()});return}
