@@ -645,7 +645,8 @@ function vConfig(){const c=cfg()||{};
 
 /* ---------- INÍCIO ---------- */
 loadLocal();loaded=true;status();render();sync();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();setInterval(()=>r.update(),30*60000)}).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||busyField())return;reloaded=true;location.reload()})}
 }
 </script>
 </body>
