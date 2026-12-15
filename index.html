@@ -88,7 +88,30 @@ tr.l2 input{background:transparent;border-color:transparent;color:var(--subink);
 tr.l1 td.num{color:#fff;font-size:14px}tr.l2 td.num{color:var(--subink);font-size:14px}
 .ac{display:flex;gap:2px;flex-wrap:nowrap}
 .ac button{white-space:nowrap}
-.ac button{min-height:34px;width:34px;padding:0;font-size:15px;border-radius:8px}
+.ac button{min-height:30px;width:26px;padding:0;font-size:14px;border-radius:7px}
+.orc{table-layout:fixed}.orc td{padding:3px 3px}.orc input,.orc select{height:34px;font-size:14px;padding:0 5px}
+.orc tr.l1 td,.orc tr.l2 td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orc tr.sh td{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){
+ .scroll:has(> .orc){overflow-x:visible}
+ .orc,.orc tbody{display:block;width:100%}.orc colgroup,.orc tr.sh{display:none}
+ .orc tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px;padding:10px 8px;border-bottom:1px solid var(--line)}
+ .orc td{display:block;border:0;padding:0;min-width:0;white-space:normal}
+ .orc td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--mut);font-weight:500;margin-bottom:2px}
+ .orc tr.l1 td[data-l]::before{color:#C5CEDF}
+ .orc td.c-num{grid-column:1/2;align-self:center}.orc td.c-ac{grid-column:2/7;justify-self:end}
+ .orc td.c-d{grid-column:1/7}.orc td.c-x{display:none}
+ .orc td.c-src{grid-column:1/3}.orc td.c-cod{grid-column:3/5}.orc td.c-u{grid-column:5/7}
+ .orc td.c-q{grid-column:1/3}.orc td.c-mat{grid-column:3/5}.orc td.c-mo{grid-column:5/7}
+ .orc td.c-tot{grid-column:1/7;font-weight:600;font-size:15px}
+ .orc tr.l1 td.c-mat,.orc tr.l2 td.c-mat{grid-column:1/3}.orc tr.l1 td.c-mo,.orc tr.l2 td.c-mo{grid-column:3/5}.orc tr.l1 td.c-tot,.orc tr.l2 td.c-tot{grid-column:5/7}
+ .orc input,.orc select{font-size:16px;height:40px}
+ .orc tr.cx{display:block;padding:0}.orc tr.cx>td{display:block;padding:8px!important;overflow-x:auto}
+ .ac{flex-wrap:wrap;justify-content:flex-end;gap:4px}.ac button{width:32px;min-height:36px}
+ .orc tr.l1{background:var(--navy)}.orc tr.l2{background:var(--sub)}.orc tr.l1 td,.orc tr.l2 td{background:transparent}
+ .orc td.c-num,.orc td.c-ac{order:0}.orc td.c-d{order:1}.orc td.c-src,.orc td.c-cod,.orc td.c-u{order:2}.orc td.c-q,.orc td.c-mat,.orc td.c-mo{order:3}.orc td.c-tot{order:4}
+ .orc td.c-num{white-space:nowrap;overflow:visible}
+}
 tr.l1 .ac button{background:transparent;color:#fff;border-color:#3A4A6B}
 .w-d{min-width:220px}.w-u{width:128px}.w-q{width:96px}.w-p{width:120px}.w-t{width:130px}.w-pc{width:92px}
 .sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px 20px;margin-top:12px}
@@ -99,11 +122,8 @@ tr.l1 .ac button{background:transparent;color:#fff;border-color:#3A4A6B}
 .lk{min-height:30px;padding:0 6px;border:0;background:none;color:var(--blue);text-decoration:underline;font-weight:500}
 .drop{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:340px;overflow:auto;box-shadow:0 8px 24px rgba(10,26,58,.18)}
 .drop:empty{display:none}
-.sheet input[data-f=d]{min-width:220px}
-.sheet select[data-f=src]{min-width:104px}.sheet select[data-f=u]{min-width:92px}
 .sheet td{position:relative}
 #ac{position:fixed;z-index:50;overscroll-behavior:contain;width:min(560px,92vw);background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(10,26,58,.2)}
-.sheet input[data-f=q],.sheet input[data-f=mat],.sheet input[data-f=mo]{min-width:86px}.sheet input[data-f=cod]{min-width:80px}
 .sheet input[data-f=d],.sheet td.dsc{font-family:Arial,Helvetica,sans-serif;text-transform:uppercase}
 .paper{background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;width:100%;min-width:720px;max-width:900px;margin:0 auto;padding:36px 40px;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
 .paper table{font-size:11px}.paper th{color:#000;border-bottom:1.5px solid #0A1A3A;font-size:10.5px}.paper td{border-color:#d4d8df;padding:5px 6px}
@@ -216,16 +236,16 @@ function vOrc(){
   const c=calc(o),rows=o.rows||[];
   const tr=rows.map((r,i)=>{
     const plus=r.l==1?`<button data-act="addIn" data-i="${i}" data-l="2" title="Novo subtítulo neste título" style="width:auto;padding:0 7px;font-size:12px">+Sub</button><button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste título" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:r.l==2?`<button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste subtítulo" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:`${r.comp||r.cod?`<button data-act="expComp" data-i="${i}" aria-label="Ver insumos da composição" title="Ver e precificar os insumos da composição" style="${expd.has(r.id)?'background:var(--blue);color:#fff;border-color:var(--blue)':''}">${expd.has(r.id)?'▾':'▸'}</button>`:''}<button data-act="addIn" data-i="${i}" data-l="3" aria-label="Novo item abaixo" title="Novo item abaixo">+</button><button data-act="pickComp" data-i="${i}" aria-label="Escolher composição para este item" title="Escolher composição">⌕</button>`;
-    const ac=`<td><div class="ac">${plus}<button data-act="mv" data-i="${i}" data-d="-1" aria-label="Subir linha">↑</button><button data-act="mv" data-i="${i}" data-d="1" aria-label="Descer linha">↓</button><button data-act="lv" data-i="${i}" data-d="-1" aria-label="Subir nível">←</button><button data-act="lv" data-i="${i}" data-d="1" aria-label="Descer nível">→</button><button data-act="rm" data-i="${i}" aria-label="Excluir linha" title="Excluir">−</button></div></td>`;
-    if(r.l<3)return `<tr class="l${r.l}"><td class="num">${c.n[i]}</td>${ac}<td colspan="3"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="${r.l==1?'Título':'Subtítulo'}"></td><td colspan="2"></td><td class="r" data-tm="${i}">${f2(c.tm[i])}</td><td class="r" data-to="${i}">${f2(c.to[i])}</td><td class="r" data-t="${i}">${f2(c.t[i])}</td></tr>`+(r.l==2?SH:'');
-    return `<tr><td class="num">${c.n[i]}</td>${ac}<td><select data-i="${i}" data-f="src" aria-label="Fonte">${SRC.map(x=>`<option value="${x}"${x===(r.src||'')?' selected':''}>${x||'—'}</option>`).join('')}</select></td><td><input data-i="${i}" data-f="cod" value="${esc(r.cod)}" aria-label="Código" inputmode="numeric"></td><td><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="Descrição"></td><td><select data-i="${i}" data-f="u" aria-label="Unidade">${U.concat(U.includes(r.u)||!r.u?[]:[r.u]).map(u=>`<option${u===r.u?' selected':''}>${esc(u)}</option>`).join('')}</select></td><td><input data-i="${i}" data-f="q" inputmode="decimal" style="text-align:right" value="${esc(inp(r.q))}" aria-label="Quantidade"></td><td><input data-i="${i}" data-f="mat" inputmode="decimal" style="text-align:right" value="${esc(inp(mat(r)))}" aria-label="Material unitário"></td><td><input data-i="${i}" data-f="mo" inputmode="decimal" style="text-align:right" value="${esc(inp(r.mo||0))}" aria-label="Mão de obra unitária"></td><td class="r" data-t="${i}">${f2(c.t[i])}</td></tr>`+((r.comp||r.cod)&&expd.has(r.id)?cxRow(i,r):'');
+    const ac=`<td class="c-ac"><div class="ac">${plus}<button data-act="mv" data-i="${i}" data-d="-1" aria-label="Subir linha">↑</button><button data-act="mv" data-i="${i}" data-d="1" aria-label="Descer linha">↓</button><button data-act="lv" data-i="${i}" data-d="-1" aria-label="Subir nível">←</button><button data-act="lv" data-i="${i}" data-d="1" aria-label="Descer nível">→</button><button data-act="rm" data-i="${i}" aria-label="Excluir linha" title="Excluir">−</button></div></td>`;
+    if(r.l<3)return `<tr class="l${r.l}"><td class="num c-num">${c.n[i]}</td>${ac}<td colspan="3" class="c-d"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="${r.l==1?'Título':'Subtítulo'}"></td><td colspan="2" class="c-x"></td><td class="r c-mat" data-l="Material" data-tm="${i}">${f2(c.tm[i])}</td><td class="r c-mo" data-l="Mão de obra" data-to="${i}">${f2(c.to[i])}</td><td class="r c-tot" data-l="Total" data-t="${i}">${f2(c.t[i])}</td></tr>`+(r.l==2?SH:'');
+    return `<tr class="it"><td class="num c-num">${c.n[i]}</td>${ac}<td class="c-src" data-l="Fonte"><select data-i="${i}" data-f="src" aria-label="Fonte">${SRC.map(x=>`<option value="${x}"${x===(r.src||'')?' selected':''}>${x||'—'}</option>`).join('')}</select></td><td class="c-cod" data-l="Código"><input data-i="${i}" data-f="cod" value="${esc(r.cod)}" aria-label="Código" inputmode="numeric"></td><td class="c-d"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="Descrição"></td><td class="c-u" data-l="Un"><select data-i="${i}" data-f="u" aria-label="Unidade">${U.concat(U.includes(r.u)||!r.u?[]:[r.u]).map(u=>`<option${u===r.u?' selected':''}>${esc(u)}</option>`).join('')}</select></td><td class="c-q" data-l="Qtd"><input data-i="${i}" data-f="q" inputmode="decimal" style="text-align:right" value="${esc(inp(r.q))}" aria-label="Quantidade"></td><td class="c-mat" data-l="Material unit."><input data-i="${i}" data-f="mat" inputmode="decimal" style="text-align:right" value="${esc(inp(mat(r)))}" aria-label="Material unitário"></td><td class="c-mo" data-l="M. obra unit."><input data-i="${i}" data-f="mo" inputmode="decimal" style="text-align:right" value="${esc(inp(r.mo||0))}" aria-label="Mão de obra unitária"></td><td class="r c-tot" data-l="Total" data-t="${i}">${f2(c.t[i])}</td></tr>`+((r.comp||r.cod)&&expd.has(r.id)?cxRow(i,r):'');
   }).join('');
   return `<div class="top"><h1>Orçamento</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>
   <div class="btns"><button data-act="ver">Visualizar</button><button class="pri" data-act="pdf">Imprimir (PDF)</button></div>
   <div class="card"><div class="row" style="margin-bottom:12px"><label>BDI (%)<input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}"></label><label>Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}"></label></div>
   <p style="margin:0 0 6px;font-size:14px;font-weight:600">${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p>
   <div style="position:relative;margin-bottom:12px"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar composição por código ou descrição para adicionar" aria-label="Buscar composição" style="height:46px"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div>
-  <div class="scroll"><table class="sheet"><colgroup><col style="width:64px"><col style="width:236px"><col style="width:112px"><col style="width:100px"><col style="min-width:220px"><col style="width:128px"><col style="width:96px"><col style="width:120px"><col style="width:120px"><col style="width:130px"></colgroup><tbody>${tr||`<tr><td colspan="10" class="empty">Comece adicionando um título.</td></tr>`}</tbody></table></div>
+  <div class="scroll"><table class="sheet orc"><colgroup><col style="width:48px"><col style="width:234px"><col style="width:96px"><col style="width:84px"><col><col style="width:76px"><col style="width:70px"><col style="width:96px"><col style="width:96px"><col style="width:100px"></colgroup><tbody>${tr||`<tr><td colspan="10" class="empty">Comece adicionando um título.</td></tr>`}</tbody></table></div>
   <div class="btns" style="margin-top:12px"><button data-act="add" data-l="1">+ Título</button><button data-act="add" data-l="2">+ Subtítulo</button><button data-act="add" data-l="3">+ Item</button>${rows.some(r=>r.comp)?'<button data-act="refreshComp">Atualizar preços das composições</button>':''}</div>
   <div class="sum" id="orcSum">${orcSum(c)}</div></div>`;
 }
