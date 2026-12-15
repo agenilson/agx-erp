@@ -529,7 +529,7 @@ app.addEventListener('change',e=>{const el=e.target;
 app.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,d=Object.fromEntries(new FormData(fm));
   if(fm.dataset.form==='obra'){const id=edit.obra||uid(),old=S.obras[id]||{rows:[],bdi:25,imp:0};S.obras[id]={...old,...d,id,nome:d.nome.trim()};save('obras',id);if(!edit.obra){cur=id;ls.set('agx-obra',id)}showForm.obra=false;edit.obra=null}
   if(fm.dataset.form==='cli'){const id=edit.cli||uid();S.clientes[id]={...(S.clientes[id]||{}),...d,id,nome:d.nome.trim()};save('clientes',id);showForm.cli=false;edit.cli=null}
-  if(fm.dataset.form==='sync'){const old=cfg()||{};const tok=d.token&&!/^•+$/.test(d.token)?d.token.trim():old.token;if(!tok){mark('Informe o token');return}
+  if(fm.dataset.form==='sync'){const old=cfg()||{};const nt=(d.token||'').replace(/[•\s]/g,'');const tok=nt||old.token;if(!tok){mark('Informe o token');return}
     localStorage.setItem(CFK,JSON.stringify({owner:d.owner.trim(),repo:d.repo.trim(),path:'dados.json',token:tok}));syncErr='';sync().then(()=>{if(tab==='config')render()});return}
   if(fm.dataset.form==='lanc'){const v=num(d.valor);if(!(v>0)){mark('Informe um valor maior que zero');return}const id=uid();S.lanc[id]={...d,id,valor:v};save('lanc',id)}
   render();
@@ -594,7 +594,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Sincronização com o GitHub</h2>
   <p class="mut" style="margin:0 0 12px">Os dados ficam sempre salvos neste aparelho e funcionam sem internet. Com internet, são enviados para um repositório privado seu no GitHub, e os outros aparelhos configurados recebem as alterações.</p>
   <form data-form="sync"><div class="row"><label>Usuário do GitHub<input name="owner" value="${esc(c.owner)}" placeholder="seu-usuario" autocomplete="off" required></label><label>Repositório dos dados (privado)<input name="repo" value="${esc(c.repo||'agx-erp-dados')}" required></label></div>
-  <div class="row" style="margin-top:10px"><label style="flex:2 1 300px">Token de acesso (fine-grained)<input name="token" type="password" value="${c.token?'••••••••':''}" placeholder="github_pat_…" autocomplete="off" ${c.token?'':'required'}></label></div>
+  <div class="row" style="margin-top:10px"><label style="flex:2 1 300px">Token de acesso (fine-grained)<input name="token" type="password" value="" placeholder="${c.token?'Token salvo. Cole um novo só para trocar':'Cole aqui o token (ghp_… ou github_pat_…)'}" autocomplete="off" ${c.token?'':'required'}></label></div>
   <div class="btns" style="margin-top:14px"><button class="pri">Salvar e sincronizar</button>${c.owner?'<button type="button" data-act="syncNow">Sincronizar agora</button><button type="button" data-act="syncOff">Desligar sincronização</button>':''}</div></form>
   <p class="mut" style="margin:12px 0 0">${c.owner?`Situação: ${esc(st.textContent)}`:'Sincronização desligada: os dados ficam só neste aparelho.'}</p></div>
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
