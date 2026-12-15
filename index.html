@@ -44,7 +44,7 @@ nav a[aria-current]{color:#fff;border-color:#4D8BFF}
 
 </div>
 <nav aria-label="Módulos">
-<a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#composicoes">Composições</a><a href="#financeiro">Financeiro</a><a href="#fisico">Físico-financeiro</a><a href="#config">Configurações</a>
+<a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#composicoes">Composições</a><a href="#materiais">Materiais</a><a href="#financeiro">Financeiro</a><a href="#fisico">Físico-financeiro</a><a href="#config">Configurações</a>
 </nav>
 </header>
 
@@ -143,7 +143,7 @@ const ST=['Em orçamento','Em andamento','Paralisada','Cancelada','Concluída'];
 const stOf=o=>o.status==='Pausada'?'Paralisada':(o.status||ST[0]);
 const STC={'Em orçamento':'','Em andamento':'','Paralisada':'background:light-dark(#FFF1D6,#3A2A08);color:var(--warn)','Cancelada':'background:light-dark(#FDE4E1,#3B1512);color:var(--bad)','Concluída':'background:light-dark(#DDF5E8,#0F2E20);color:var(--ok)'};
 const CAT=['Material','Mão de obra','Equipamento','Serviços de terceiros','Administrativo','Impostos','Medição / recebimento','Outros'];
-const S={obras:{},clientes:{},lanc:{},precos:{}};
+const S={obras:{},clientes:{},lanc:{},precos:{},comps:{}};
 const dirty=new Set(),timers={},busy={},ver={},lastW={},lastT={};
 const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 let preview=false,comBdi=true,sepMo=true,loaded=false,cur=null,tab='obras',edit={obra:null,cli:null},showForm={obra:false,cli:false},finObra='';
@@ -235,10 +235,10 @@ function vOrc(){
   if(preview)return vPrev(o);
   const c=calc(o),rows=o.rows||[];
   const tr=rows.map((r,i)=>{
-    const plus=r.l==1?`<button data-act="addIn" data-i="${i}" data-l="2" title="Novo subtítulo neste título" style="width:auto;padding:0 7px;font-size:12px">+Sub</button><button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste título" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:r.l==2?`<button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste subtítulo" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:`${r.comp||r.cod?`<button data-act="expComp" data-i="${i}" aria-label="Ver insumos da composição" title="Ver e precificar os insumos da composição" style="${expd.has(r.id)?'background:var(--blue);color:#fff;border-color:var(--blue)':''}">${expd.has(r.id)?'▾':'▸'}</button>`:''}<button data-act="addIn" data-i="${i}" data-l="3" aria-label="Novo item abaixo" title="Novo item abaixo">+</button><button data-act="pickComp" data-i="${i}" aria-label="Escolher composição para este item" title="Escolher composição">⌕</button>`;
+    const plus=r.l==1?`<button data-act="addIn" data-i="${i}" data-l="2" title="Novo subtítulo neste título" style="width:auto;padding:0 7px;font-size:12px">+Sub</button><button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste título" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:r.l==2?`<button data-act="addIn" data-i="${i}" data-l="3" title="Novo item neste subtítulo" style="width:auto;padding:0 7px;font-size:12px">+Item</button>`:`${true?`<button data-act="expComp" data-i="${i}" aria-label="Ver insumos da composição" title="Ver e precificar os insumos da composição" style="${expd.has(r.id)?'background:var(--blue);color:#fff;border-color:var(--blue)':''}">${expd.has(r.id)?'▾':'▸'}</button>`:''}<button data-act="addIn" data-i="${i}" data-l="3" aria-label="Novo item abaixo" title="Novo item abaixo">+</button><button data-act="pickComp" data-i="${i}" aria-label="Escolher composição para este item" title="Escolher composição">⌕</button>`;
     const ac=`<td class="c-ac"><div class="ac">${plus}<button data-act="mv" data-i="${i}" data-d="-1" aria-label="Subir linha">↑</button><button data-act="mv" data-i="${i}" data-d="1" aria-label="Descer linha">↓</button><button data-act="lv" data-i="${i}" data-d="-1" aria-label="Subir nível">←</button><button data-act="lv" data-i="${i}" data-d="1" aria-label="Descer nível">→</button><button data-act="rm" data-i="${i}" aria-label="Excluir linha" title="Excluir">−</button></div></td>`;
     if(r.l<3)return `<tr class="l${r.l}"><td class="num c-num">${c.n[i]}</td>${ac}<td colspan="3" class="c-d"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="${r.l==1?'Título':'Subtítulo'}"></td><td colspan="2" class="c-x"></td><td class="r c-mat" data-l="Material" data-tm="${i}">${f2(c.tm[i])}</td><td class="r c-mo" data-l="Mão de obra" data-to="${i}">${f2(c.to[i])}</td><td class="r c-tot" data-l="Total" data-t="${i}">${f2(c.t[i])}</td></tr>`+(r.l==2?SH:'');
-    return `<tr class="it"><td class="num c-num">${c.n[i]}</td>${ac}<td class="c-src" data-l="Fonte"><select data-i="${i}" data-f="src" aria-label="Fonte">${SRC.map(x=>`<option value="${x}"${x===(r.src||'')?' selected':''}>${x||'—'}</option>`).join('')}</select></td><td class="c-cod" data-l="Código"><input data-i="${i}" data-f="cod" value="${esc(r.cod)}" aria-label="Código" inputmode="numeric"></td><td class="c-d"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="Descrição"></td><td class="c-u" data-l="Un"><select data-i="${i}" data-f="u" aria-label="Unidade">${U.concat(U.includes(r.u)||!r.u?[]:[r.u]).map(u=>`<option${u===r.u?' selected':''}>${esc(u)}</option>`).join('')}</select></td><td class="c-q" data-l="Qtd"><input data-i="${i}" data-f="q" inputmode="decimal" style="text-align:right" value="${esc(inp(r.q))}" aria-label="Quantidade"></td><td class="c-mat" data-l="Material unit."><input data-i="${i}" data-f="mat" inputmode="decimal" style="text-align:right" value="${esc(inp(mat(r)))}" aria-label="Material unitário"></td><td class="c-mo" data-l="M. obra unit."><input data-i="${i}" data-f="mo" inputmode="decimal" style="text-align:right" value="${esc(inp(r.mo||0))}" aria-label="Mão de obra unitária"></td><td class="r c-tot" data-l="Total" data-t="${i}">${f2(c.t[i])}</td></tr>`+((r.comp||r.cod)&&expd.has(r.id)?cxRow(i,r):'');
+    return `<tr class="it"><td class="num c-num">${c.n[i]}</td>${ac}<td class="c-src" data-l="Fonte"><select data-i="${i}" data-f="src" aria-label="Fonte">${SRC.map(x=>`<option value="${x}"${x===(r.src||'')?' selected':''}>${x||'—'}</option>`).join('')}</select></td><td class="c-cod" data-l="Código"><input data-i="${i}" data-f="cod" value="${esc(r.cod)}" aria-label="Código" inputmode="numeric"></td><td class="c-d"><input data-i="${i}" data-f="d" value="${esc(r.d)}" aria-label="Descrição"></td><td class="c-u" data-l="Un"><select data-i="${i}" data-f="u" aria-label="Unidade">${U.concat(U.includes(r.u)||!r.u?[]:[r.u]).map(u=>`<option${u===r.u?' selected':''}>${esc(u)}</option>`).join('')}</select></td><td class="c-q" data-l="Qtd"><input data-i="${i}" data-f="q" inputmode="decimal" style="text-align:right" value="${esc(inp(r.q))}" aria-label="Quantidade"></td><td class="c-mat" data-l="Material unit."><input data-i="${i}" data-f="mat" inputmode="decimal" style="text-align:right" value="${esc(inp(mat(r)))}" aria-label="Material unitário"></td><td class="c-mo" data-l="M. obra unit."><input data-i="${i}" data-f="mo" inputmode="decimal" style="text-align:right" value="${esc(inp(r.mo||0))}" aria-label="Mão de obra unitária"></td><td class="r c-tot" data-l="Total" data-t="${i}">${f2(c.t[i])}</td></tr>`+(expd.has(r.id)?cxRow(i,r):'');
   }).join('');
   return `<div class="top"><h1>Orçamento</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>
   <div class="btns"><button data-act="ver">Visualizar</button><button class="pri" data-act="pdf">Imprimir (PDF)</button></div>
@@ -257,7 +257,8 @@ const expd=new Set();
 function cxRow(i,r){
   if(!COMP){needComp();return `<tr class="cx"><td colspan="10" class="mut" style="padding:12px">Carregando composições…</td></tr>`}
   if(!r.comp&&r.cod&&COMP.c[String(r.cod).trim()]){r.comp=String(r.cod).trim();save('obras',cur)}
-  const v=COMP.c[r.comp];if(!v)return `<tr class="cx"><td colspan="10" class="mut" style="padding:12px">O código ${esc(r.cod||r.comp)} não é uma composição da base. Digite um código de composição ou busque pela descrição.</td></tr>`;
+  const v=COMP.c[r.comp];if(!v)return `<tr class="cx"><td colspan="10" style="padding:12px 12px 12px 64px;background:light-dark(#F7F9FC,#0E1626)"><p class="mut" style="margin:0 0 10px">${r.cod?`O código ${esc(r.cod)} não é uma composição da base.`:'Este serviço não tem composição.'} Busque uma composição digitando na descrição, ou crie a sua com os insumos que quiser.</p><button class="pri" data-act="ccNew" data-i="${i}">Criar composição própria para este serviço</button></td></tr>`;
+  if(v[2]===-1)return cxCustom(i,r,v);
   const tr=v[3].map(([t,c,k],j)=>{const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([r.comp])),p=PR((t===1?'i':'c')+c);
     return `<tr><td><span class="chip">${t===1?(insMo(c)?'M.O.':'Insumo'):'Comp.'}</span></td><td class="num">${esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${k.toLocaleString('pt-BR',{maximumFractionDigits:7})}</td><td><input data-pk="${t===1?'i':'c'}${esc(c)}" data-row="${i}" inputmode="decimal" style="text-align:right;min-width:100px" value="${esc(inp(p))}" placeholder="${t===0?esc(f2(u.tot)):'0,00'}" aria-label="Preço unitário do insumo" data-ph="${t===0?esc(c):''}"></td><td class="r" data-cxt="${i}-${j}">${f2(k*u.tot)}</td></tr>`}).join('');
   return `<tr class="cx"><td colspan="10" style="padding:6px 8px 12px 64px;background:light-dark(#F7F9FC,#0E1626)">
@@ -402,17 +403,17 @@ function loadComp(){
     const rd=r.body&&r.body.getReader?r.body.getReader():null;
     if(rd){const ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;const e=document.getElementById('cprog');if(e)e.textContent='Carregando composições… '+(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB'}
       const b=new Uint8Array(n);let o=0;for(const c of ch){b.set(c,o);o+=c.length}txt=new TextDecoder().decode(b)}else txt=await r.text();
-    COMP=JSON.parse(txt);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0])]);return COMP})();
+    COMP=JSON.parse(txt);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0])]);syncCustom();return COMP})();
   compP.catch(()=>{compP=null});return compP;
 }
 function searchComp(q,lim=40){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!compN)return[];const out=[];const ex=q.trim();if(COMP.c[ex])out.push(ex);for(const[k,s]of compN){if(k!==ex&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=lim)break}}return out}
 const PR=k=>{const p=S.precos[k];return p&&p.v!=null?+p.v:null};
 const isLab=c=>/COM ENCARGOS COMPLEMENTARES/.test(COMP.c[c]?.[0]||'');
 const isEqp=c=>{const v=COMP.c[c];return !!v&&(v[1]==='CHP'||v[1]==='CHI')};
-const insMo=c=>{const v=COMP.i[c];return !!v&&(v[1]==='H'||/HORISTA|MENSALISTA/.test(v[0]))};
+const insMo=c=>{if(LIVRE[c])return LIVRE[c].kind==='mo';const v=COMP.i[c];return !!v&&(v[1]==='H'||/HORISTA|MENSALISTA/.test(v[0]))};
 const kindC=c=>isLab(c)?'mo':isEqp(c)?'eq':'mat';
 function unitCost(t,c,st){
-  if(t===1){const p=PR('i'+c),v=p??0,k=insMo(c)?'mo':'mat';return {mat:k==='mat'?v:0,mo:k==='mo'?v:0,eq:0,tot:v,miss:p==null?1:0}}
+  if(t===1){const p=PR('i'+c),v=p??0,k=LIVRE[c]?LIVRE[c].kind:(insMo(c)?'mo':'mat');return {mat:k==='mat'?v:0,mo:k==='mo'?v:0,eq:k==='eq'?v:0,tot:v,miss:p==null?1:0}}
   const p=PR('c'+c);if(p!=null){const k=kindC(c);return {mat:k==='mat'?p:0,mo:k==='mo'?p:0,eq:k==='eq'?p:0,tot:p,miss:0}}
   const s=cost(c,st),k=kindC(c);if(k==='mat')return s;return {mat:0,mo:k==='mo'?s.tot:0,eq:k==='eq'?s.tot:0,tot:s.tot,miss:s.miss};
 }
@@ -421,7 +422,7 @@ function cost(code,st=new Set()){
   st.add(code);for(const[t,c,k]of v[3]){const u=unitCost(t,c,st);r.mat+=k*u.mat;r.mo+=k*u.mo;r.eq+=k*u.eq;r.miss+=u.miss}st.delete(code);
   r.tot=r.mat+r.mo+r.eq;memo[code]=r;return r;
 }
-function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:'SINAPI',cod:code,d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code}}
+function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:v[2]===-1?'Próprio':'SINAPI',cod:code,d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code}}
 function needComp(){if(COMP)return true;loadComp().then(()=>soft(),()=>{const e=document.getElementById('cprog');if(e)e.textContent='Não foi possível carregar as composições. Recarregue a página.'});return false}
 
 function vComp(){
@@ -447,7 +448,7 @@ function compDet(code){
   const tr=v[3].map(([t,c,k],j)=>{const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([code])),p=PR((t===1?'i':'c')+c),kd=t===1?(insMo(c)?'Mão de obra':'Material'):({mo:'Mão de obra',eq:'Equipamento',mat:'Composição'})[kindC(c)];
     return `<tr><td><span class="chip">${t===1?'Insumo':'Composição'}</span><div class="mut" style="font-size:11px;margin-top:2px">${kd}</div></td><td class="num">${t===0?`<button class="lk" data-act="openComp" data-id="${esc(c)}">${esc(c)}</button>`:esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${k.toLocaleString('pt-BR',{maximumFractionDigits:7})}</td>
     <td><input data-pk="${t===1?'i':'c'}${esc(c)}" inputmode="decimal" style="text-align:right" value="${esc(inp(p))}" placeholder="${t===0?esc(f2(u.tot)):'0,00'}" aria-label="Meu preço" data-ph="${t===0?esc(c):''}"></td><td class="r" data-ct="${j}">${f2(k*u.tot)}</td></tr>`}).join('');
-  return `<div class="card"><p class="mut" style="margin:0 0 4px">${esc(code)} · ${esc(COMP.k[v[2]])}</p><h2 style="font-size:19px;line-height:1.3;font-family:Arial,Helvetica,sans-serif">${esc(v[0])}</h2><p class="mut" style="margin:4px 0 12px">Unidade: ${esc(v[1])}</p>
+  return `<div class="card"><p class="mut" style="margin:0 0 4px">${esc(code)} · ${esc(v[2]===-1?'Composição própria':COMP.k[v[2]])}</p><h2 style="font-size:19px;line-height:1.3;font-family:Arial,Helvetica,sans-serif">${esc(v[0])}</h2><p class="mut" style="margin:4px 0 12px">Unidade: ${esc(v[1])}</p>
   <div class="scroll"><table class="sheet"><thead><tr><th>Tipo</th><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Coeficiente</th><th class="w-p r">Meu preço (R$)</th><th class="w-t r">Total (R$)</th></tr></thead><tbody>${tr}</tbody></table></div>
   <p class="mut" style="margin:8px 0 0">Nas composições auxiliares, o valor em cinza é calculado pelos insumos dela. Digite um preço para usar o seu no lugar.</p>
   <div class="sum" id="csum">${compSum(code)}</div>
@@ -489,13 +490,95 @@ function acShow(el){
   box.innerHTML='<p class="mut" style="margin:0;padding:8px 12px;font-size:12px">Toque para preencher este item com a composição</p>'+l.map(k=>`<button class="ri" data-act="acPick" data-i="${i}" data-id="${esc(k)}"><b>${esc(k)}</b> · ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('');
 }
 
+/* ---------- COMPOSIÇÕES PRÓPRIAS ---------- */
+let LIVRE={},compNBase=null,insN=null;
+function syncCustom(){if(!COMP)return;if(!compNBase)compNBase=compN.filter(([k])=>COMP.c[k]&&COMP.c[k][2]!==-1);
+  for(const k of Object.keys(COMP.c))if(COMP.c[k][2]===-1)delete COMP.c[k];
+  for(const k of Object.keys(LIVRE))delete COMP.i[k];
+  LIVRE={};const extra=[];
+  for(const c of Object.values(S.comps||{})){COMP.c[c.id]=[String(c.nome||'').toUpperCase(),c.un||'un',-1,(c.itens||[]).map(x=>x.slice())];extra.push([c.id,norm(c.id+' '+c.nome)]);
+    for(const[code,l]of Object.entries(c.livres||{})){COMP.i[code]=[String(l.d||'').toUpperCase(),l.u||'un'];LIVRE[code]=l}}
+  compN=extra.concat(compNBase);insN=null;memo={}}
+function searchIns(q,lim=20){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length)return[];if(!insN)insN=Object.entries(COMP.i).filter(([k])=>!LIVRE[k]).map(([k,v])=>[k,norm(k+' '+v[0])]);
+  const out=[];if(COMP.i[q.trim()]&&!LIVRE[q.trim()])out.push(q.trim());for(const[k,s]of insN){if(k!==q.trim()&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=lim)break}}return out}
+function nextP(){let n=0;for(const k of Object.keys(S.comps||{})){const m=/^P(\d+)$/.exec(k);if(m)n=Math.max(n,+m[1])}return 'P'+String(n+1).padStart(3,'0')}
+const KIND={mat:'Material',mo:'Mão de obra',eq:'Equipamento'};
+function cxCustom(i,r,v){const c=S.comps[r.comp];if(!c)return '';
+  const tr=(c.itens||[]).map(([t,code,k],j)=>{const lv=LIVRE[code],nm=t===1?COMP.i[code]:COMP.c[code],u=unitCost(t,code,new Set([r.comp])),p=PR((t===1?'i':'c')+code);
+    const desc=lv?`<input data-lv="${esc(code)}" data-cc="${esc(c.id)}" data-lf="d" data-row="${i}" value="${esc(lv.d)}" style="text-transform:uppercase;font-family:Arial,Helvetica,sans-serif">`:esc(nm?nm[0]:'');
+    const un=lv?`<input data-lv="${esc(code)}" data-cc="${esc(c.id)}" data-lf="u" data-row="${i}" value="${esc(lv.u)}" style="width:64px">`:esc(nm?nm[1]:'');
+    const tipo=lv?`<select data-lv="${esc(code)}" data-cc="${esc(c.id)}" data-lf="kind" data-row="${i}" style="width:118px">${Object.entries(KIND).map(([k2,n])=>`<option value="${k2}"${lv.kind===k2?' selected':''}>${n}</option>`).join('')}</select>`:`<span class="chip">${t===1?(insMo(code)?'M.O.':'Insumo'):'Comp.'}</span>`;
+    return `<tr><td>${tipo}</td><td class="num">${lv?'livre':esc(code)}</td><td class="dsc">${desc}</td><td>${un}</td><td><input data-cc="${esc(c.id)}" data-cj="${j}" data-row="${i}" inputmode="decimal" style="text-align:right;width:90px" value="${esc(inp(k))}" aria-label="Coeficiente"></td><td><input data-pk="${t===1?'i':'c'}${esc(code)}" data-row="${i}" inputmode="decimal" style="text-align:right;min-width:90px" value="${esc(inp(p))}" placeholder="${t===0?esc(f2(u.tot)):'0,00'}" aria-label="Preço unitário" data-ph="${t===0?esc(code):''}"></td><td class="r" data-cxt="${i}-${j}">${f2(k*u.tot)}</td><td><button data-act="ccRm" data-cc="${esc(c.id)}" data-cj="${j}" data-i="${i}" aria-label="Remover item" style="min-height:30px;width:30px;padding:0">−</button></td></tr>`}).join('');
+  return `<tr class="cx"><td colspan="10" style="padding:6px 8px 12px 64px;background:light-dark(#F7F9FC,#0E1626)">
+  <p style="margin:2px 0 8px;font-size:13px"><span class="chip">Composição própria ${esc(c.id)}</span> <span class="mut">O nome e a unidade são os da linha do orçamento. Coeficiente = quantidade do item para 1 ${esc(c.un||'un')} do serviço.</span></p>
+  <table style="width:100%;font-size:13px"><thead><tr><th>Tipo</th><th>Código</th><th>Insumo / item</th><th>Un</th><th class="r">Coef.</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="8" class="mut" style="padding:10px">Sem itens ainda. Busque um insumo da base abaixo ou crie um item livre.</td></tr>'}</tbody></table>
+  <div class="row" style="margin-top:10px;align-items:flex-start"><div style="flex:1 1 300px;position:relative"><input data-cs="cxadd" data-cc="${esc(c.id)}" data-i="${i}" placeholder="Adicionar insumo ou composição da base (código ou nome)" aria-label="Buscar insumo para adicionar"><div id="cxr-${i}" class="drop"></div></div><button data-act="ccLivre" data-cc="${esc(c.id)}" data-i="${i}">+ Item livre</button></div>
+  <p class="mut" id="cxs-${i}" style="margin:8px 0 0">${cxSum(r)}</p></td></tr>`}
+function cxAddRes(q,cc,i){const a=searchIns(q,15).map(k=>`<button class="ri" data-act="ccAdd" data-cc="${esc(cc)}" data-i="${i}" data-t="1" data-code="${esc(k)}"><span class="chip">Insumo</span> <b>${esc(k)}</b> · ${esc(COMP.i[k][0])} <span class="mut">(${esc(COMP.i[k][1])})</span></button>`).join('');
+  const b=searchComp(q,10).filter(k=>k!==cc).map(k=>`<button class="ri" data-act="ccAdd" data-cc="${esc(cc)}" data-i="${i}" data-t="0" data-code="${esc(k)}"><span class="chip">Comp.</span> <b>${esc(k)}</b> · ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('');
+  return q.trim()?(a+b||'<p class="mut" style="margin:0;padding:12px">Nada encontrado. Use "+ Item livre".</p>'):''}
+function ccSave(id){save('comps',id);syncCustom()}
+
+/* ---------- MATERIAIS PARA COMPRA ---------- */
+let matMode='serv',matBase='total',matAll=false;
+function explode(code,q,acc,st=new Set()){const v=COMP.c[code];if(!v||st.has(code))return;st.add(code);
+  for(const[t,c,k]of v[3]){const qq=q*(+k||0);if(!qq)continue;
+    if(t===1){const kd=LIVRE[c]?LIVRE[c].kind:(insMo(c)?'mo':'mat');if(kd!=='mat'&&!matAll)continue;acc['i'+c]=(acc['i'+c]||0)+qq}
+    else{const kd=kindC(c);if(kd!=='mat'||PR('c'+c)!=null){if(kd==='mat'||matAll)acc['c'+c]=(acc['c'+c]||0)+qq;continue}explode(c,qq,acc,st)}}
+  st.delete(code)}
+function matData(o){const c=calc(o),serv=[],sem=[],tot={};
+  (o.rows||[]).forEach((r,i)=>{if(r.l!=3)return;const q=(+r.q||0)*(matBase==='rest'?1-clamp(r.real)/100:1);
+    if(!(r.comp&&COMP.c[r.comp])){sem.push({n:c.n[i],d:r.d,u:r.u,q});return}
+    const acc={};explode(r.comp,q,acc);for(const[k,v]of Object.entries(acc))tot[k]=(tot[k]||0)+v;serv.push({n:c.n[i],d:r.d,u:r.u,q,acc})});
+  return {serv,sem,tot}}
+const qf=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:3});
+function matLine(k,q){const t=k[0]==='i'?1:0,code=k.slice(1),nm=t?COMP.i[code]:COMP.c[code],p=unitCost(t,code,new Set()).tot;return {code:LIVRE[code]?'livre':code,d:nm?nm[0]:code,u:nm?nm[1]:'',q,p,v:q*p}}
+function matRows(acc){return Object.entries(acc).map(([k,q])=>matLine(k,q)).sort((a,b)=>a.d.localeCompare(b.d,'pt-BR'))}
+function matTable(lines){const tv=lines.reduce((a,l)=>a+l.v,0);
+  return `<div class="scroll"><table><thead><tr><th>Código</th><th>Material</th><th>Un</th><th class="r">Quantidade</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th></tr></thead><tbody>${lines.map(l=>`<tr><td class="num">${esc(l.code)}</td><td class="dsc" style="font-family:Arial,Helvetica,sans-serif;font-size:13px">${esc(l.d)}</td><td>${esc(l.u)}</td><td class="r"><b>${qf(l.q)}</b></td><td class="r">${l.p?f2(l.p):'—'}</td><td class="r">${l.v?f2(l.v):'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="mut">Nenhum material.</td></tr>'}</tbody><tfoot><tr><td colspan="5" class="r"><b>Total</b></td><td class="r"><b>${f2(tv)}</b></td></tr></tfoot></table></div>`}
+function vMat(){
+  const head=`<div class="top"><h1>Materiais para compra</h1><div style="flex:1 1 260px;max-width:420px">${Object.keys(S.obras).length?obraSel('data-sel="obra"'):''}</div></div>`;
+  ensureCur();const o=S.obras[cur];if(!o)return head+noObra();
+  if(!needComp())return head+`<div class="card empty" id="cprog">Carregando composições…</div>`;
+  const {serv,sem,tot}=matData(o);
+  const ctr=`<div class="card"><div class="row"><label>Mostrar<select data-mat="mode"><option value="serv"${matMode==='serv'?' selected':''}>Por serviço</option><option value="cons"${matMode==='cons'?' selected':''}>Total da obra (consolidado)</option></select></label>
+   <label>Quantidade<select data-mat="base"><option value="total"${matBase==='total'?' selected':''}>Total do orçamento</option><option value="rest"${matBase==='rest'?' selected':''}>Só o que falta executar</option></select></label>
+   <label style="flex-direction:row;align-items:center;gap:8px;align-self:center"><input type="checkbox" data-mat="all" style="width:20px;height:20px"${matAll?' checked':''}> Incluir mão de obra e equipamentos</label></div>
+   <div class="btns" style="margin-top:12px"><button class="pri" data-act="matPdf">Imprimir (PDF)</button><button data-act="matXls">Exportar Excel</button></div>
+   <p class="mut" style="margin:10px 0 0">As quantidades vêm das composições: quantidade do serviço × coeficiente de cada insumo, abrindo as composições auxiliares (ex.: concreto vira cimento, areia e brita). Uma composição auxiliar com preço seu é tratada como item de compra.</p></div>`;
+  const body=matMode==='cons'?`<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Total da obra</h2>${matTable(matRows(tot))}</div>`
+   :serv.map(s=>`<div class="card"><h2 style="font-size:16px;line-height:1.35;font-family:Arial,Helvetica,sans-serif">${esc(s.n)} · ${esc(String(s.d||'').toUpperCase())}</h2><p class="mut" style="margin:2px 0 8px">${qf(s.q)} ${esc(s.u||'')}</p>${matTable(matRows(s.acc))}</div>`).join('')||'<div class="card empty">Nenhum serviço com composição neste orçamento.</div>';
+  const sm=sem.length?`<div class="card"><h2 style="font-size:16px">Serviços sem composição (${sem.length})</h2><p class="mut" style="margin:4px 0 8px">Não dá para calcular os materiais destes itens. Ligue-os a uma composição (▸ no Orçamento).</p>${sem.map(s=>`<p style="margin:2px 0;font-size:14px">${esc(s.n)} · ${esc(String(s.d||'').toUpperCase())} · ${qf(s.q)} ${esc(s.u||'')}</p>`).join('')}</div>`:'';
+  return head+ctr+body+sm}
+async function matPdf(b){const o=S.obras[cur];if(!o||!COMP)return;const t=b.textContent;b.textContent='Gerando…';
+  try{if(!window.jspdf)await loadJs('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await loadJs('lib/jspdf.plugin.autotable.min.js');
+    const {serv,tot}=matData(o),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,NV=[10,26,58];
+    doc.setFont('helvetica','bold');doc.setTextColor(...NV);doc.setFontSize(15);doc.text('AGX ENGENHARIA',14,16);doc.setFontSize(12);doc.text('LISTA DE MATERIAIS PARA COMPRA',W-14,16,{align:'right'});
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text('OBRA: '+String(o.nome||'').toUpperCase(),14,23);doc.text((matBase==='rest'?'Quantidade restante a executar':'Quantidade total do orçamento')+' · emitido em '+dbr(today()),W-14,23,{align:'right'});
+    const head=[['CÓDIGO','MATERIAL','UN','QUANTIDADE','PREÇO UNIT.','TOTAL (R$)']],NB=[227,232,241];let body=[];
+    const lines=ls2=>ls2.map(l=>[l.code,l.d,l.u,qf(l.q),l.p?f2(l.p):'—',l.v?f2(l.v):'—']);
+    if(matMode==='cons')body=lines(matRows(tot));
+    else serv.forEach(s=>{body.push([{content:s.n+'  '+String(s.d||'').toUpperCase()+'  ('+qf(s.q)+' '+(s.u||'')+')',colSpan:6,styles:{fontStyle:'bold',fillColor:NB}}]);body=body.concat(lines(matRows(s.acc)))});
+    doc.autoTable({startY:28,head,body,theme:'grid',margin:{left:14,right:14},styles:{font:'helvetica',fontSize:8,cellPadding:1.5,lineColor:[212,216,223],lineWidth:.2},headStyles:{fillColor:NV,textColor:255},columnStyles:{0:{cellWidth:16},2:{cellWidth:12},3:{cellWidth:24,halign:'right'},4:{cellWidth:24,halign:'right'},5:{cellWidth:26,halign:'right'}}});
+    const tv=matRows(tot).reduce((a,l)=>a+l.v,0);let y=doc.lastAutoTable.finalY+7;if(y>280){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('VALOR TOTAL DOS MATERIAIS: '+R(tv),W-14,y,{align:'right'});
+    saveFile(('Materiais '+String(o.nome||'obra')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _.-]/g,'').trim()+'.pdf',doc.output('blob'));mark('PDF pronto')}
+  catch(e){mark('Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
+async function matXls(b){const o=S.obras[cur];if(!o||!COMP)return;
+  try{if(!window.XLSX)await loadJs('lib/xlsx.full.min.js');const X=window.XLSX,wb=X.utils.book_new(),{serv,tot}=matData(o);
+    const row=l=>({'Código':l.code,'Material':l.d,'Un':l.u,'Quantidade':+l.q.toFixed(4),'Preço unit.':+l.p.toFixed(2),'Total':+l.v.toFixed(2)});
+    X.utils.book_append_sheet(wb,X.utils.json_to_sheet(matRows(tot).map(row)),'Total da obra');
+    const ps=[];serv.forEach(s=>matRows(s.acc).forEach(l=>ps.push({'Item':s.n,'Serviço':String(s.d||'').toUpperCase(),'Qtd serviço':s.q,'Un serviço':s.u,...row(l)})));
+    X.utils.book_append_sheet(wb,X.utils.json_to_sheet(ps.length?ps:[{}]),'Por serviço');
+    saveFile(('Materiais '+String(o.nome||'obra')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _.-]/g,'').trim()+'.xlsx',new Blob([X.write(wb,{type:'array',bookType:'xlsx'})]));mark('Excel pronto')}
+  catch(e){mark('Não foi possível gerar o Excel')}}
+
 /* ---------- ROUTER ---------- */
-const V={config:vConfig,obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis};
+const V={config:vConfig,obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,materiais:vMat,financeiro:vFin,fisico:vFis};
 function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'obras';if(nt!==tab){preview=false;pickRow=null}tab=nt;
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));
-  const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();
+  const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;if(COMP)syncCustom();app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 const busyField=()=>(app.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))||!!app.querySelector('.drop .ri')||!!document.getElementById('ac');
@@ -532,6 +615,11 @@ const A={
     pickRow=null;oq='';save('obras',cur);render();const q=app.querySelector(`[data-i="${i}"][data-f="q"]`);if(q){q.focus();q.select()}},
   pickComp(b){pickRow=+b.dataset.i;oq='';render();const x=app.querySelector('[data-cs="orc"]');if(x){x.scrollIntoView({block:'center'});x.focus()}},
   pickCancel(){pickRow=null;oq='';render()},
+  ccNew(b){const o=S.obras[cur],r=o.rows[+b.dataset.i],id=nextP();S.comps[id]={id,nome:String(r.d||'NOVA COMPOSIÇÃO').toUpperCase(),un:r.u||'un',itens:[],livres:{}};ccSave(id);r.comp=id;r.cod=id;r.src='Próprio';save('obras',cur);expd.add(r.id);render();app.querySelector(`[data-cs="cxadd"][data-i="${b.dataset.i}"]`)?.focus()},
+  ccAdd(b){const c=S.comps[b.dataset.cc];c.itens=c.itens||[];c.itens.push([+b.dataset.t,b.dataset.code,1]);ccSave(c.id);patchCx(+b.dataset.i);render();const x=app.querySelectorAll(`input[data-cc="${b.dataset.cc}"][data-cj]`);const l=x[x.length-1];if(l){l.focus();l.select()}},
+  ccLivre(b){const c=S.comps[b.dataset.cc];c.livres=c.livres||{};let n=1;while(c.livres[c.id+'-'+n])n++;const code=c.id+'-'+n;c.livres[code]={d:'NOVO ITEM',u:'un',kind:'mat'};c.itens=c.itens||[];c.itens.push([1,code,1]);ccSave(c.id);render();const x=app.querySelector(`[data-lv="${code}"][data-lf="d"]`);if(x){x.focus();x.select()}},
+  ccRm(b){confirm2(b,()=>{const c=S.comps[b.dataset.cc],j=+b.dataset.cj,code=c.itens[j][1];c.itens.splice(j,1);if(c.livres&&c.livres[code])delete c.livres[code];ccSave(c.id);patchCx(+b.dataset.i);render()})},
+  matPdf(b){matPdf(b)},matXls(b){matXls(b)},
   expComp(b){const r=S.obras[cur].rows[+b.dataset.i];if(expd.has(r.id))expd.delete(r.id);else expd.add(r.id);if(!COMP)loadComp().then(()=>render(),()=>{});render()},
   refreshComp(){if(!COMP){mark('Carregando composições…');loadComp().then(()=>A.refreshComp(),()=>mark('Não foi possível carregar as composições'));return}memo={};const o=S.obras[cur];let n=0;for(const r of o.rows||[])if(r.comp&&COMP.c[r.comp]){const s=unitCost(0,r.comp,new Set());r.mat=r2(s.mat+s.eq);r.mo=r2(s.mo);n++}save('obras',cur);render();mark(n+' composições atualizadas')},
   addIn(b){const o=S.obras[cur],i=+b.dataset.i,l=+b.dataset.l,r=o.rows[i];let at;
@@ -549,11 +637,14 @@ app.addEventListener('input',e=>{
   if(el.dataset.pk){const k=el.dataset.pk,v=el.value.trim();if(v===''){if(S.precos[k])del('precos',k)}else{S.precos[k]={id:k,v:num(v)};save('precos',k)}patchComp();if(el.dataset.row!=null)patchCx(+el.dataset.row);return}
   if(el.dataset.cs==='comp'){cq=el.value;const r=document.getElementById('cres');if(r){r.innerHTML=compRes(cq);r.style.display=cq.trim()?'':'none'}return}
   if(el.dataset.cs==='ins'){iq=el.value;const r=document.getElementById('ires');if(r)r.innerHTML=insRows();return}
+  if(el.dataset.cj!=null&&el.dataset.cc){const c=S.comps[el.dataset.cc];c.itens[+el.dataset.cj][2]=num(el.value);ccSave(c.id);patchCx(+el.dataset.row);return}
+  if(el.dataset.lv){const c=S.comps[el.dataset.cc],l=c.livres[el.dataset.lv],f=el.dataset.lf;if(f==='d'){const p=el.selectionStart,v=el.value.toUpperCase();if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(_){}}l.d=v}else l[f]=el.value;ccSave(c.id);patchCx(+el.dataset.row);return}
+  if(el.dataset.cs==='cxadd'){const r=document.getElementById('cxr-'+el.dataset.i);if(r)r.innerHTML=cxAddRes(el.value,el.dataset.cc,el.dataset.i);return}
   if(el.dataset.cs==='orc'){oq=el.value;const r=document.getElementById('ores');if(!r)return;if(!COMP){r.innerHTML='<p class="mut" style="margin:0;padding:12px">Carregando composições…</p>';loadComp().then(()=>{const x=document.getElementById('ores');if(x)x.innerHTML=compRes(oq,'compAdd')},()=>{const x=document.getElementById('ores');if(x)x.innerHTML='<p class="neg" style="margin:0;padding:12px">Não foi possível carregar as composições. Recarregue a página.</p>'});return}r.innerHTML=compRes(oq,'compAdd');return}
   if(el.dataset.of){const o=S.obras[cur];o[el.dataset.of]=num(el.value);save('obras',cur);patchOrc();return}
   if(el.dataset.i==null||!el.dataset.f)return;const o=S.obras[cur],r=o.rows[+el.dataset.i],f=el.dataset.f;
   if(tab==='orcamento'&&r&&r.l==3&&(f==='d'||f==='cod'))setTimeout(()=>{if(document.activeElement===el)acShow(el)},0);
-  if(f==='d'){const p=el.selectionStart,v=el.value.toUpperCase();if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(_){}}r.d=v}else if(f==='u'||f==='cod'||f==='src')r[f]=el.value;else r[f]=f==='prev'||f==='real'?clamp(num(el.value)):num(el.value);
+  if(f==='d'){const p=el.selectionStart,v=el.value.toUpperCase();if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(_){}}r.d=v;if(r.comp&&S.comps[r.comp]){S.comps[r.comp].nome=v;ccSave(r.comp)}}else if(f==='u'||f==='cod'||f==='src')r[f]=el.value;else r[f]=f==='prev'||f==='real'?clamp(num(el.value)):num(el.value);
   save('obras',cur);if(tab==='fisico')patchFis();else patchOrc();
 });
 app.addEventListener('change',e=>{const el=e.target;
@@ -563,7 +654,8 @@ app.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.sel==='obra'){cur=el.value;ls.set('agx-obra',cur);render()}
   else if(el.dataset.sel==='fin'){finObra=el.value;render()}
   else if(el.dataset.f==='src'){S.obras[cur].rows[+el.dataset.i].src=el.value;save('obras',cur)}
-  else if(el.dataset.f==='u'){S.obras[cur].rows[+el.dataset.i].u=el.value;save('obras',cur)}
+  else if(el.dataset.mat){if(el.dataset.mat==='mode')matMode=el.value;else if(el.dataset.mat==='base')matBase=el.value;else matAll=el.checked;render()}
+  else if(el.dataset.f==='u'){const r=S.obras[cur].rows[+el.dataset.i];r.u=el.value;save('obras',cur);if(r.comp&&S.comps[r.comp]){S.comps[r.comp].un=el.value;ccSave(r.comp)}}
   else if(el.dataset.f==='prev'||el.dataset.f==='real'){el.value=inp(S.obras[cur].rows[+el.dataset.i][el.dataset.f])}
 });
 app.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,d=Object.fromEntries(new FormData(fm));
@@ -576,8 +668,8 @@ app.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,d=Object.
 });
 
 /* ---------- DADOS LOCAIS + SINCRONIZAÇÃO (GitHub) ---------- */
-const COLS=['obras','clientes','lanc','precos'],LSK='agx-erp-dados-v1',CFK='agx-erp-sync-v1';
-let STORE={obras:{},clientes:{},lanc:{},precos:{}},syncT=null,syncing=false,lastSync=ls.get('agx-last-sync')||'',syncErr='';
+const COLS=['obras','clientes','lanc','precos','comps'],LSK='agx-erp-dados-v1',CFK='agx-erp-sync-v1';
+let STORE={obras:{},clientes:{},lanc:{},precos:{},comps:{}},syncT=null,syncing=false,lastSync=ls.get('agx-last-sync')||'',syncErr='';
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LSK)||'null');if(j)for(const c of COLS)STORE[c]=j[c]||{}}catch(e){}
   for(const c of COLS){S[c]={};for(const[id,d]of Object.entries(STORE[c]))if(!d._del)S[c][id]=JSON.parse(JSON.stringify(d))}}
 let lsT=null;function persist(){clearTimeout(lsT);lsT=setTimeout(()=>{try{localStorage.setItem(LSK,JSON.stringify(STORE))}catch(e){mark('Espaço do navegador cheio: faça um backup')}},200)}
