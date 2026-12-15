@@ -459,19 +459,40 @@ function patchComp(){memo={};
   if(tab==='composicoes'&&csel&&COMP){const v=COMP.c[csel];v[3].forEach(([t,c,k],j)=>{const e=app.querySelector(`[data-ct="${j}"]`);if(e)e.textContent=f2(k*unitCost(t,c,new Set([csel])).tot)});
     app.querySelectorAll('[data-ph]').forEach(e=>{if(e.dataset.ph)e.placeholder=f2(cost(e.dataset.ph).tot)});const s=document.getElementById('csum');if(s)s.innerHTML=compSum(csel)}}
 
+/* ---------- EXCEL COM FÓRMULAS ---------- */
+// Grava a fórmula na célula junto com o valor já calculado, para o Excel abrir com os números e recalcular sozinho quando algo for alterado.
+function xlsCol(X,ws,h){const R=X.utils.decode_range(ws['!ref']);for(let c=0;c<=R.e.c;c++){const x=ws[X.utils.encode_cell({r:0,c})];if(x&&x.v===h)return X.utils.encode_col(c)}return null}
+function xlsF(X,ws,map){if(!ws['!ref'])return;const R=X.utils.decode_range(ws['!ref']),L=h=>xlsCol(X,ws,h);
+  for(const[h,fn]of Object.entries(map)){const col=L(h);if(!col)continue;
+    for(let r=1;r<=R.e.r;r++){const c=ws[col+(r+1)];if(!c||c.t!=='n')continue;const f=fn(L,r+1,r-1);if(f)c.f=f}}}
+function xlsTot(X,ws,label,cols){if(!ws['!ref'])return;const R=X.utils.decode_range(ws['!ref']);if(R.e.r<1)return;const n=R.e.r+2;
+  ws['A'+n]={t:'s',v:label};
+  for(const h of cols){const col=xlsCol(X,ws,h);if(!col)continue;let v=0;for(let r=2;r<n;r++)v+=+(ws[col+r]?.v)||0;ws[col+n]={t:'n',v:r2(v),f:`SUM(${col}2:${col}${n-1})`}}
+  R.e.r=n-1;ws['!ref']=X.utils.encode_range(R)}
+
 /* ---------- BACKUP ---------- */
 async function backup(b){
   const t=b.textContent;b.textContent='Gerando…';
   try{
     if(!window.XLSX)await loadJs('lib/xlsx.full.min.js');
-    const X=window.XLSX,wb=X.utils.book_new(),add=(n,a)=>{const ws=X.utils.json_to_sheet(a.length?a:[{}]);ws['!cols']=Object.keys(a[0]||{}).map(k=>({wch:Math.min(60,Math.max(10,k.length+2,...a.slice(0,200).map(r=>String(r[k]??'').length)))}));X.utils.book_append_sheet(wb,ws,n)};
+    const X=window.XLSX,wb=X.utils.book_new(),add=(n,a)=>{const ws=X.utils.json_to_sheet(a.length?a:[{}]);ws['!cols']=Object.keys(a[0]||{}).map(k=>({wch:Math.min(60,Math.max(10,k.length+2,...a.slice(0,200).map(r=>String(r[k]??'').length)))}));X.utils.book_append_sheet(wb,ws,n);return ws};
     const on=id=>S.obras[id]?.nome||'',cn=id=>S.clientes[id]?.nome||'';
-    add('Obras',byName(S.obras).map(([id,o])=>{const c=calc(o);return {'Obra':o.nome,'Cliente':cn(o.clienteId),'Endereço':o.endereco||'','Início':dbr(o.inicio),'Término previsto':dbr(o.fim),'Situação':stOf(o),'Data paralisação/cancelamento':dbr(o.dataSt),'Motivo':o.motivo||'','BDI %':+o.bdi||0,'Impostos %':+o.imp||0,'Custo direto':r2(c.custo),'Preço de venda':r2(c.venda),'Avanço físico %':r2(c.fis*100),'Executado':r2(c.exV),'Custo real':r2(c.gasto),'Recebido':r2(c.receb),'Lucro apropriado':r2(c.lucroAp)}}));
+    const wsObras=add('Obras',byName(S.obras).map(([id,o])=>{const c=calc(o);return {'Obra':o.nome,'Cliente':cn(o.clienteId),'Endereço':o.endereco||'','Início':dbr(o.inicio),'Término previsto':dbr(o.fim),'Situação':stOf(o),'Data paralisação/cancelamento':dbr(o.dataSt),'Motivo':o.motivo||'','BDI %':+o.bdi||0,'Impostos %':+o.imp||0,'Custo direto':r2(c.custo),'Preço de venda':r2(c.venda),'Avanço físico %':r2(c.fis*100),'Executado':r2(c.exV),'Custo real':r2(c.gasto),'Recebido':r2(c.receb),'Lucro apropriado':r2(c.lucroAp)}}));
     add('Clientes',byName(S.clientes).map(([,c])=>({'Nome':c.nome,'CPF/CNPJ':c.doc||'','Telefone':c.tel||'','E-mail':c.email||'','Cidade':c.cidade||''})));
     const orc=[];byName(S.obras).forEach(([,o])=>{const c=calc(o);(o.rows||[]).forEach((r,i)=>orc.push({'Obra':o.nome,'Nº':c.n[i],'Nível':r.l==1?'Título':r.l==2?'Subtítulo':'Item','Fonte':r.l==3?r.src||'':'','Código':r.l==3?r.cod||'':'','Descrição':String(r.d||'').toUpperCase(),'Un':r.l==3?r.u||'':'','Qtd':r.l==3?+r.q||0:'','Material unit.':r.l==3?mat(r):'','Mão de obra unit.':r.l==3?+r.mo||0:'','Total':r2(c.t[i]),'% previsto':r.l==3?+r.prev||0:'','% realizado':r.l==3?+r.real||0:''}))});
-    add('Orçamentos',orc);
-    add('Financeiro',Object.values(S.lanc).sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(x=>({'Data':dbr(x.data),'Obra':on(x.obraId),'Tipo':x.tipo==='receita'?'Receita':'Despesa','Categoria':x.cat||'','Descrição':x.desc||'','Valor':+x.valor||0})));
+    const wsOrc=add('Orçamentos',orc);
+    // Item: Qtd × (material + mão de obra). Título e subtítulo: soma dos itens do seu bloco.
+    const fim=i=>{const o=orc[i].Obra,nv=orc[i]['Nível'];let j=i+1;while(j<orc.length&&orc[j].Obra===o&&!(orc[j]['Nível']==='Título'||(nv==='Subtítulo'&&orc[j]['Nível']==='Subtítulo')))j++;return j-1};
+    xlsF(X,wsOrc,{'Total':(L,n,i)=>{const T=L('Total');if(orc[i]['Nível']==='Item')return `${L('Qtd')}${n}*(${L('Material unit.')}${n}+${L('Mão de obra unit.')}${n})`;const e=fim(i)+2;return e>n?`SUMIF(${L('Nível')}${n+1}:${L('Nível')}${e},"Item",${T}${n+1}:${T}${e})`:null}});
+    const wsFin=add('Financeiro',Object.values(S.lanc).sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(x=>({'Data':dbr(x.data),'Obra':on(x.obraId),'Tipo':x.tipo==='receita'?'Receita':'Despesa','Categoria':x.cat||'','Descrição':x.desc||'','Valor':+x.valor||0})));
     add('Preços de insumos',Object.entries(S.precos).map(([k,p])=>{const ins=k[0]==='i',cod=k.slice(1),nm=COMP?(ins?COMP.i[cod]:COMP.c[cod]):null;return {'Tipo':ins?'Insumo':'Composição','Código':cod,'Descrição':nm?nm[0]:'','Un':nm?nm[1]:'','Meu preço':+p.v||0}}));
+    // Obras: custo, venda, custo real e recebido calculados a partir das outras abas.
+    const oc=h=>xlsCol(X,wsOrc,h),fc=h=>xlsCol(X,wsFin,h);
+    if(orc.length)xlsF(X,wsObras,{'Custo direto':(L,n)=>`SUMIFS('Orçamentos'!${oc('Total')}:${oc('Total')},'Orçamentos'!${oc('Obra')}:${oc('Obra')},${L('Obra')}${n},'Orçamentos'!${oc('Nível')}:${oc('Nível')},"Item")`});
+    xlsF(X,wsObras,{'Preço de venda':(L,n)=>`${L('Custo direto')}${n}*(1+${L('BDI %')}${n}/100)`});
+    if(Object.keys(S.lanc).length){const fin=t=>(L,n)=>`SUMIFS(Financeiro!${fc('Valor')}:${fc('Valor')},Financeiro!${fc('Obra')}:${fc('Obra')},${L('Obra')}${n},Financeiro!${fc('Tipo')}:${fc('Tipo')},"${t}")`;
+      xlsF(X,wsObras,{'Custo real':fin('Despesa'),'Recebido':fin('Receita')})}
+    xlsTot(X,wsObras,'TOTAL',['Custo direto','Preço de venda','Executado','Custo real','Recebido','Lucro apropriado']);
     const buf=X.write(wb,{type:'array',bookType:'xlsx'});
     saveFile('Backup AGX ERP '+today()+'.xlsx',new Blob([buf]));mark('Backup salvo');
   }catch(e){mark(e&&e.code==='declined'?'Backup cancelado':e&&e.code==='host_unavailable'?'Abra no navegador para baixar o backup':'Não foi possível gerar o backup')}
@@ -566,9 +587,12 @@ async function matPdf(b){const o=S.obras[cur];if(!o||!COMP)return;const t=b.text
 async function matXls(b){const o=S.obras[cur];if(!o||!COMP)return;
   try{if(!window.XLSX)await loadJs('lib/xlsx.full.min.js');const X=window.XLSX,wb=X.utils.book_new(),{serv,tot}=matData(o);
     const row=l=>({'Código':l.code,'Material':l.d,'Un':l.u,'Quantidade':+l.q.toFixed(4),'Preço unit.':+l.p.toFixed(2),'Total':+l.v.toFixed(2)});
-    X.utils.book_append_sheet(wb,X.utils.json_to_sheet(matRows(tot).map(row)),'Total da obra');
+    const fT={'Total':(L,n)=>`${L('Quantidade')}${n}*${L('Preço unit.')}${n}`};
+    const w1=X.utils.json_to_sheet(matRows(tot).map(row));xlsF(X,w1,fT);xlsTot(X,w1,'TOTAL',['Total']);
+    X.utils.book_append_sheet(wb,w1,'Total da obra');
     const ps=[];serv.forEach(s=>matRows(s.acc).forEach(l=>ps.push({'Item':s.n,'Serviço':String(s.d||'').toUpperCase(),'Qtd serviço':s.q,'Un serviço':s.u,...row(l)})));
-    X.utils.book_append_sheet(wb,X.utils.json_to_sheet(ps.length?ps:[{}]),'Por serviço');
+    const w2=X.utils.json_to_sheet(ps.length?ps:[{}]);if(ps.length){xlsF(X,w2,fT);xlsTot(X,w2,'TOTAL',['Total'])}
+    X.utils.book_append_sheet(wb,w2,'Por serviço');
     saveFile(('Materiais '+String(o.nome||'obra')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _.-]/g,'').trim()+'.xlsx',new Blob([X.write(wb,{type:'array',bookType:'xlsx'})]));mark('Excel pronto')}
   catch(e){mark('Não foi possível gerar o Excel')}}
 
