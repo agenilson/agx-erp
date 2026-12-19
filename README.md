@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia: obras, clientes, orçamento com composições SINAPI, financeiro e físico-financeiro.
+Sistema de gestão da AGX Engenharia (versão 45): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -37,4 +37,4 @@ Em **Configurações → Importar dados (.json)**, escolha o arquivo `AGX ERP da
 - `index.html`: o aplicativo
 - `composicoes.json`: base de composições analíticas (10.710 composições)
 - `sw.js`, `manifest.json`, `icon-*.png`: instalação e funcionamento offline
-- `lib/`: bibliotecas para gerar PDF (jsPDF) e Excel (SheetJS)
+- `lib/`: bibliotecas para gerar PDF (jsPDF) e Excel (ExcelJS e SheetJS), usadas também sem internet
