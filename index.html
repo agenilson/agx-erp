@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 49</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 50</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -292,25 +292,25 @@ function compSub(r,i){
   const q=qtd(r),un=esc(r.u||''),cf=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:6});
   const inpP=(key,ph)=>`<input data-pk="${esc(key)}" inputmode="decimal" style="text-align:right;min-width:90px" value="${esc(inp(PR(key)))}" placeholder="${esc(ph)}" aria-label="Meu preço">`;
   const tr=v[3].map(([t,c,k],j)=>{const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([code]));
-    const top=`<tr><td>${t===1?(insMo(c)?'Mão de obra':'Material'):isLab(c)?'Mão de obra':isEqp(c)?'Equipamento':'Composição'}</td><td class="num">${esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${cf(k)}</td><td class="r"><b>${fq(k*q)}</b></td><td>${inpP((t===1?'i':'c')+c,f2(u.tot))}</td><td class="r" data-cx="${i}-${j}">${f2(k*u.tot)}</td></tr>`;
+    const top=`<tr><td>${t===1?(insMo(c)?'Mão de obra':'Material'):isLab(c)?'Mão de obra':isEqp(c)?'Equipamento':'Composição'}</td><td class="num">${esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${cf(k)}</td><td class="r"><b>${fq(k*q)}</b></td><td>${inpP((t===1?'i':'c')+c,f2(u.tot))}</td><td class="r" data-cx="${i}-${j}">${f2(zMO(r,t,c)?0:k*u.tot)}</td></tr>`;
     if(t===1||isLab(c)||isEqp(c)||!COMP.c[c]||PR('c'+c)!=null)return top;
-    return top+subIns(c,k).map((x,z)=>`<tr style="background:light-dark(#EEF2F8,#121c30)"><td class="mut" style="padding-left:14px">↳ ${TIPO[x.tp]}</td><td class="num">${esc(x.cod)}</td><td class="dsc" style="padding-left:14px">${esc(x.d)}</td><td>${esc(x.u)}</td><td class="r">${cf(x.per)}</td><td class="r"><b>${fq(x.per*q)}</b></td><td>${inpP(x.key,x.p==null?'0,00':f2(x.p))}</td><td class="r" data-cxn="${i}-${j}-${z}">${f2(x.per*(x.p||0))}</td></tr>`).join('');
+    return top+subIns(c,k).map((x,z)=>`<tr style="background:light-dark(#EEF2F8,#121c30)"><td class="mut" style="padding-left:14px">↳ ${TIPO[x.tp]}</td><td class="num">${esc(x.cod)}</td><td class="dsc" style="padding-left:14px">${esc(x.d)}</td><td>${esc(x.u)}</td><td class="r">${cf(x.per)}</td><td class="r"><b>${fq(x.per*q)}</b></td><td>${inpP(x.key,x.p==null?'0,00':f2(x.p))}</td><td class="r" data-cxn="${i}-${j}-${z}">${f2(moRow(S.obras[cur],r)&&x.tp==='mo'?0:x.per*(x.p||0))}</td></tr>`).join('');
   }).join('');
-  return `<tr class="cx"><td></td><td colspan="${adOn(S.obras[cur])?12:9}" style="padding:8px 8px 14px;background:light-dark(#F7F9FC,#0E1626)">${moRow(S.obras[cur],r)?'<p style="margin:0 0 6px;font-weight:600;color:var(--warn)">Mão de obra desta composição zerada no orçamento: o serviço será feito pela equipe contratada (diária / empreitada).</p>':''}<table class="sheet" style="font-size:13px"><thead><tr><th>Tipo</th><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Coef. por ${un||'un'}</th><th class="r">Qtd. p/ ${fq(q)} ${un}</th><th class="w-p r">Preço unit. (R$)</th><th class="r">Total por ${un||'un'} (R$)</th></tr></thead><tbody>${tr}</tbody></table><p class="mut" style="margin:6px 0 0">As composições auxiliares (ex.: argamassa, concreto) aparecem abertas em ↳ com a quantidade de cada material, como cimento, areia e brita. A coluna Qtd. é a quantidade total para a quantidade do serviço no orçamento.</p><p class="mut" style="margin:4px 0 0" data-cxs="${i}">${cxSum(code)}</p></td></tr>`;
+  return `<tr class="cx"><td></td><td colspan="${adOn(S.obras[cur])?12:9}" style="padding:8px 8px 14px;background:light-dark(#F7F9FC,#0E1626)">${moPick(S.obras[cur],r,i)}<table class="sheet" style="font-size:13px"><thead><tr><th>Tipo</th><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Coef. por ${un||'un'}</th><th class="r">Qtd. p/ ${fq(q)} ${un}</th><th class="w-p r">Preço unit. (R$)</th><th class="r">Total por ${un||'un'} (R$)</th></tr></thead><tbody>${tr}${moRowLine(S.obras[cur],r,i)}</tbody></table><p class="mut" style="margin:6px 0 0">As composições auxiliares (ex.: argamassa, concreto) aparecem abertas em ↳ com a quantidade de cada material, como cimento, areia e brita. A coluna Qtd. é a quantidade total para a quantidade do serviço no orçamento.</p><p class="mut" style="margin:4px 0 0" data-cxs="${i}">${cxSum(code)}</p></td></tr>`;
 }
 function ownSub(r,i){
   const L=r.ins||[],o=(g,j,x,st='')=>`<input data-ri="${i}" data-j="${j}" data-g="${g}" value="${esc(g==='k'||g==='p'?inp(x[g]):x[g]??'')}"${g==='k'||g==='p'?' inputmode="decimal" style="text-align:right;min-width:90px"':''}${st} aria-label="${({d:'Descrição',u:'Unidade',k:'Coeficiente',p:'Preço'})[g]}">`;
-  const tr=L.map((x,j)=>`<tr><td><select data-ri="${i}" data-j="${j}" data-g="t" aria-label="Tipo" style="min-width:130px"><option value="mat"${x.t!=='mo'?' selected':''}>Material</option><option value="mo"${x.t==='mo'?' selected':''}>Mão de obra</option></select></td><td>${o('d',j,x,' style="min-width:240px;text-transform:uppercase"')}</td><td>${o('u',j,x,' style="width:70px"')}</td><td>${o('k',j,x)}</td><td>${o('p',j,x)}</td><td class="r" data-ow="${i}-${j}">${f2((+x.k||0)*(+x.p||0))}</td><td><button data-act="insRm" data-i="${i}" data-j="${j}" aria-label="Excluir insumo" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('');
+  const tr=L.map((x,j)=>`<tr><td><select data-ri="${i}" data-j="${j}" data-g="t" aria-label="Tipo" style="min-width:130px"><option value="mat"${x.t!=='mo'?' selected':''}>Material</option><option value="mo"${x.t==='mo'?' selected':''}>Mão de obra</option></select></td><td>${o('d',j,x,' style="min-width:240px;text-transform:uppercase"')}</td><td>${o('u',j,x,' style="width:70px"')}</td><td>${o('k',j,x)}</td><td>${o('p',j,x)}</td><td class="r" data-ow="${i}-${j}">${f2(moRow(S.obras[cur],r)&&x.t==='mo'?0:(+x.k||0)*(+x.p||0))}</td><td><button data-act="insRm" data-i="${i}" data-j="${j}" aria-label="Excluir insumo" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('');
   return `<tr class="cx"><td></td><td colspan="${adOn(S.obras[cur])?12:9}" style="padding:8px 8px 14px;background:light-dark(#F7F9FC,#0E1626)">
-  <p class="mut" style="margin:0 0 6px">${r.cod?'O código '+esc(r.cod)+' não está na base. ':''}Monte os insumos deste item: o material e a mão de obra da linha são a soma de coeficiente × preço.</p>
-  ${L.length?`<table class="sheet" style="font-size:13px"><thead><tr><th>Tipo</th><th class="w-d">Insumo</th><th>Un</th><th class="r">Coeficiente</th><th class="r">Preço (R$)</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${tr}</tbody></table>`:''}
+  ${moPick(S.obras[cur],r,i)}<p class="mut" style="margin:0 0 6px">${r.cod?'O código '+esc(r.cod)+' não está na base. ':''}Monte os insumos deste item: o material e a mão de obra da linha são a soma de coeficiente × preço.</p>
+  ${L.length?`<table class="sheet" style="font-size:13px"><thead><tr><th>Tipo</th><th class="w-d">Insumo</th><th>Un</th><th class="r">Coeficiente</th><th class="r">Preço (R$)</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${tr}${moRowLine(S.obras[cur],r,i,1)}</tbody></table>`:''}
   <div class="btns" style="margin-top:8px;align-items:center"><button data-act="insAdd" data-i="${i}">+ Insumo</button><button data-act="pickComp" data-i="${i}">Usar uma composição da base</button><span class="mut" data-ows="${i}">${ownSum(r)}</span></div></td></tr>`;
 }
 function ownCalc(r){let m=0,mo=0;for(const x of r.ins||[]){const v=(+x.k||0)*(+x.p||0);if(x.t==='mo')mo+=v;else m+=v}return {m:r2(m),mo:r2(mo)}}
 function ownSum(r){if(!(r.ins||[]).length)return '';const s=ownCalc(r);return `Por ${esc(r.u||'un')}: material ${R(s.m)} · mão de obra ${R(s.mo)} · total ${R(s.m+s.mo)}`}
 function ownApply(i){const o=S.obras[cur],r=o.rows[i],s=ownCalc(r);r.mat=s.m;r.mo=s.mo;
   for(const[f,v]of[['mat',s.m],['mo',s.mo]]){const e=app.querySelector(`[data-i="${i}"][data-f="${f}"]`);if(e&&e!==document.activeElement)e.value=inp(v)}
-  (r.ins||[]).forEach((x,j)=>{const e=app.querySelector(`[data-ow="${i}-${j}"]`);if(e)e.textContent=f2((+x.k||0)*(+x.p||0))});
+  (r.ins||[]).forEach((x,j)=>{const e=app.querySelector(`[data-ow="${i}-${j}"]`);if(e)e.textContent=f2(moRow(o,r)&&x.t==='mo'?0:(+x.k||0)*(+x.p||0))});
   const e=app.querySelector(`[data-ows="${i}"]`);if(e)e.innerHTML=ownSum(r);save('obras',cur);patchOrc()}
 const ckOf=r=>r.comp||(COMP&&r.cod&&COMP.c[String(r.cod).trim()]?String(r.cod).trim():null);
 function cxSum(code){const s=cost(code);return `Custo unitário da composição: material ${R(s.mat+s.eq)} · mão de obra ${R(s.mo)} · total ${R(s.tot)}. Valor em cinza = preço médio nacional. Digite o seu preço para substituir; o item do orçamento é atualizado.${s.miss?' <span class="neg">Há insumos sem preço.</span>':''}`}
@@ -318,7 +318,7 @@ function patchOrcComp(){const o=S.obras[cur];if(!o||!COMP)return;let ch=false;
   (o.rows||[]).forEach((r,i)=>{const code=ckOf(r);if(!code||!openR.has(r.id)||!COMP.c[code])return;r.comp=code;const s=unitCost(0,code,new Set()),m=r2(s.mat+s.eq),mo=r2(s.mo);
     if(m!==r.mat||mo!==r.mo){r.mat=m;r.mo=mo;ch=true}
     for(const[f,v]of[['mat',m],['mo',mo]]){const e=app.querySelector(`[data-i="${i}"][data-f="${f}"]`);if(e&&e!==document.activeElement)e.value=inp(v)}
-    COMP.c[code][3].forEach(([t,c,k],j)=>{const e=app.querySelector(`[data-cx="${i}-${j}"]`);if(e)e.textContent=f2(k*unitCost(t,c,new Set([code])).tot);if(t===0&&app.querySelector(`[data-cxn="${i}-${j}-0"]`))subIns(c,k).forEach((x,z)=>{const n=app.querySelector(`[data-cxn="${i}-${j}-${z}"]`);if(n)n.textContent=f2(x.per*(x.p||0))})});
+    COMP.c[code][3].forEach(([t,c,k],j)=>{const e=app.querySelector(`[data-cx="${i}-${j}"]`);if(e)e.textContent=f2(zMO(r,t,c)?0:k*unitCost(t,c,new Set([code])).tot);if(t===0&&app.querySelector(`[data-cxn="${i}-${j}-0"]`))subIns(c,k).forEach((x,z)=>{const n=app.querySelector(`[data-cxn="${i}-${j}-${z}"]`);if(n)n.textContent=f2(moRow(o,r)&&x.tp==='mo'?0:x.per*(x.p||0))})});
     const x=app.querySelector(`[data-cxs="${i}"]`);if(x)x.innerHTML=cxSum(code)});
   if(ch)save('obras',cur);patchOrc()}
 function patchOrc(){const o=S.obras[cur],c=calc(o);app.querySelectorAll('[data-qf]').forEach(el=>{const r=o.rows[+el.dataset.qf];if(r){const v=qtd(r);el.textContent=qf4(v);el.classList.toggle('neg',v<0)}});for(const[a,arr]of[['t',c.t],['tm',c.tm],['to',c.to]])app.querySelectorAll(`[data-${a}]`).forEach(el=>el.textContent=f2(arr[+el.getAttribute('data-'+a)]));const s=document.getElementById('orcSum');if(s)s.innerHTML=orcSum(c);const ot=document.getElementById('orcTot');if(ot)ot.innerHTML=orcTot(c);for(const[id,v]of[['ttm',c.cMat],['tto',c.cMo],['ttt',c.custo]]){const e=document.getElementById(id);if(e)e.textContent=f2(v)}}
@@ -330,13 +330,15 @@ const qf4=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:4});
 function prevData(o){
   const c=calc(o),k=comBdi?1+c.bdi:1,cli=S.clientes[o.clienteId]||{};
   const rows=(o.rows||[]).map((r,i)=>({l:r.l,n:c.n[i],src:r.l==3?r.src||'':'',cod:r.l==3?r.cod||'':'',d:String(r.d||'').toUpperCase(),u:r.l==3?r.u||'':'',q:r.l==3?qtd(r):null,m:r.l==3?mat(r)*k:null,p:r.l==3?puO(o,r)*k:null,mo:r.l==3&&moRow(o,r)?0:r.l==3?(+r.mo||0)*k:null,t:c.t[i]*k}));
-  let nt=(o.rows||[]).filter(r=>r.l==1).length;if(c.eq)rows.push({l:1,n:String(++nt),d:'MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)',t:c.eq*k});if(c.dsl)rows.push({l:1,n:String(++nt),d:'VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO',t:c.dsl*k});
+  const A=moAlloc(o);if(A){const src=o.rows||[];let i1=-1,i2=-1;src.forEach((r,i)=>{if(r.l==1){i1=i;i2=-1;return}if(r.l==2){i2=i;return}const a=A.out[i];if(!a||a.comp||!(a.v>0))return;const v=a.v*k,q=qtd(r);
+    rows[i].t+=v;rows[i].mo=q?v/q:0;rows[i].p=(rows[i].m||0)+rows[i].mo;rows[i].sub={n:c.n[i]+'.1',d:('MÃO DE OBRA CONTRATADA – '+a.who.join(' + ')).toUpperCase(),u:r.u||'',q,p:q?v/q:0,t:v};for(const j of [i1,i2])if(j>=0)rows[j].t+=v})}
+  let nt=(o.rows||[]).filter(r=>r.l==1).length;const solta=A?A.solta:c.eq;if(solta>.005)rows.push({l:3,n:'',src:'',cod:'',d:'MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)'+(A?' SEM SERVIÇO VINCULADO':''),u:'vb',q:1,m:0,mo:solta*k,p:solta*k,t:solta*k});if(c.dsl)rows.push({l:1,n:String(++nt),d:'VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO',t:c.dsl*k});
   return {c,k,cli,rows};
 }
 function vPrev(o){
   if(prevMode==='cli')return vPrevCli(o);if(prevMode==='emp')return vPrevEmp(o);
   if(prevMode)return vPrevAn(o);
-  const {c,cli,rows}=prevData(o),sp=sepMo;
+  const {c,cli,rows:rows0}=prevData(o),sp=sepMo,rows=rows0.flatMap(r=>r.sub?[r,{...r.sub,l:4,src:'',cod:'',m:0,mo:r.sub.p}]:[r]);
   const cols=sp?['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','MATERIAL UNIT.','M. OBRA UNIT.','TOTAL (R$)']:['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','PREÇO UNIT. (R$)','TOTAL (R$)'];
   const nc=cols.length;
   const tb=rows.map(r=>r.l<3?`<tr class="p${r.l}"><td>${r.n}</td><td colspan="${nc-2}">${esc(r.d)}</td><td class="r">${f2(r.t)}</td></tr>`:`<tr><td>${r.n}</td><td>${esc(r.src)}</td><td>${esc(r.cod)}</td><td>${esc(r.d)}</td><td>${esc(r.u)}</td><td class="r">${f2(r.q)}</td>${sp?`<td class="r">${f2(r.m)}</td><td class="r">${f2(r.mo)}</td>`:`<td class="r">${f2(r.p)}</td>`}<td class="r">${f2(r.t)}</td></tr>`).join('');
@@ -355,7 +357,7 @@ function vPrev(o){
 }
 const loadJs=u=>new Promise((ok,no)=>{if(typeof standalone!=='undefined'&&standalone&&LIBMAP[u])u=LIBMAP[u];const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 function compLines(r,kb,zm){
-  const code=ckOf(r),out=[],Z=x=>{if(zm)x.forEach(y=>{if(y.tp==='Mão de obra'){y.p=0;y.t=0}});return x};
+  const code=ckOf(r),out=[],Z=x=>{if(zm)x.forEach(y=>{if(y.tp==='Mão de obra'){y.p=0;y.t=0}});if(zm&&zm.d)x.push({l:0,tp:'M. obra contratada',cod:zm.n,d:zm.d,u:zm.u,k:1,p:zm.p,t:zm.p});return x};
   if(code&&COMP.c[code]){
     for(const[t,c,k]of COMP.c[code][3]){const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([code])),p=u.tot*kb;
       out.push({l:0,tp:t===1?(insMo(c)?'Mão de obra':'Material'):isLab(c)?'Mão de obra':isEqp(c)?'Equipamento':'Composição',cod:c,d:nm?nm[0]:'',u:nm?nm[1]:'',k,p,t:k*p});
@@ -372,7 +374,7 @@ function anRows(o,mode){
   let head;
   if(mode==='comp'){
     head=['','TIPO','CÓDIGO','DESCRIÇÃO','UN','COEFICIENTE','PREÇO UNIT. (R$)','TOTAL (R$)'];const seen=new Set();
-    src.forEach((r,i)=>{if(r.l!=3)return;const cl=compLines(r,kb,moRow(o,r));if(!cl)return;const key=(cl.code||('own'+i))+(moRow(o,r)?'z':'');if(seen.has(key))return;seen.add(key);
+    src.forEach((r,i)=>{if(r.l!=3)return;const cl=compLines(r,kb,moRow(o,r)?(rows[i].sub||true):false);if(!cl)return;const key=(cl.code||('own'+i))+(moRow(o,r)?'z':'');if(seen.has(key))return;seen.add(key);
       push([{content:(cl.code?'COMPOSIÇÃO '+cl.code+' – ':'INSUMOS PRÓPRIOS – ')+cl.d+'  ('+cl.u+')',colSpan:8}],'T1');
       lines(cl.L,null);push([{content:'CUSTO UNITÁRIO DA COMPOSIÇÃO'+(cl.code?'':' (item '+c.n[i]+')'),colSpan:7},f2(cl.L.filter(x=>!x.l).reduce((a,x)=>a+x.t,0))],'TOT')});
     if(!B.length)push([{content:'Nenhum item do orçamento tem composição ou insumos próprios.',colSpan:8}],'C0');
@@ -381,7 +383,7 @@ function anRows(o,mode){
     rows.forEach((r,i)=>{
       if(r.l<3){push([r.n,{content:r.d,colSpan:7},f2(r.t)],'T'+r.l);return}
       push([r.n,r.src,r.cod,r.d,r.u,'',f2(r.q),f2(r.p),f2(r.t)],'IT');
-      const cl=compLines(src[i],kb,moRow(o,src[i]));if(cl&&cl.L.length){push(SH,'SH');lines(cl.L,qtd(r))}
+      if(!src[i])return;const cl=compLines(src[i],kb,moRow(o,src[i])?(rows[i].sub||true):false);if(cl&&cl.L.length){push(SH,'SH');lines(cl.L,qtd(r))}
     });
   }
   return {head,B,M,c,cli};
@@ -440,7 +442,7 @@ async function pdf(b){
   finally{if(b.isConnected)b.textContent=t}
 }
 function buildPdf(o){
-  const {c,cli,rows}=prevData(o),sp=sepMo,k=comBdi?1+c.bdi:1;
+  const {c,cli,rows:rows0}=prevData(o),sp=sepMo,k=comBdi?1+c.bdi:1,rows=rows0.flatMap(r=>r.sub?[r,{...r.sub,l:4,src:'',cod:'',m:0,mo:r.sub.p}]:[r]);
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,NV=[10,26,58],BL=[31,107,255];
   const poly=(pts,x,y,s,col)=>{doc.setFillColor(...col);const d=[];for(let i=1;i<pts.length;i++)d.push([(pts[i][0]-pts[i-1][0])*s,(pts[i][1]-pts[i-1][1])*s]);doc.lines(d,x+pts[0][0]*s,y+pts[0][1]*s,[1,1],'F',true)};
   poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],14,11,.2,NV);poly([[1,47],[59,19],[63,27],[5,55]],14,11,.2,BL);
@@ -456,7 +458,7 @@ function buildPdf(o){
   if(sp){cs[6]={cellWidth:27,halign:'right'};cs[7]={cellWidth:27,halign:'right'};cs[8]={cellWidth:28,halign:'right'}}else{cs[6]={cellWidth:28,halign:'right'};cs[7]={cellWidth:28,halign:'right'}}
   doc.autoTable({startY:44,head:[head],body,theme:'grid',margin:{left:14,right:14,bottom:14},
     styles:{font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:NV,textColor:255,fontSize:7.5},columnStyles:cs,
-    didParseCell:d=>{if(d.section==='body'){const r=rows[d.row.index];if(r.l==1){d.cell.styles.fillColor=NV;d.cell.styles.textColor=255}else if(r.l==2)d.cell.styles.fillColor=[227,232,241]}},
+    didParseCell:d=>{if(d.section==='body'){const r=rows[d.row.index];if(r.l==1){d.cell.styles.fillColor=NV;d.cell.styles.textColor=255}else if(r.l==2)d.cell.styles.fillColor=[227,232,241];}},
     didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text('AGX Engenharia · página '+doc.internal.getNumberOfPages(),W/2,H-6,{align:'center'})}});
   let y=doc.lastAutoTable.finalY+7;const lines=(sp?[['MATERIAL',R(c.cMat*k)],['MÃO DE OBRA',R(c.cMo*k)]].concat(c.dsl?[['VISITAS E DESLOCAMENTO',R(c.dsl*k)]]:[]):[]).concat(comBdi?[]:[['CUSTO DIRETO',R(c.custo)],['BDI ('+P(c.bdi)+')',R(c.venda-c.custo)]]);
   if(y+lines.length*6+8>H-14){doc.addPage();y=20}
@@ -1736,7 +1738,7 @@ const LOGO=`<svg width="44" height="44" viewBox="0 0 64 64" aria-hidden="true"><
 function paperHead(o,title,sub){const cli=S.clientes[o.clienteId]||{};return `<div class="ph">${LOGO}<div style="margin-left:auto;text-align:right"><div style="font:700 18px Arial,sans-serif;color:#0A1A3A">${title}</div><div style="font-size:11px">${sub}</div></div></div>
   <div class="meta"><div><b>OBRA:</b> ${esc(String(o.nome||'').toUpperCase())}</div><div><b>CLIENTE:</b> ${esc(String(cli.nome||'—').toUpperCase())}</div><div><b>ENDEREÇO:</b> ${esc(String(o.endereco||'—').toUpperCase())}</div><div><b>CPF/CNPJ:</b> ${esc(cli.doc||'—')}</div></div>`}
 function cliRows(o){const c=calc(o),L=(o.rows||[]).map((r,i)=>({l:r.l,n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.l==3?r.u||'':'',q:r.l==3?qtd(r):null}));let nt=(o.rows||[]).filter(r=>r.l==1).length;
-  if(c.eq)L.push({l:1,n:String(++nt),d:'MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)'});if(c.dsl)L.push({l:1,n:String(++nt),d:'VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO'});return {c,L}}
+  {const A=moAlloc(o),so=A?A.solta:c.eq;if(so>.005)L.push({l:3,n:'',d:'MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)',u:'vb',q:1})}if(c.dsl)L.push({l:1,n:String(++nt),d:'VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO'});return {c,L}}
 function vPrevCli(o){const {c,L}=cliRows(o);
   const tb=L.map(r=>r.l<3?`<tr class="p${r.l}"><td>${r.n}</td><td colspan="3">${esc(r.d)}</td></tr>`:`<tr><td>${r.n}</td><td>${esc(r.d)}</td><td>${esc(r.u)}</td><td class="r">${f2(r.q)}</td></tr>`).join('');
   return prevHead()+`<p class="mut" style="margin:0">Versão para o cliente: mostra os serviços e as quantidades, sem preços unitários, e só o valor total da obra (com BDI).</p>
@@ -1784,6 +1786,26 @@ function buildPdfEmp(o){const D=empData(o),c=D.c,cli=S.clientes[o.clienteId]||{}
   if(yy+res.length*7.2+14>H-14){doc.addPage();yy=20}
   doc.autoTable({startY:yy+6,body:res,theme:'grid',margin:{left:W-14-120,right:14,bottom:14},styles:{...ST,fontSize:8.5},columnStyles:{1:{cellWidth:40}},didDrawPage:pdfFoot(doc,W,H)});
   return doc}
+
+
+/* ---------- MÃO DE OBRA DENTRO DA COMPOSIÇÃO ---------- */
+const zMO=(r,t,c)=>moRow(S.obras[cur],r)&&(t===1?insMo(c):isLab(c));
+function moSet(o,i,v){const m=mobOf(o),r=o.rows[i];
+  if(v==='comp'){if(!moRow(o,r))return;if(!m.misto){(o.rows||[]).forEach(x=>{if(x.l==3)x.moX=true});m.misto=true}r.moX=false;return}
+  if(!m.on){m.on=true;m.misto=true;(o.rows||[]).forEach(x=>{if(x.l==3)x.moX=false})}
+  if(m.misto)r.moX=true;r.moBy=v}
+function moPick(o,r,i){const L=moLines(o),v=!moRow(o,r)?'comp':(r.moBy||''),opts=[['comp','Mão de obra da composição (própria)'],['','Equipe contratada (rateio)']].concat(L.map(l=>[l.key,l.nome]));
+  let ln='';if(moRow(o,r)&&r.moBy){const [t,lid]=r.moBy.split(':'),nm=t==='e'?'emp':'eq',arr=(o.mob||{})[nm]||[],j=arr.findIndex(x=>x.id===lid);
+    if(j>=0){const x=arr[j],p=`obras|${o.id}|mob.${nm}.${j}.`,f=(k,l,w,t2='n',ph='')=>`<label style="flex:${w}">${l}${bi(p+k,x[k],'',t2,ph)}</label>`;
+      ln=t==='e'?f('nome','Empreiteiro','1 1 200px','s','Nome')+f('desc','Serviço','2 1 240px','s')+f('valor','Valor da empreitada (R$)','0 1 190px'):f('funcao','Função','1 1 160px','s','Ex.: Pedreiro')+f('nome','Nome','1 1 160px','s')+f('qtd','Pessoas','0 1 100px')+f('dias','Dias','0 1 100px')+f('diaria','Diária (R$)','0 1 130px')+f('alim','Alimentação/dia','0 1 140px')+f('transp','Transporte/dia','0 1 140px')}}
+  return `<div class="row" style="margin:0 0 8px;align-items:end"><label data-live="mp${i}" style="flex:0 1 360px;font-weight:600;color:var(--ink)">Mão de obra deste serviço<select data-mopick="${i}">${opts.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select></label><button data-act="moNew" data-i="${i}" data-tp="e">+ Empreitada para este serviço</button><button data-act="moNew" data-i="${i}" data-tp="d">+ Diarista para este serviço</button></div>${ln?`<div class="row" style="margin:0 0 8px">${ln}</div>`:''}${moRow(o,r)?'<p class="mut" style="margin:0 0 6px">A mão de obra da composição está zerada neste serviço e entra a mão de obra contratada (última linha).</p>':''}`}
+function moRowLine(o,r,i,own){if(!moRow(o,r))return '';const A=moAlloc(o),a=A&&A.out[i];if(!a||a.comp)return '';const q=qtd(r),un=q?a.v/q:0,n=calc(o).n[i]+'.1',who=(a.who.join(' + ')||'Equipe contratada').toUpperCase();
+  return own?`<tr data-live="mc${i}" style="font-weight:600"><td>M. obra contratada</td><td class="dsc">${esc(n)} · ${esc(who)}</td><td>${esc(r.u||'')}</td><td class="r">1</td><td class="r">${f2(un)}</td><td class="r">${f2(un)}</td><td></td></tr>`
+    :`<tr data-live="mc${i}" style="font-weight:600"><td>M. obra contratada</td><td class="num">${esc(n)}</td><td class="dsc">${esc(who)}</td><td>${esc(r.u||'')}</td><td class="r">1</td><td class="r"><b>${fq(q)}</b></td><td class="r">${f2(un)}</td><td class="r">${f2(un)}</td></tr>`}
+app.addEventListener('change',e=>{const el=e.target;if(el.dataset.mopick==null)return;const o=S.obras[cur];moSet(o,+el.dataset.mopick,el.value);save('obras',cur);render()});
+Object.assign(NA,{moNew(b){const o=S.obras[cur],i=+b.dataset.i,r=o.rows[i],m=mobOf(o),id=uid();
+  if(b.dataset.tp==='e')m.emp.push({id,nome:'',desc:'',valor:0});else m.eq.push({id,qtd:1,dias:1,diaria:0,alim:+PAR().alim||0,transp:0,funcao:''});
+  moSet(o,i,(b.dataset.tp==='e'?'e:':'d:')+id);save('obras',cur);render();const x=app.querySelector(`[data-b="obras|${CSS.escape(o.id)}|mob.${b.dataset.tp==='e'?'emp':'eq'}.${(b.dataset.tp==='e'?m.emp:m.eq).length-1}.${b.dataset.tp==='e'?'nome':'funcao'}"]`);if(x)x.focus()}});
 
 /* ---------- ROUTER ---------- */
 const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel};
@@ -1978,7 +2000,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 49 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 50 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
