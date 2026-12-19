@@ -32,17 +32,30 @@ nav{max-width:1240px;margin:0 auto;padding:10px 12px 0;display:flex;gap:4px;over
 nav a{flex:none;color:var(--hdmut);text-decoration:none;padding:10px 12px 12px;font-size:15px;font-weight:500;border-bottom:3px solid transparent}
 nav a[aria-current]{color:var(--blue);border-color:var(--blue)}nav a:hover{color:var(--hdink)}
 #st{margin-left:auto;font-size:12px;color:var(--hdmut)}
+:root{--nw:232px}
+body{padding-left:var(--nw);transition:padding-left .2s}
+.hd{max-width:none;padding:14px 16px}body.navoff .hd{padding-left:64px}body.navoff main{max-width:1680px}
+nav{position:fixed;left:0;top:0;bottom:0;width:var(--nw);max-width:none;margin:0;flex-direction:column;overflow-x:hidden;overflow-y:auto;padding:68px 10px 16px;gap:2px;background:var(--hd);border-right:1px solid var(--line);z-index:30;transition:transform .2s}
+nav::before{content:'MÓDULOS';font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--hdmut);padding:0 12px 6px}
+nav a{border-bottom:0;border-left:3px solid transparent;padding:10px 12px;border-radius:0 8px 8px 0;white-space:nowrap}
+nav a[aria-current]{border-color:var(--blue);background:var(--sub);color:var(--subink)}
+nav a:hover{background:var(--sub)}
+#navT{position:fixed;top:12px;left:calc(var(--nw) - 52px);z-index:31;width:40px;min-height:40px;padding:0;font-size:18px;line-height:1;transition:left .2s;background:var(--card)}
+body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navoff #navT{left:12px}
+@media (max-width:760px){body{padding-left:0}.hd{padding-left:64px}nav{box-shadow:0 10px 40px rgba(10,26,58,.25)}}
+@media print{nav,#navT{display:none}body{padding-left:0}}
 </style>
 <header>
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 46</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 47</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
 <a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
 </nav>
+<button id="navT" aria-label="Ocultar o menu" title="Ocultar o menu (página cheia)">◀</button>
 </header>
 
 <style>
@@ -1711,6 +1724,10 @@ function render(){
   const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();if(tab==='medicao')patchMed();
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+{const nb=document.getElementById('navT'),mob=()=>matchMedia('(max-width:760px)').matches,setNav=off=>{document.body.classList.toggle('navoff',off);nb.textContent=off?'☰':'◀';nb.setAttribute('aria-label',off?'Mostrar o menu':'Ocultar o menu');nb.title=off?'Mostrar o menu':'Ocultar o menu (página cheia)'};
+  setNav(mob()||ls.get('agx-nav')==='off');
+  nb.addEventListener('click',()=>{const off=!document.body.classList.contains('navoff');setNav(off);if(!mob())ls.set('agx-nav',off?'off':'on')});
+  document.querySelector('nav').addEventListener('click',e=>{if(e.target.closest('a')&&mob())setNav(true)});}
 const busyField=()=>(app.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))||!!app.querySelector('.drop .ri')||!!document.getElementById('ac');
 let pend=false;addEventListener('scroll',e=>{if(e.target&&e.target.closest&&e.target.closest('#ac'))return;const a=document.getElementById('ac');if(a&&acEl&&acEl.isConnected)acPlace(a,acEl);else if(a)acClose()},true);
 let acHold=false;document.addEventListener('mousedown',e=>{const a=document.getElementById('ac');if(!a)return;if(e.target.closest('#ac')){acHold=true;if(e.target.closest('.ri'))e.preventDefault()}else{acHold=false;const el=e.target.closest('input');if(!el||el.dataset.i+'-'+el.dataset.f!==a.dataset.for)acClose()}});
@@ -1891,7 +1908,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 46 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 47 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
