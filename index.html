@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 51</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 52</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1060,8 +1060,9 @@ function medCalc(o,m){
 function vMed(){
   const head=`<div class="top"><h1>Medição</h1><div style="flex:1 1 260px;max-width:420px">${Object.keys(S.obras).length?obraSel('data-sel="obra"'):''}</div></div>`;
   ensureCur();const o=S.obras[cur];if(!o)return head+noObra();
+  const mt=subTabs(medTipo,'medTipo',[['cli','Medição do cliente'],['emp','Medição de empreiteiros']]);if(medTipo==='emp')return head+mt+vMedEmp(o);
   const items=(o.rows||[]).filter(r=>r.l==3).length;
-  if(!items)return head+`<div class="card empty"><p>Monte o orçamento desta obra para fazer medições.</p><button class="pri" data-act="goto" data-tab="orcamento" data-id="${esc(cur)}">Ir para o Orçamento</button></div>`;
+  if(!items)return head+mt+`<div class="card empty"><p>Monte o orçamento desta obra para fazer medições.</p><button class="pri" data-act="goto" data-tab="orcamento" data-id="${esc(cur)}">Ir para o Orçamento</button></div>`;
   const L=medList(o),m=medCur(o),D=medCalc(o,m);
   const K=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`;
   const tabs=L.map((x,i)=>`<button data-act="medPick" data-id="${esc(x.id)}"${x.id===medSel?' class="pri" aria-current="true"':''} style="min-height:52px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:flex-start"><b>Medição ${i+1}</b><small style="font-size:12px;opacity:.8">${x.data?dbr(x.data):'sem data'}</small></button>`).join('');
@@ -1085,7 +1086,7 @@ function vMed(){
     <div class="kpis" id="mk"></div>
     <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Item</th><th class="w-d">Serviço</th><th>Un</th><th class="r">Qtd orçada</th><th class="r">Preço unit. (R$)</th><th class="r">Acum. anterior</th><th class="r">Esta medição</th><th class="r">%</th><th class="r">Acumulado</th><th class="r">Valor desta medição (R$)</th><th class="r">Valor acumulado (R$)</th></tr></thead><tbody>${tr}</tbody>
       <tfoot><tr><td colspan="9" class="r"><b>Total</b></td><td class="r"><b id="mtv">${f2(D.vm)}</b></td><td class="r"><b id="mta">${f2(D.vac)}</b></td></tr></tfoot></table></div></div>`}
-  return head+`<p class="mut" style="margin:-6px 0 0">Boletins de medição feitos sobre o orçamento da obra. Cada medição soma as anteriores e mostra o acumulado e o saldo de cada serviço.</p>
+  return head+mt+`<p class="mut" style="margin:0">Boletins de medição feitos sobre o orçamento da obra. Cada medição soma as anteriores e mostra o acumulado e o saldo de cada serviço.</p>
     <div class="card" style="padding:12px"><div class="btns">${tabs}<button data-act="medNova">+ Nova medição</button></div></div>`+body}
 function patchMed(){
   const o=S.obras[cur];if(!o)return;const m=medCur(o);if(!m)return;const D=medCalc(o,m);
@@ -1198,7 +1199,7 @@ function pdfHead(doc,W,title,sub,meta){const NV=[10,26,58],BL=[31,107,255];
   poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],14,11,.2,NV);poly([[1,47],[59,19],[63,27],[5,55]],14,11,.2,BL);
   doc.setFont('helvetica','bold');doc.setTextColor(...NV);doc.setFontSize(17);doc.text('AGX',29,18.5);doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setCharSpace(1.2);doc.text('ENGENHARIA',29,22.5);doc.setCharSpace(0);
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(title,W-14,18,{align:'right'});doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(0);doc.text(sub,W-14,23,{align:'right'});
-  doc.setDrawColor(...BL);doc.setLineWidth(.8);doc.line(14,28,W-14,28);doc.setFontSize(8.5);
+  doc.setDrawColor(...BL);doc.setLineWidth(.8);doc.line(14,28,W-14,28);doc.setDrawColor(0);doc.setLineWidth(.3);doc.setFontSize(8.5);
   (meta||[]).forEach(([a,v],i)=>{const x=i%2?W/2:14,y=35+Math.floor(i/2)*5;doc.setFont('helvetica','bold');doc.text(a,x,y);const w=doc.getTextWidth(a);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(String(v),W/2-20-w)[0]||'',x+w,y)});
   return 35+Math.ceil((meta||[]).length/2)*5+4}
 const pdfFoot=(doc,W,H)=>()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text('AGX Engenharia · página '+doc.internal.getNumberOfPages(),W/2,H-6,{align:'center'})};
@@ -1220,7 +1221,7 @@ function orcExtra(o){
   const m=mobOf(o),d=o.desl||{},P0=PAR(),id=o.id,pf=byName(S.prof),c=calc(o);
   const pOpt=(emp)=>[['','Escolher do cadastro…']].concat(pf.filter(([,p])=>emp?p.tipo==='Empreiteiro / subempreiteiro':p.tipo!=='Empreiteiro / subempreiteiro').map(([pid,p])=>[pid,p.nome+(p.funcao?' · '+p.funcao:'')]));
   const eqR=m.eq.map((x,j)=>`<tr><td>${bsel(`obras|${id}|mob.eq.${j}.profId`,x.profId,pOpt(false),'data-fill="eq" style="min-width:170px"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.funcao`,x.funcao,'style="min-width:120px"','s','Função')}</td><td>${bi(`obras|${id}|mob.eq.${j}.qtd`,x.qtd,'style="width:70px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.dias`,x.dias,'style="width:70px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.diaria`,x.diaria,'style="width:96px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.alim`,x.alim,'style="width:90px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.transp`,x.transp,'style="width:90px;text-align:right"')}</td><td class="r" data-live="eql${j}">${f2(eqLine(x))}</td><td><button data-act="eqRm" data-j="${j}" aria-label="Excluir linha" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('');
-  const empR=m.emp.map((x,j)=>`<tr><td>${bsel(`obras|${id}|mob.emp.${j}.profId`,x.profId,pOpt(true),'data-fill="emp" style="min-width:170px"')}</td><td>${bi(`obras|${id}|mob.emp.${j}.nome`,x.nome,'style="min-width:150px"','s','Nome do empreiteiro')}</td><td>${bi(`obras|${id}|mob.emp.${j}.desc`,x.desc,'style="min-width:220px"','s','Serviço contratado')}</td><td>${bi(`obras|${id}|mob.emp.${j}.valor`,x.valor,'style="width:120px;text-align:right"')}</td><td><input type="date" data-b="obras|${esc(id)}|mob.emp.${j}.prazo" data-bt="s" value="${esc(x.prazo||'')}" style="min-width:140px" aria-label="Prazo de execução"></td><td><button data-act="empRm" data-j="${j}" aria-label="Excluir linha" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('');
+  const empR=m.emp.map((x,j)=>`<tr><td>${bsel(`obras|${id}|mob.emp.${j}.profId`,x.profId,pOpt(true),'data-fill="emp" style="min-width:170px"')}</td><td>${bi(`obras|${id}|mob.emp.${j}.nome`,x.nome,'style="min-width:150px"','s','Nome do empreiteiro')}</td><td>${bi(`obras|${id}|mob.emp.${j}.desc`,x.desc,'style="min-width:220px"','s','Serviço contratado')}</td><td>${bi(`obras|${id}|mob.emp.${j}.valor`,x.valor,'style="width:120px;text-align:right"')}</td><td><input type="date" data-b="obras|${esc(id)}|mob.emp.${j}.prazo" data-bt="s" value="${esc(x.prazo||'')}" style="min-width:140px" aria-label="Prazo de execução"></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="meGo" data-id="${esc(x.id||'')}" style="font-size:13px;white-space:nowrap">Medição</button><button data-act="empRm" data-j="${j}" aria-label="Excluir linha" style="min-height:34px;width:34px;padding:0">−</button></div></td></tr>`).join('');
   return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Mão de obra da obra</h2>
   <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" data-b="obras|${esc(id)}|mob.on" data-bt="c" style="width:22px;height:22px"${m.on?' checked':''}> Usar equipe por diária e/ou empreitada no lugar da mão de obra das composições</label>
   <p class="mut" style="margin:6px 0 0">${m.on?(m.misto?'Nos serviços marcados abaixo, a mão de obra da composição não é somada.':'A mão de obra das composições (coluna M. obra) não está sendo somada.')+' O valor da equipe abaixo entra no custo direto e no preço de venda.':'Marque para montar a equipe: a mão de obra das composições deixa de ser calculada e o valor dos diaristas e empreiteiros é somado ao material.'}</p>
@@ -1644,7 +1645,7 @@ function empList(){const L=[];for(const[oid,o]of byName(S.obras)){const m=o.mob;
   L.push({oid,obra:o.nome,ref,j,nome:x.nome||S.prof[x.profId]?.nome||'—',desc:x.desc||'',v:+x.valor||0,prazo:x.prazo||'',pg,sal:(+x.valor||0)-pg,ativo:moOff(o)})})}return L}
 function vEmp(){const L=empList();
   const tr=L.map(x=>{const st=x.sal<=.005&&x.v>0?'Quitado':x.pg>0?'Parcial':'Pendente',atr=x.prazo&&x.prazo<today()&&st!=='Quitado';
-    return `<tr><td>${esc(x.obra)}${x.ativo?'':' <span class="mut">(equipe desligada no orçamento)</span>'}</td><td><b>${esc(x.nome)}</b><div class="mut" style="font-size:12px">${esc(x.desc)}</div></td><td${atr?' class="neg"':''}>${x.prazo?dbr(x.prazo)+(atr?' · atrasado':''):'—'}</td><td class="r">${f2(x.v)}</td><td class="r">${f2(x.pg)}</td><td class="r"><b>${f2(x.sal)}</b></td><td class="r">${x.v?P(x.pg/x.v):'—'}</td><td><span class="chip">${st}</span></td><td><button data-act="empPay" data-id="${esc(x.ref)}" style="font-size:13px;white-space:nowrap"${st==='Quitado'?' disabled':''}>Registrar pagamento</button></td></tr>
+    return `<tr><td>${esc(x.obra)}${x.ativo?'':' <span class="mut">(equipe desligada no orçamento)</span>'}</td><td><b>${esc(x.nome)}</b><div class="mut" style="font-size:12px">${esc(x.desc)}</div></td><td${atr?' class="neg"':''}>${x.prazo?dbr(x.prazo)+(atr?' · atrasado':''):'—'}</td><td class="r">${f2(x.v)}</td><td class="r">${f2(x.pg)}</td><td class="r"><b>${f2(x.sal)}</b></td><td class="r">${x.v?P(x.pg/x.v):'—'}</td><td><span class="chip">${st}</span></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="meGo" data-id="${esc(x.ref.split(':')[1])}" data-obra="${esc(x.oid)}" style="font-size:13px;white-space:nowrap">Medições</button><button data-act="empPay" data-id="${esc(x.ref)}" style="font-size:13px;white-space:nowrap"${st==='Quitado'?' disabled':''}>Registrar pagamento</button></div></td></tr>
     ${empPay===x.ref?`<tr><td colspan="9"><form data-form="emppag" class="row" style="padding:6px 0"><input type="hidden" name="ref" value="${esc(x.ref)}"><label style="flex:0 1 170px">Data<input type="date" name="data" value="${today()}"></label><label style="flex:0 1 160px">Valor (R$)<input name="valor" inputmode="decimal" value="${esc(inp(r2(x.sal)))}"></label><label style="flex:0 1 200px">Referente a<input name="obs" placeholder="Ex.: 1ª medição"></label><button class="pri">Lançar pagamento</button><button type="button" data-act="empPay" data-id="">Cancelar</button></form></td></tr>`:''}`}).join('');
   const T=L.reduce((a,x)=>(a.v+=x.v,a.pg+=x.pg,a.sal+=x.sal,a),{v:0,pg:0,sal:0});
   return `<div class="kpis">${K2('Contratos de empreitada',L.length)}${K2('Valor contratado',R(T.v))}${K2('Pago',R(T.pg))}${K2('Saldo a pagar',R(T.sal),'',T.sal>0?'neg':'')}</div>
@@ -1834,6 +1835,70 @@ function profForm(f,e){const fd=Object.fromEntries(new FormData(f)),tp=fd.tipo;
   const r=f.querySelector('#cltRes');if(r)r.innerHTML=cltHtml(p)}
 app.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form[data-form=prof]');if(f)profForm(f,e)});
 app.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('form[data-form=prof]');if(f)profForm(f,e)});
+
+/* ---------- MEDIÇÃO DE EMPREITEIROS ---------- */
+let medTipo='cli',meSel=null,meMed=null;
+// Serviços do orçamento que o empreiteiro executa, com o preço unitário da empreitada em cada um.
+function empServ(o,eid){const m=o.mob||{},x=(m.emp||[]).find(z=>z.id===eid);if(!x)return [];const V=+x.valor||0,c=calc(o),rows=o.rows||[],w=r=>qtd(r)*(+r.mo||0),key='e:'+eid,L=moLines(o);
+  let list=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==3&&moRow(o,r)&&r.moBy===key);
+  if(!list.length&&moOff(o)){const valid=new Set(L.map(l=>l.key)),assigned=new Set(rows.filter(r=>r.l==3&&moRow(o,r)&&valid.has(r.moBy)).map(r=>r.moBy)),unl=L.filter(l=>!assigned.has(l.key));
+    if(unl.some(l=>l.key===key)){list=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==3&&moRow(o,r)&&!valid.has(r.moBy));}}
+  if(!list.length)return [{key:'__g',n:'—',d:String(x.desc||'EMPREITADA (VALOR GLOBAL)').toUpperCase(),u:'vb',q:1,pu:V,v:V}];
+  const tw=list.reduce((a,[r])=>a+w(r),0);return list.map(([r,i])=>{const q=qtd(r),v=V*(tw?w(r)/tw:1/list.length);return {key:rk(r,i),n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.u||'',q,pu:q?v/q:0,v}})}
+const meList=(o,eid)=>{o.medEmp=o.medEmp||{};return (o.medEmp[eid]=o.medEmp[eid]||[])};
+function meCalc(o,eid,m){const L=empServ(o,eid),M=meList(o,eid),ix=m?M.indexOf(m):M.length,prev=M.slice(0,Math.max(0,ix));
+  const it=L.map(s=>{const qa=prev.reduce((a,x)=>a+(+(x.q||{})[s.key]||0),0),qm=m?+(m.q||{})[s.key]||0:0,qac=qa+qm;return {...s,qa,qm,qac,sal:s.q-qac,pc:s.q?qac/s.q:0,vm:qm*s.pu,va:qa*s.pu,vac:qac*s.pu,over:qac>s.q+1e-9}});
+  const sum=f=>it.reduce((a,x)=>a+x[f],0),vm=sum('vm'),vac=sum('vac'),vo=sum('v'),ret=m?(+m.ret||0):0;
+  const pago=Object.values(S.lanc).filter(l=>l.empRef===o.id+':'+eid&&isPago(l)).reduce((a,l)=>a+(+l.valor||0),0);
+  return {it,vm,vac,vo,ret,retV:vm*ret/100,liq:vm*(1-ret/100),pago,num:ix+1,sal:vo-vac}}
+function vMedEmp(o){const m0=o.mob||{},E=(m0.emp||[]).filter(x=>x.id);
+  if(!E.length)return `<div class="card empty"><p>Esta obra não tem empreiteiro no orçamento.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra › + Empreitada, ou dentro da composição do serviço.</p><button class="pri" data-act="goto" data-tab="orcamento" data-id="${esc(cur)}">Ir para o Orçamento</button></div>`;
+  if(!E.find(x=>x.id===meSel))meSel=E[0].id;const x=E.find(z=>z.id===meSel),nome=x.nome||S.prof[x.profId]?.nome||'Empreiteiro',M=meList(o,meSel);
+  if(!M.find(z=>z.id===meMed))meMed=M.length?M[M.length-1].id:null;const m=M.find(z=>z.id===meMed)||null,D=meCalc(o,meSel,m);
+  const sel=`<div class="card" style="padding:12px"><div class="btns">${E.map(z=>`<button data-act="meEmp" data-id="${esc(z.id)}"${z.id===meSel?' class="pri"':''}>${esc(z.nome||S.prof[z.profId]?.nome||'Empreiteiro')}${z.desc?' · '+esc(z.desc):''}</button>`).join('')}</div>
+    <div class="btns" style="margin-top:10px">${M.map((z,i)=>`<button data-act="mePick" data-id="${esc(z.id)}"${z.id===meMed?' class="pri"':''} style="min-height:52px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:flex-start"><b>Medição ${i+1}</b><small style="font-size:12px;opacity:.8">${z.data?dbr(z.data):'sem data'}</small></button>`).join('')}<button data-act="meNova">+ Nova medição de ${esc(nome)}</button></div></div>`;
+  const K=K2;const kp=`<div class="kpis" data-live="mek">${K('Valor da empreitada',R(D.vo),D.it.length+' serviço'+(D.it.length>1?'s':''))}${m?K('Esta medição',R(D.vm),'Medição nº '+D.num):''}${m&&D.ret?K('Retenção ('+pc(D.ret)+')','− '+R(D.retV),'Fica retido até a entrega'):''}${m?K('Valor a pagar',R(D.liq),'','pos'):''}${K('Medido acumulado',R(D.vac),D.vo?P(D.vac/D.vo)+' da empreitada':'')}${K('Já pago',R(D.pago))}${K('Saldo a medir',R(D.sal))}</div>`;
+  if(!m)return sel+kp+`<div class="card empty"><p>Nenhuma medição de ${esc(nome)} ainda.</p><p class="mut">Cada medição registra quanto ele executou de cada serviço no período, pelo preço da empreitada.</p><button class="pri" data-act="meNova">Criar a 1ª medição</button></div>`;
+  const last=M[M.length-1]===m,ln=m.lancId&&S.lanc[m.lancId];
+  const tr=D.it.map((s,i)=>`<tr><td class="num">${esc(s.n)}</td><td class="dsc" style="font-size:13px;min-width:220px">${esc(s.d)}</td><td>${esc(s.u)}</td><td class="r">${qf3(s.q)}</td><td class="r">${f2(s.pu)}</td><td class="r">${qf3(s.qa)}</td>
+    <td><input data-meq="${esc(s.key)}" inputmode="decimal" style="text-align:right;min-width:90px" value="${s.qm?esc(inp(+s.qm.toFixed(4))):''}" placeholder="0" aria-label="Quantidade executada nesta medição"></td>
+    <td><input data-mep="${esc(s.key)}" inputmode="decimal" style="text-align:right;min-width:70px" value="${s.qm&&s.q?esc(inp(+(s.qm/s.q*100).toFixed(2))):''}" placeholder="%" aria-label="% desta medição"></td>
+    <td class="r${s.over?' neg':''}" data-live="meac${i}">${qf3(s.qac)} <span class="mut">(${P(s.pc)})</span></td><td class="r" data-live="mev${i}">${f2(s.vm)}</td><td class="r" data-live="meva${i}">${f2(s.vac)}</td></tr>`).join('');
+  return sel+kp+`<div class="card"><div class="row"><label style="flex:0 1 170px">Data<input type="date" data-mem="data" value="${esc(m.data||'')}"></label><label style="flex:0 1 170px">Período de<input type="date" data-mem="ini" value="${esc(m.ini||'')}"></label><label style="flex:0 1 170px">até<input type="date" data-mem="fim" value="${esc(m.fim||'')}"></label><label style="flex:0 1 150px">Retenção (%)<input data-mem="ret" inputmode="decimal" value="${esc(inp(m.ret??''))}" placeholder="0"></label><label style="flex:1 1 220px">Observações<input data-mem="obs" value="${esc(m.obs||'')}"></label></div>
+  <div class="btns" style="margin-top:12px"><button class="pri" data-act="mePdf">Boletim de medição do empreiteiro (PDF)</button><button data-act="meFin">${ln?'Atualizar pagamento no Financeiro':'Lançar pagamento no Financeiro'}</button><button data-act="meTudo">Medir todo o saldo</button>${last?`<button data-act="meDel" data-id="${esc(m.id)}">Excluir medição</button>`:''}</div>
+  <p class="mut" style="margin:10px 0 0">Digite a quantidade que ${esc(nome)} executou no período (ou o %). O preço de cada serviço é o valor da empreitada dividido pelos serviços dele, na proporção da mão de obra da composição.${ln?` Lançado no Financeiro em ${dbr(ln.data)}: ${R(ln.valor)}.`:''}</p></div>
+  <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Item</th><th class="w-d">Serviço</th><th>Un</th><th class="r">Qtd contratada</th><th class="r">Preço unit. empreitada</th><th class="r">Acum. anterior</th><th class="r">Esta medição</th><th class="r">%</th><th class="r">Acumulado</th><th class="r">Valor desta medição</th><th class="r">Valor acumulado</th></tr></thead><tbody>${tr}</tbody>
+  <tfoot><tr><td colspan="9" class="r"><b>Total</b></td><td class="r" data-live="mevt"><b>${f2(D.vm)}</b></td><td class="r" data-live="meat"><b>${f2(D.vac)}</b></td></tr></tfoot></table></div></div>`}
+async function mePdf(b){const o=S.obras[cur],M=meList(o,meSel),m=M.find(z=>z.id===meMed);if(!m||!dl){mark('Download indisponível nesta visualização');return}const t=b.textContent;b.textContent='Gerando…';
+  try{await jsPdfReady();const D=meCalc(o,meSel,m),x=(o.mob.emp||[]).find(z=>z.id===meSel)||{},p=S.prof[x.profId]||{},nome=x.nome||p.nome||'Empreiteiro',e=EMP(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,rr={halign:'right'},B={fontStyle:'bold'};
+    const y=pdfHead(doc,W,'MEDIÇÃO DE EMPREITEIRO Nº '+D.num,'Data: '+(dbr(m.data)||dbr(today()))+((m.ini||m.fim)?' · Período: '+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—'):''),[['OBRA: ',String(o.nome||'').toUpperCase()],['EMPREITEIRO: ',String(nome).toUpperCase()],['SERVIÇO: ',String(x.desc||p.servico||'—').toUpperCase()],['CPF/CNPJ: ',p.doc||'—']]);
+    const body=D.it.map(s=>[s.n,s.d,s.u,qf3(s.q),f2(s.pu),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]);
+    body.push([{content:'TOTAL',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},{content:f2(D.vac),styles:{...B,...rr}}]);
+    doc.autoTable({startY:y,head:[['ITEM','SERVIÇO','UN','QTD CONTR.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body,theme:'grid',margin:{left:14,right:14,bottom:14},styles:{font:'helvetica',fontSize:8,cellPadding:1.5,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:[255,255,255],textColor:[10,26,58],fontSize:7,lineWidth:{bottom:.5},lineColor:[10,26,58]},
+      columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:19,...rr},4:{cellWidth:21,...rr},5:{cellWidth:19,...rr},6:{cellWidth:20,...rr},7:{cellWidth:19,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
+    let yy=doc.lastAutoTable.finalY+6;if(yy+60>H-12){doc.addPage();yy=24}const x0=W-14-110,ln=(a,v,bd)=>{doc.setFont('helvetica',bd?'bold':'normal');doc.text(a,x0+3,yy);doc.text(v,W-16,yy,{align:'right'});yy+=6};doc.setFontSize(9);doc.setTextColor(0);
+    ln('VALOR DESTA MEDIÇÃO',R(D.vm));if(D.ret)ln('RETENÇÃO ('+pc(D.ret)+')','- '+R(D.retV));ln('VALOR A PAGAR',R(D.liq),1);doc.setFontSize(8);ln('Valor da empreitada',R(D.vo));ln('Medido acumulado',R(D.vac));ln('Saldo a medir',R(D.sal));
+    doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize('Valor a pagar por extenso: '+extenso(D.liq)+'.'+(m.obs?' Observações: '+m.obs:''),x0-24),14,doc.lastAutoTable.finalY+10);
+    yy+=16;[[14,'CONTRATANTE',e.razao||'AGX ENGENHARIA'],[W/2+10,'EMPREITEIRO',nome]].forEach(([xx,a,v])=>{doc.line(xx,yy,xx+110,yy);doc.setFont('helvetica','bold');doc.text(String(v).toUpperCase(),xx+55,yy+4.5,{align:'center'});doc.setFont('helvetica','normal');doc.text(a,xx+55,yy+9,{align:'center'})});
+    await dl.save({filename:fname('Medicao empreiteiro '+D.num+' '+nome+' '+o.nome)+'.pdf',data:doc.output('blob')});mark('Boletim pronto');
+  }catch(err){mark('Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
+function meInput(el){const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(!m)return;m.q=m.q||{};const key=el.dataset.meq??el.dataset.mep,s=empServ(o,meSel).find(z=>z.key===key);if(!s)return;
+  let v=num(el.value);if(el.dataset.mep!=null)v=s.q*v/100;if(v)m.q[key]=v;else delete m.q[key];
+  const other=app.querySelector(el.dataset.meq!=null?`[data-mep="${CSS.escape(key)}"]`:`[data-meq="${CSS.escape(key)}"]`);if(other)other.value=v?inp(el.dataset.meq!=null?+(s.q?v/s.q*100:0).toFixed(2):+v.toFixed(4)):'';
+  save('obras',cur);live()}
+app.addEventListener('input',e=>{const el=e.target;if(el.dataset.meq!=null||el.dataset.mep!=null){meInput(el);return}if(el.dataset.mem==='ret'){const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(m){m.ret=el.value.trim()===''?null:num(el.value);save('obras',cur);live()}}});
+app.addEventListener('change',e=>{const el=e.target;if(!el.dataset.mem||el.dataset.mem==='ret')return;const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(m){m[el.dataset.mem]=el.value;save('obras',cur)}});
+Object.assign(NA,{
+  medTipo(b){medTipo=b.dataset.v;render()},meEmp(b){meSel=b.dataset.id;meMed=null;render()},mePick(b){meMed=b.dataset.id;render()},
+  meNova(){const o=S.obras[cur],M=meList(o,meSel),p=M[M.length-1],ini=p&&p.fim?ds(addD(pd2(p.fim),1)):'',m={id:uid(),data:today(),ini,fim:today(),q:{},ret:p?p.ret:null};M.push(m);meMed=m.id;save('obras',cur);render()},
+  meDel(b){confirm2(b,()=>{const o=S.obras[cur],M=meList(o,meSel),i=M.findIndex(z=>z.id===b.dataset.id);if(i<0)return;const m=M[i];if(m.lancId&&S.lanc[m.lancId])del('lanc',m.lancId);M.splice(i,1);meMed=null;save('obras',cur);render()})},
+  meTudo(b){confirm2(b,()=>{const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(!m)return;const D=meCalc(o,meSel,m);m.q={};D.it.forEach(s=>{const v=Math.max(0,s.q-s.qa);if(v>0)m.q[s.key]=+v.toFixed(6)});save('obras',cur);render()})},
+  meFin(){const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(!m)return;const D=meCalc(o,meSel,m),x=(o.mob.emp||[]).find(z=>z.id===meSel)||{};if(!(D.liq>0)){mark('Esta medição ainda não tem valor');return}
+    const id=m.lancId&&S.lanc[m.lancId]?m.lancId:uid();S.lanc[id]={...(S.lanc[id]||{}),id,data:m.data||today(),obraId:cur,tipo:'despesa',cat:'Mão de obra',desc:'Medição nº '+D.num+' – empreitada '+(x.nome||S.prof[x.profId]?.nome||'')+(x.desc?' ('+x.desc+')':''),valor:r2(D.liq),status:'pago',empRef:cur+':'+meSel,profId:x.profId||''};
+    save('lanc',id);if(m.lancId!==id){m.lancId=id;save('obras',cur)}render();mark('Pagamento de '+R(D.liq)+' lançado no Financeiro')},
+  mePdf(b){mePdf(b)},
+  meGo(b){meSel=b.dataset.id;meMed=null;medTipo='emp';if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}if(location.hash==='#medicao')render();else location.hash='#medicao'},
+});
 
 /* ---------- ROUTER ---------- */
 const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel};
@@ -2028,7 +2093,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 51 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 52 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
