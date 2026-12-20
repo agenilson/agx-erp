@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 69): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 70): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -62,10 +62,12 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **SINAPI** (`composicoes.json`) e **SEINFRA 028.1** (`bases/seinfra.json`, gerada por `tools/build_seinfra.py` a partir das planilhas oficiais) já vêm no ERP.
 - Em **Composições › Bases e atualização**, carregue as planilhas novas da SINAPI (Caixa), SEINFRA ou ORSE: o ERP escolhe UF/regime, atualiza os preços dos insumos e, se houver o analítico, a estrutura das composições. Os seus preços próprios continuam valendo por cima.
 
-## Novidades da versão 69
+## Novidades das versões 69 e 70
 
 - **Gestão de obra** (menu novo): para o cliente que contrata só a administração e a gestão. Tabela de preços unitários (acompanhamento, fiscalização, administração, orçamento, cronograma, planejamento, medição, deslocamento por km ou por visita), taxa de administração opcional, proposta em PDF e **contrato de administração e gestão** montado sozinho.
 - **Cadastro do cliente** com "O que o cliente está contratando": em *Somente administração e gestão* o ERP cria a obra, coloca os seus preços e deixa o contrato pronto; em *Somente levantamento* cria a obra já no levantamento.
 - **Assinatura eletrônica** nos contratos de gestão e de profissionais: cada parte assina no quadro (dedo, caneta ou mouse); o PDF sai com a assinatura, data, hora e código de verificação (SHA-256) do texto.
 - **Contratação por produção**: no serviço (dentro da composição) ou no quadro de empreitadas do orçamento, escolha *Por produção* e digite o preço por m², m³, m ou unidade. O contrato do profissional sai como subempreitada por produção.
 - **Levantamento de quantitativos de material** na aba Orçamento: por etapa, com insumo, quantidade, perda e embalagem (sacos, rolos, barras); soma por etapa e resumo geral; pode ser gerado pelo orçamento; PDF e Excel.
+- **Como contratar cada serviço** (versão 70): dentro da composição, escolha *Pela composição*, *Diária*, *Empreitada (valor fechado)* ou *Produção (R$ por m², m³, m…)*.
+- **Preço da embalagem no levantamento** (versão 70): informe, por exemplo, R$ 42,00 o saco de cimento; o total é a quantidade de sacos a comprar × o preço. Vale para rolos, barras, latas etc.
