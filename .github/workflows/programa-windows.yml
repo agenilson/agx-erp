@@ -1,9 +1,10 @@
 # Monta o instalador do ERP AGX para Windows e publica na página Releases.
-# Roda quando uma etiqueta de versão (ex.: v1.68.0) é enviada ao GitHub.
+# Roda quando a versão do programa (desktop/package.json) muda na branch main.
 name: Programa Windows
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['desktop/package.json', '.github/workflows/programa-windows.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,10 +23,16 @@ jobs:
         run: |
           npm ci
           npm run dist:win
+      - name: Versão
+        id: v
+        run: echo "ver=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Publicar na página Releases
         uses: softprops/action-gh-release@v2
         with:
-          name: ERP AGX ${{ github.ref_name }}
+          tag_name: v${{ steps.v.outputs.ver }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          name: ERP AGX ${{ steps.v.outputs.ver }}
           body: |
             Programa ERP AGX para Windows.
             Baixe **ERP-AGX-Setup-*.exe** e dê dois cliques para instalar (ou atualizar). Seus orçamentos continuam na pasta escolhida.
