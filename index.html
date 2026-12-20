@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 60</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 61</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -292,7 +292,7 @@ function vOrc(){
   <div class="card"><div class="row" style="margin-bottom:12px"><label style="flex:0 0 auto">BDI (%)<input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Desconto ao cliente (%)<input data-of="desc" inputmode="decimal" value="${esc(inp(o.desc))}" placeholder="0" style="width:110px;text-align:right"></label><span class="mut" style="font-size:13px;align-self:center">BDI calculado na aba <a href="#bdi" class="lk">Formação do BDI</a></span></div>
   <p style="margin:0 0 6px;font-size:14px;font-weight:600">${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p>
   <div style="position:relative;margin-bottom:12px"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar composição por código ou descrição para adicionar" aria-label="Buscar composição" style="height:46px"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div>
-  <div class="scroll"><table class="sheet orc"><colgroup><col style="width:52px"><col style="width:266px"><col style="width:96px"><col style="width:78px"><col><col style="width:78px"><col style="width:72px">${ad?'<col style="width:84px"><col style="width:84px"><col style="width:78px">':''}<col style="width:100px"><col style="width:100px"><col style="width:110px"></colgroup><tbody>${tr||`<tr><td colspan="${ad?13:10}" class="empty">Comece adicionando um título.</td></tr>`}</tbody>${rows.length?`<tfoot><tr class="l1"><td colspan="${ad?10:7}" style="text-align:right;padding:10px;font-weight:700">TOTAL DO ORÇAMENTO</td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MATERIAL</small><span id="ttm">${f2(c.cMat)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MÃO DE OBRA</small><span id="tto">${f2(c.cMo)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">TOTAL</small><span id="ttt">${f2(c.custo)}</span></td></tr></tfoot>`:''}</table></div>
+  <div class="scroll"><table class="sheet orc"><colgroup><col style="width:52px"><col style="width:266px"><col style="width:96px"><col style="width:78px"><col><col style="width:78px"><col style="width:72px">${ad?'<col style="width:84px"><col style="width:84px"><col style="width:78px">':''}<col style="width:100px"><col style="width:100px"><col style="width:110px"></colgroup><tbody>${tr||`<tr><td colspan="${ad?13:10}" class="empty">Comece adicionando um título.</td></tr>`}</tbody>${rows.length?`<tfoot><tr class="l1"><td colspan="${ad?10:7}" style="text-align:right;padding:10px;font-weight:700">TOTAL DO ORÇAMENTO</td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MATERIAL</small><span id="ttm">${f2(c.cMat)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MÃO DE OBRA</small><span id="tto">${f2(c.cMo)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">TOTAL</small><span id="ttt">${f2(c.custo)}</span></td></tr></tfoot>`:''}</table></div>${orcEmp(o)}
   <div class="otot" id="orcTot">${orcTot(c)}</div>
   <div class="btns" style="margin-top:12px"><button data-act="add" data-l="1">+ Título</button><button data-act="add" data-l="2">+ Subtítulo</button><button data-act="add" data-l="3">+ Item</button>${rows.some(r=>r.comp)?'<button data-act="refreshComp">Atualizar preços das composições</button>':''}${adV?'':`<button data-act="adTog">${ad?'Ocultar aditivo e supressão':'Aditivo e supressão'}</button>`}</div>
   ${ad?'<p class="mut" style="margin:8px 0 0">Qtd = quantidade contratada. Aditivo soma e supressão subtrai; os totais, a medição, os materiais e o físico-financeiro usam a Qtd final. O contrato continua com a quantidade contratada.</p>':''}
@@ -353,7 +353,7 @@ function prevData(o){
 function vPrev(o){
   if(prevMode==='cli')return vPrevCli(o);if(prevMode==='emp')return vPrevEmp(o);
   if(prevMode)return vPrevAn(o);
-  const {c,cli,rows:rows0}=prevData(o),sp=sepMo,rows=rows0.flatMap(r=>r.sub?[r,{...r.sub,l:4,src:'',cod:'',m:0,mo:r.sub.p}]:[r]);
+  const {c,cli,rows:rows0}=prevData(o),sp=sepMo,rows=rows0.flatMap(r=>r.sub&&!comBdi?[r,{...r.sub,l:4,src:'',cod:'',m:0,mo:r.sub.p}]:[r]);
   const cols=sp?['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','MATERIAL UNIT.','M. OBRA UNIT.','TOTAL (R$)']:['ITEM','FONTE','CÓDIGO','DESCRIÇÃO','UN','QTD','PREÇO UNIT. (R$)','TOTAL (R$)'];
   const nc=cols.length;
   const tb=rows.map(r=>r.l<3?`<tr class="p${r.l}"><td>${r.n}</td><td colspan="${nc-2}">${esc(r.d)}</td><td class="r">${f2(r.t)}</td></tr>`:`<tr><td>${r.n}</td><td>${esc(r.src)}</td><td>${esc(r.cod)}</td><td>${esc(r.d)}</td><td>${esc(r.u)}</td><td class="r">${f2(r.q)}</td>${sp?`<td class="r">${f2(r.m)}</td><td class="r">${f2(r.mo)}</td>`:`<td class="r">${f2(r.p)}</td>`}<td class="r">${f2(r.t)}</td></tr>`).join('');
@@ -457,7 +457,7 @@ async function pdf(b){
   finally{if(b.isConnected)b.textContent=t}
 }
 function buildPdf(o){
-  const {c,cli,rows:rows0}=prevData(o),sp=sepMo,k=comBdi?1+c.bdi:1,rows=rows0.flatMap(r=>r.sub?[r,{...r.sub,l:4,src:'',cod:'',m:0,mo:r.sub.p}]:[r]);
+  const {c,cli,rows:rows0}=prevData(o),sp=sepMo,k=comBdi?1+c.bdi:1,rows=rows0.flatMap(r=>r.sub&&!comBdi?[r,{...r.sub,l:4,src:'',cod:'',m:0,mo:r.sub.p}]:[r]);
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,NV=[10,26,58],BL=[31,107,255];
   const poly=(pts,x,y,s,col)=>{doc.setFillColor(...col);const d=[];for(let i=1;i<pts.length;i++)d.push([(pts[i][0]-pts[i-1][0])*s,(pts[i][1]-pts[i-1][1])*s]);doc.lines(d,x+pts[0][0]*s,y+pts[0][1]*s,[1,1],'F',true)};
   poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],14,11,.2,NV);poly([[1,47],[59,19],[63,27],[5,55]],14,11,.2,BL);
@@ -1563,8 +1563,8 @@ function moLines(o){const m=o.mob||{};return [...(m.eq||[]).map(x=>({key:'d:'+x.
 // Distribui o valor da equipe pelos serviços: cada linha da equipe vai para os serviços ligados a ela, na proporção da mão de obra da composição.
 function moAlloc(o){if(!moOff(o))return null;const rows=o.rows||[],out={},L=moLines(o),w=([r])=>qtd(r)*(+r.mo||0);
   const rep=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==3&&moRow(o,r)),asg={};
-  rep.forEach(x=>{const k=x[0].moBy;if(k&&L.find(l=>l.key===k))(asg[k]=asg[k]||[]).push(x)});
-  const free=rep.filter(([r])=>!(r.moBy&&asg[r.moBy]));
+  const G=empGlob(o),kk=r=>r.moBy&&L.find(l=>l.key===r.moBy)?r.moBy:G?'e:'+G.id:'';rep.forEach(x=>{const k=kk(x[0]);if(k)(asg[k]=asg[k]||[]).push(x)});
+  const free=rep.filter(([r])=>!kk(r));
   const split=(list,v,nome)=>{const tw=list.reduce((a,x)=>a+w(x),0);list.forEach(x=>{const s=tw?w(x)/tw:1/list.length,z=out[x[1]]=out[x[1]]||{who:[],v:0};if(!z.who.includes(nome))z.who.push(nome);z.v+=v*s})};
   const unl=[];L.forEach(l=>{if(asg[l.key]){if(l.ps)asg[l.key].forEach(([r,i])=>{const z=out[i]=out[i]||{who:[],v:0};if(!z.who.includes(l.nome))z.who.push(l.nome);z.v+=(+r.moPu||0)*qtd(r)});else split(asg[l.key],l.v,l.nome)}else unl.push(l)});
   let solta=0;if(free.length){if(unl.length)split(free,unl.reduce((a,l)=>a+l.v,0),unl.length===1?unl[0].nome:'Equipe contratada (rateio)');else free.forEach(([,i])=>out[i]={who:['Equipe contratada'],v:0})}else solta=unl.reduce((a,l)=>a+l.v,0);
@@ -1858,6 +1858,7 @@ function moPick(o,r,i){const L=moLines(o),v=!moRow(o,r)?'comp':(r.moBy||''),opts
 function moRowLine(o,r,i,own){if(!moRow(o,r))return '';const A=moAlloc(o),a=A&&A.out[i];if(!a||a.comp)return '';const q=qtd(r),un=q?a.v/q:0,n=calc(o).n[i]+'.1',who=(a.who.join(' + ')||'Equipe contratada').toUpperCase();
   return own?`<tr data-live="mc${i}" style="font-weight:600"><td>M. obra contratada</td><td class="dsc">${esc(n)} · ${esc(who)}</td><td>${esc(r.u||'')}</td><td class="r">1</td><td class="r">${f2(un)}</td><td class="r">${f2(un)}</td><td></td></tr>`
     :`<tr data-live="mc${i}" style="font-weight:600"><td>M. obra contratada</td><td class="num">${esc(n)}</td><td class="dsc">${esc(who)}</td><td>${esc(r.u||'')}</td><td class="r">1</td><td class="r"><b>${fq(q)}</b></td><td class="r">${f2(un)}</td><td class="r">${f2(un)}</td></tr>`}
+app.addEventListener('change',e=>{const el=e.target;if(el.dataset.act2!=='empEsc')return;const o=S.obras[cur],x=mobOf(o).emp[+el.dataset.j];if(!x)return;if(el.value==='obra'&&empGlob(o)&&empGlob(o)!==x){mark('Já existe uma empreitada da obra toda');render();return}empEsc(o,x,el.value);save('obras',cur);render()});
 app.addEventListener('change',e=>{const el=e.target;if(el.dataset.mopick==null)return;const o=S.obras[cur];moSet(o,+el.dataset.mopick,el.value);save('obras',cur);render()});
 Object.assign(NA,{moNew(b){const o=S.obras[cur],i=+b.dataset.i,r=o.rows[i],m=mobOf(o),id=uid();
   if(b.dataset.tp==='e')m.emp.push({id,nome:'',desc:'',valor:0});else m.eq.push({id,qtd:1,dias:1,diaria:0,alim:+PAR().alim||0,transp:0,funcao:''});
@@ -2239,6 +2240,33 @@ Object.assign(NA,{
   relPdf(b){relPdf(b)},
 });
 
+/* ---------- EMPREITADA DENTRO DO ORÇAMENTO (OBRA TODA OU ALGUNS SERVIÇOS) ---------- */
+const empGlob=o=>((o&&o.mob&&o.mob.on&&o.mob.emp)||[]).find(x=>x.orc&&(x.esc||'obra')==='obra');
+function empEsc(o,x,esc){const m=mobOf(o),key='e:'+x.id;x.esc=esc;m.on=true;
+  if(esc==='obra'){m.misto=false;(o.rows||[]).forEach(r=>{if(r.l==3){r.moX=true;r.moBy=key}})}
+  else{(o.rows||[]).forEach(r=>{if(r.l==3&&r.moBy===key){r.moBy='';r.moX=false}});if(!empGlob(o))m.misto=true}}
+function orcEmp(o){const m=mobOf(o),id=o.id,c=calc(o),rows=o.rows||[],pf=byName(S.prof);
+  const E=m.emp.map((x,j)=>[x,j]).filter(([x])=>x.orc);
+  const pOpt=[['','Escolher do cadastro…']].concat(pf.filter(([,p])=>p.tipo==='Empreiteiro / subempreiteiro').map(([pid,p])=>[pid,p.nome+(p.funcao?' · '+p.funcao:'')]));
+  const S3=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==3);
+  const bl=E.map(([x,j],k)=>{const key='e:'+x.id,esc=x.esc||'obra',sel=S3.filter(([r])=>r.moBy===key&&moRow(o,r));
+    const chk=esc==='serv'?`<tr><td></td><td colspan="5"><p style="margin:2px 0 6px;font-size:13px;font-weight:600">Marque os serviços desta empreitada (a mão de obra da composição deles fica zerada):</p><div style="display:flex;flex-wrap:wrap;gap:6px 18px">${S3.map(([r,i])=>{const on=r.moBy===key&&moRow(o,r),out=!on&&r.moBy&&r.moBy!==key&&moRow(o,r)&&r.moBy[0]==='e';return `<label style="display:flex;gap:6px;align-items:center;font-size:13px;flex:0 1 300px${out?';opacity:.5':''}"><input type="checkbox" data-act="empSv" data-j="${j}" data-i="${i}" style="width:18px;height:18px"${on?' checked':''}${out?' disabled title="Já está em outra empreitada"':''}> ${c.n[i]} ${esc2(r.d)}</label>`}).join('')||'<span class="mut">O orçamento ainda não tem serviços.</span>'}</div></td></tr>`:'';
+    return `<tr class="l1"><td class="num">E${k+1}</td><td colspan="4">EMPREITADA DE MÃO DE OBRA – ${esc2(String(x.nome||S.prof[x.profId]?.nome||'empreiteiro').toUpperCase())}</td><td class="r" data-live="oev${j}">${f2(+x.valor||0)}</td></tr>
+    <tr><td></td><td>${bsel(`obras|${id}|mob.emp.${j}.profId`,x.profId,pOpt,'data-fill="emp" style="min-width:160px" aria-label="Empreiteiro do cadastro"')}</td><td>${bi(`obras|${id}|mob.emp.${j}.nome`,x.nome,'style="min-width:140px" aria-label="Nome do empreiteiro"','s','Nome do empreiteiro')}</td><td>${bi(`obras|${id}|mob.emp.${j}.desc`,x.desc,'style="min-width:200px" aria-label="Descrição da empreitada"','s','Descrição (ex.: mão de obra completa)')}</td><td><select data-act2="empEsc" data-j="${j}" aria-label="Abrangência" style="min-width:150px"><option value="obra"${esc==='obra'?' selected':''}>Obra toda</option><option value="serv"${esc==='serv'?' selected':''}>Alguns serviços</option></select><div class="mut" style="font-size:12px;margin-top:3px">${esc==='obra'?'todos os serviços':sel.length+' serviço(s) marcado(s)'}</div></td><td><div style="display:flex;gap:6px;align-items:center">${x.porServ?`<input value="${esc2(f2(+x.valor||0))}" readonly tabindex="-1" style="width:120px;text-align:right" title="Soma dos preços por serviço">`:bi(`obras|${id}|mob.emp.${j}.valor`,x.valor,'style="width:120px;text-align:right" aria-label="Valor da empreitada"')}<button data-act="empOrcRm" data-j="${j}" aria-label="Excluir empreitada" title="Excluir empreitada" style="min-height:34px;width:34px;padding:0">−</button></div></td></tr>${chk}`}).join('');
+  return `<div class="card" style="margin-top:12px"><h2 style="font-size:18px;margin-bottom:6px">Empreitada de mão de obra</h2>
+  <p class="mut" style="margin:0 0 8px">Para empreitar a obra toda ou só alguns serviços. A mão de obra das composições desses serviços fica zerada e o valor da empreitada entra no orçamento. Você pode mudar o valor a qualquer momento. Na impressão para o cliente a empreitada não aparece: o valor já fica dentro do preço dos serviços.</p>
+  ${E.length?`<div class="scroll"><table class="sheet"><thead><tr><th style="width:52px"></th><th>Do cadastro</th><th>Empreiteiro</th><th>Descrição</th><th>Abrangência</th><th class="r">Valor (R$)</th></tr></thead><tbody>${bl}</tbody><tfoot><tr class="l1"><td colspan="5" style="text-align:right;font-weight:700">TOTAL DAS EMPREITADAS</td><td class="r" style="font-weight:700" data-live="oevt">${f2(E.reduce((a,[x])=>a+(+x.valor||0),0))}</td></tr></tfoot></table></div>`:''}
+  <div class="btns" style="margin-top:10px"><button data-act="empOrcAdd" data-tp="obra">+ Empreitar a obra toda</button><button data-act="empOrcAdd" data-tp="serv">+ Empreitar alguns serviços</button></div></div>`}
+const esc2=s=>esc(s==null?'':String(s));
+Object.assign(NA,{
+  empOrcAdd(b){const o=S.obras[cur],m=mobOf(o),t=b.dataset.tp;if(t==='obra'&&empGlob(o)){mark('Já existe uma empreitada da obra toda. Mude o valor dela.');return}
+    const x={id:uid(),nome:'',desc:t==='obra'?'Mão de obra da obra toda':'',valor:0,orc:true,esc:t};m.emp.push(x);empEsc(o,x,t);save('obras',cur);render();mark(t==='obra'?'Empreitada da obra toda criada: mão de obra das composições zerada':'Empreitada criada: marque os serviços')},
+  empOrcRm(b){confirm2(b,()=>{const o=S.obras[cur],m=mobOf(o),j=+b.dataset.j,x=m.emp[j];if(!x)return;const key='e:'+x.id,was=(x.esc||'obra')==='obra';m.emp.splice(j,1);
+    (o.rows||[]).forEach(r=>{if(r.l==3&&(r.moBy===key||was)){if(r.moBy===key)r.moBy='';if(was)r.moX=false;else if(!r.moBy)r.moX=false}});
+    if(!m.emp.length&&!m.eq.length){m.on=false;m.misto=false}else if(was)m.misto=true;save('obras',cur);render();mark('Empreitada excluída: mão de obra das composições voltou')})},
+  empSv(b){const o=S.obras[cur],m=mobOf(o),x=m.emp[+b.dataset.j],r=(o.rows||[])[+b.dataset.i];if(!x||!r)return;const key='e:'+x.id;
+    if(r.moBy===key&&moRow(o,r)){r.moBy='';r.moX=false}else{r.moBy=key;r.moX=true}if(!empGlob(o))m.misto=true;m.on=true;save('obras',cur);render()}
+});
 /* ---------- ROUTER ---------- */
 const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi,relatorios:vRel};
 function render(){
@@ -2432,7 +2460,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 60 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 61 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
