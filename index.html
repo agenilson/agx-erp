@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 59</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 60</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -2172,7 +2172,7 @@ function vRel(){const head=`<div class="top"><h1>Relatórios de obra</h1><div st
   ensureCur();const o=S.obras[cur];if(!o)return head+noObra();
   const L=Object.values(S.rel).filter(r=>r.obraId===cur).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));if(relSel&&!S.rel[relSel])relSel=null;
   const E=((o.mob||{}).emp||[]).filter(x=>x.id);
-  const list=`<div class="card" style="padding:12px"><div class="btns"><button class="pri" data-act="relNovo" data-tp="semanal">+ Relatório semanal</button><button class="pri" data-act="relNovo" data-tp="mensal">+ Relatório mensal</button>${E.length?`<button class="pri" data-act="relNovo" data-tp="emp">+ Relatório do empreiteiro</button>`:''}</div>
+  const list=`<div class="card" style="padding:12px"><div class="btns"><button class="pri" data-act="relNovo" data-tp="semanal">+ Relatório semanal</button><button class="pri" data-act="relNovo" data-tp="mensal">+ Relatório mensal</button><button class="pri" data-act="relNovo" data-tp="emp">+ Relatório do empreiteiro</button></div>${E.length?'':'<p class="mut" style="margin:8px 0 0">Para o relatório do empreiteiro, a obra precisa ter um empreiteiro no orçamento (Orçamento › Mão de obra da obra › + Empreitada).</p>'}
    ${L.length?`<div class="btns" style="margin-top:10px">${L.map(r=>`<button data-act="relPick" data-id="${esc(r.id)}"${r.id===relSel?' class="pri"':''} style="min-height:52px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:flex-start"><b>${r.modelo==='emp'?'Empreiteiro':r.tipo==='mensal'?'Mensal':'Semanal'}${r.num?' nº '+esc(r.num):''}</b><small style="font-size:12px;opacity:.8">${dbr(r.ini)||'—'} a ${dbr(r.fim)||'—'}</small></button>`).join('')}</div>`:'<p class="mut" style="margin:10px 0 0">Nenhum relatório desta obra ainda.</p>'}</div>`;
   const r=relSel&&S.rel[relSel];if(!r)return head+`<p class="mut" style="margin:-6px 0 0">Relatórios semanais e mensais da obra, e relatório do empreiteiro, com efetivo, serviços executados, avanço, materiais, ocorrências, segurança e fotos. O PDF pode sair junto com o boletim de medição.</p>`+list;
   const D=relData(o,r),id=r.id,b=(k,l,t='s',w='1 1 180px',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="rel|${esc(id)}|${k}" data-bt="s" value="${esc(r[k]||'')}">`:bi(`rel|${id}|${k}`,r[k],'',t,ph)}</label>`,ta=(k,l,ph)=>`<label style="flex:1 1 100%">${l}<textarea data-b="rel|${esc(id)}|${k}" data-bt="s" rows="3" placeholder="${esc(ph)}" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(r[k]||'')}</textarea></label>`;
@@ -2231,7 +2231,7 @@ async function relPdf(b){const r=S.rel[relSel],o=r&&S.obras[r.obraId];if(!r||!o|
 Object.assign(NA,{
   relNovo(b){const o=S.obras[cur],t=b.dataset.tp,hj=new Date(),id=uid();let ini,fim;
     if(t==='mensal'){ini=ds(new Date(hj.getFullYear(),hj.getMonth(),1));fim=ds(new Date(hj.getFullYear(),hj.getMonth()+1,0))}else{const seg=addD(hj,-((hj.getDay()+6)%7));ini=ds(seg);fim=ds(addD(seg,6))}
-    const E=((o.mob||{}).emp||[]).filter(x=>x.id),nr=Object.values(S.rel).filter(r=>r.obraId===cur&&(t==='emp'?r.modelo==='emp':r.modelo!=='emp'&&r.tipo===(t==='mensal'?'mensal':'semanal'))).length+1;
+    const E=((o.mob||{}).emp||[]).filter(x=>x.id);if(t==='emp'&&!E.length){mark('Esta obra ainda não tem empreiteiro no orçamento');return}const nr=Object.values(S.rel).filter(r=>r.obraId===cur&&(t==='emp'?r.modelo==='emp':r.modelo!=='emp'&&r.tipo===(t==='mensal'?'mensal':'semanal'))).length+1;
     S.rel[id]={id,obraId:cur,tipo:t==='mensal'?'mensal':'semanal',modelo:t==='emp'?'emp':'empresa',empId:t==='emp'&&E[0]?E[0].id:'',ini,fim,num:String(nr).padStart(2,'0'),data:today()};save('rel',id);relSel=id;render()},
   relPick(b){relSel=b.dataset.id;render()},
   relDel(b){confirm2(b,()=>{const id=b.dataset.id;Object.values(S.fotos).filter(f=>f.relId===id).forEach(f=>del('fotos',f.id));del('rel',id);relSel=null;render()})},
@@ -2432,7 +2432,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 59 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 60 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
