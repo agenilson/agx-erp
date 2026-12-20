@@ -49,11 +49,11 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 58</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 59</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
-<a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#bdi">Formação do BDI</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
+<a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#bdi">Formação do BDI</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#relatorios">Relatórios</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
 </nav>
 <button id="navT" aria-label="Ocultar o menu" title="Ocultar o menu (página cheia)">◀</button>
 </header>
@@ -91,6 +91,7 @@ main{max-width:1240px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-dir
 .hbl{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbs{display:flex;flex-direction:column;gap:2px}
 .hbt{display:flex;align-items:center;gap:6px;height:14px}.hbt b{display:block;height:12px;min-width:1px;border-radius:0 4px 4px 0}.hbt span{font-size:11px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
 .stk{display:flex;gap:2px;height:22px}.stk b{display:block;height:100%}.stk b:first-child{border-radius:4px 0 0 4px}.stk b:last-child{border-radius:0 4px 4px 0}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}.fotos figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}.fotos img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sub)}.fotos figcaption{display:flex;flex-direction:column;gap:6px;padding:8px}
 #dtip{position:fixed;z-index:60;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 6px 20px rgba(10,26,58,.15)}
 </style>
 <main id="app" aria-live="polite"><p class="empty">Carregando…</p></main>
@@ -172,7 +173,7 @@ const ST=['Em orçamento','Em andamento','Paralisada','Cancelada','Concluída'];
 const stOf=o=>o.status==='Pausada'?'Paralisada':(o.status||ST[0]);
 const STC={'Em orçamento':'','Em andamento':'','Paralisada':'background:light-dark(#FFF1D6,#3A2A08);color:var(--warn)','Cancelada':'background:light-dark(#FDE4E1,#3B1512);color:var(--bad)','Concluída':'background:light-dark(#DDF5E8,#0F2E20);color:var(--ok)'};
 const CAT=['Material','Mão de obra','Equipamento','Serviços de terceiros','Deslocamento / visitas','Administrativo','Impostos','Medição / recebimento','Projetos / serviços técnicos','Outros'];
-const S={obras:{},clientes:{},lanc:{},precos:{},config:{},forn:{},prof:{},ponto:{},proj:{},vis:{}};
+const S={obras:{},clientes:{},lanc:{},precos:{},config:{},forn:{},prof:{},ponto:{},proj:{},vis:{},rel:{},fotos:{}};
 const dirty=new Set(),timers={},busy={},ver={},lastW={},lastT={};
 const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 let db=null,dl=null,preview=false,comBdi=true,sepMo=true,loaded=false,cur=null,tab='obras',edit={obra:null,cli:null},showForm={obra:false,cli:false},finObra='';
@@ -1091,11 +1092,11 @@ const medEntDef=o=>{if(o.medEnt!=null&&o.medEnt!=='')return +o.medEnt||0;const k
 function medCur(o){const L=medList(o);if(!L.find(m=>m.id===medSel))medSel=L.length?L[L.length-1].id:null;return L.find(m=>m.id===medSel)||null}
 // Calcula a medição selecionada: acumulado anterior, esta medição, acumulado e saldo de cada item (preços com BDI).
 function medCalc(o,m){
-  const c=calc(o),k=c.kv,rows=o.rows||[],L=medList(o),ix=m?L.indexOf(m):L.length,prev=L.slice(0,Math.max(0,ix));
+  const c=calc(o),k=c.kv,A=moAlloc(o),rows=o.rows||[],L=medList(o),ix=m?L.indexOf(m):L.length,prev=L.slice(0,Math.max(0,ix));
   const it=rows.map((r,i)=>{const key=rk(r,i);if(r.l!=3)return {l:r.l,key,n:c.n[i],d:r.d,vm:0,va:0,vo:0,vac:0};
-    const q=qtd(r),p=puO(o,r)*k,qa=prev.reduce((a,x)=>a+(+(x.q||{})[key]||0),0),qm=m?+(m.q||{})[key]||0:0,qac=qa+qm;
+    const q=qtd(r),al=A&&A.out[i]&&!A.out[i].comp?A.out[i].v:0,p=(puO(o,r)+(q?al/q:0))*k,qa=prev.reduce((a,x)=>a+(+(x.q||{})[key]||0),0),qm=m?+(m.q||{})[key]||0:0,qac=qa+qm;
     return {l:3,key,n:c.n[i],d:r.d,u:r.u||'',q,p,qa,qm,qac,sal:q-qac,pc:q?qac/q:0,vo:q*p,va:qa*p,vm:qm*p,vac:qac*p,over:qac>q+1e-9}});
-  [['__eq','MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)',c.eq],['__dsl','VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO',c.dsl]].forEach(([key,d,v])=>{if(!v)return;const p=v*k,q=1,qa=prev.reduce((a,x)=>a+(+(x.q||{})[key]||0),0),qm=m?+(m.q||{})[key]||0:0,qac=qa+qm;it.push({l:3,key,n:'',d,u:'vb',q,p,qa,qm,qac,sal:q-qac,pc:qac,vo:p,va:qa*p,vm:qm*p,vac:qac*p,over:qac>1+1e-9})});
+  [['__eq','MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)',A?A.solta:c.eq],['__dsl','VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO',c.dsl]].forEach(([key,d,v])=>{if(!v)return;const p=v*k,q=1,qa=prev.reduce((a,x)=>a+(+(x.q||{})[key]||0),0),qm=m?+(m.q||{})[key]||0:0,qac=qa+qm;it.push({l:3,key,n:'',d,u:'vb',q,p,qa,qm,qac,sal:q-qac,pc:qac,vo:p,va:qa*p,vm:qm*p,vac:qac*p,over:qac>1+1e-9})});
   // títulos e subtítulos somam os itens do seu bloco
   it.forEach((x,i)=>{if(x.l==3)return;for(let j=i+1;j<it.length&&it[j].l>x.l;j++)if(it[j].l==3){x.vm+=it[j].vm;x.va+=it[j].va;x.vo+=it[j].vo;x.vac+=it[j].vac}});
   const I=it.filter(x=>x.l==3),sum=f=>I.reduce((a,x)=>a+x[f],0),vo=sum('vo'),vm=sum('vm'),va=sum('va'),vac=sum('vac');
@@ -2151,8 +2152,95 @@ function ctExemplo(t){const ini=today(),fim=ds(addD(new Date(),60));
   const L=t==='e'?{key:'e:ex1',t:'e',x:o.mob.emp[0]}:{key:'d:ex2',t:'d',x:o.mob.eq[0]};const D=ctDoc(o,L);D.P.splice(1,1,['s','EXEMPLO – Contrato nº '+D.num+' (dados fictícios)']);return D}
 Object.assign(NA,{ctEx(b){const D=ctExemplo(b.dataset.tp);pPdf(b,D.P,'EXEMPLO',b.dataset.tp==='e'?'Exemplo contrato empreiteiro':'Exemplo contrato diarista')}});
 
+/* ---------- RELATÓRIOS SEMANAL / MENSAL / DO EMPREITEIRO ---------- */
+let relSel=null;
+const inP=(d,r)=>d&&(!r.ini||d>=r.ini)&&(!r.fim||d<=r.fim);
+function relData(o,r){const c=calc(o),rows=o.rows||[];
+  const et=rows.map((x,i)=>x.l==1?{n:c.n[i],d:String(x.d||'').toUpperCase(),p:c.t[i]?c.pv[i]/c.t[i]:0,e:c.t[i]?c.ex[i]/c.t[i]:0}:null).filter(Boolean);
+  const ef={};Object.values(S.ponto).filter(x=>x.obraId===o.id&&inP(x.data,r)&&x.tipo==='dia').forEach(x=>{const f=(S.prof[x.profId]||{}).funcao||'Diarista',z=ef[f]||(ef[f]={dias:0,pes:new Set()});z.dias+=+x.dias||0;z.pes.add(x.profId)});
+  const efL=Object.entries(ef).map(([f,z])=>[f,z.pes.size,z.dias]);
+  let serv=[];
+  if(r.modelo==='emp'&&r.empId){(meList(o,r.empId)||[]).filter(m=>inP(m.data,r)).forEach(m=>{meCalc(o,r.empId,m).it.filter(s=>s.qm>0).forEach(s=>serv.push([s.n,s.d,s.u,qf3(s.qm),P(s.q?s.qm/s.q:0),P(s.pc)]))})}
+  else (o.med||[]).filter(m=>inP(m.data,r)).forEach(m=>{medCalc(o,m).it.filter(s=>s.l==3&&s.qm>0).forEach(s=>serv.push([s.n,String(s.d||'').toUpperCase(),s.u,qf3(s.qm),P(s.q?s.qm/s.q:0),P(s.pc)]))});
+  const L=Object.values(S.lanc).filter(x=>x.obraId===o.id&&inP(x.data,r)&&isPago(x)),mat=L.filter(x=>x.cat==='Material').map(x=>[dbr(x.data),x.desc||'',x.fornId&&S.forn[x.fornId]?S.forn[x.fornId].nome:'',f2(+x.valor||0)]);
+  const rec=L.filter(x=>x.tipo==='receita').reduce((a,x)=>a+(+x.valor||0),0),dsp=L.filter(x=>x.tipo!=='receita').reduce((a,x)=>a+(+x.valor||0),0);
+  const fotos=Object.values(S.fotos).filter(f=>f.relId===r.id).sort((a,b)=>(a.ord||0)-(b.ord||0));
+  const x=r.modelo==='emp'?((o.mob||{}).emp||[]).find(z=>z.id===r.empId):null;
+  return {c,et,efL,serv,mat,rec,dsp,fotos,emp:x,empNome:x?(x.nome||S.prof[x.profId]?.nome||'Empreiteiro'):''}}
+function relTitulo(r){return (r.modelo==='emp'?'RELATÓRIO DO EMPREITEIRO':'RELATÓRIO '+(r.tipo==='mensal'?'MENSAL':'SEMANAL')+' DE OBRA')}
+function vRel(){const head=`<div class="top"><h1>Relatórios de obra</h1><div style="flex:1 1 260px;max-width:420px">${Object.keys(S.obras).length?obraSel('data-sel="obra"'):''}</div></div>`;
+  ensureCur();const o=S.obras[cur];if(!o)return head+noObra();
+  const L=Object.values(S.rel).filter(r=>r.obraId===cur).sort((a,b)=>String(b.fim||'').localeCompare(String(a.fim||'')));if(relSel&&!S.rel[relSel])relSel=null;
+  const E=((o.mob||{}).emp||[]).filter(x=>x.id);
+  const list=`<div class="card" style="padding:12px"><div class="btns"><button class="pri" data-act="relNovo" data-tp="semanal">+ Relatório semanal</button><button class="pri" data-act="relNovo" data-tp="mensal">+ Relatório mensal</button>${E.length?`<button class="pri" data-act="relNovo" data-tp="emp">+ Relatório do empreiteiro</button>`:''}</div>
+   ${L.length?`<div class="btns" style="margin-top:10px">${L.map(r=>`<button data-act="relPick" data-id="${esc(r.id)}"${r.id===relSel?' class="pri"':''} style="min-height:52px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:flex-start"><b>${r.modelo==='emp'?'Empreiteiro':r.tipo==='mensal'?'Mensal':'Semanal'}${r.num?' nº '+esc(r.num):''}</b><small style="font-size:12px;opacity:.8">${dbr(r.ini)||'—'} a ${dbr(r.fim)||'—'}</small></button>`).join('')}</div>`:'<p class="mut" style="margin:10px 0 0">Nenhum relatório desta obra ainda.</p>'}</div>`;
+  const r=relSel&&S.rel[relSel];if(!r)return head+`<p class="mut" style="margin:-6px 0 0">Relatórios semanais e mensais da obra, e relatório do empreiteiro, com efetivo, serviços executados, avanço, materiais, ocorrências, segurança e fotos. O PDF pode sair junto com o boletim de medição.</p>`+list;
+  const D=relData(o,r),id=r.id,b=(k,l,t='s',w='1 1 180px',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="rel|${esc(id)}|${k}" data-bt="s" value="${esc(r[k]||'')}">`:bi(`rel|${id}|${k}`,r[k],'',t,ph)}</label>`,ta=(k,l,ph)=>`<label style="flex:1 1 100%">${l}<textarea data-b="rel|${esc(id)}|${k}" data-bt="s" rows="3" placeholder="${esc(ph)}" style="font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(r[k]||'')}</textarea></label>`;
+  const meds=r.modelo==='emp'&&r.empId?meList(o,r.empId).map((m,i)=>[m.id,'Medição nº '+(i+1)+' do empreiteiro ('+(dbr(m.data)||'sem data')+')']):(o.med||[]).map((m,i)=>[m.id,'Medição nº '+(i+1)+' ('+(dbr(m.data)||'sem data')+')']);
+  const T=(h,rows)=>rows.length?`<table class="sheet" style="font-size:13px"><thead><tr>${h.map((x,j)=>`<th${j>=3?' class="r"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(rw=>`<tr>${rw.map((x,j)=>`<td${j>=3?' class="r"':''}>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`:'<p class="mut" style="margin:0">Nada no período.</p>';
+  return head+list+`<div class="card"><h2 style="font-size:18px;margin-bottom:10px">${relTitulo(r).charAt(0)+relTitulo(r).slice(1).toLowerCase()}</h2>
+  <div class="row">${b('num','Nº do relatório','s','0 1 130px')}${bsel(`rel|${id}|tipo`,r.tipo,[['semanal','Semanal'],['mensal','Mensal']],'aria-label="Tipo" style="flex:0 1 140px;align-self:end"')}${b('ini','De','date','0 1 170px')}${b('fim','Até','date','0 1 170px')}${r.modelo==='emp'?`<label style="flex:1 1 220px">Empreiteiro${bsel(`rel|${id}|empId`,r.empId,E.map(x=>[x.id,x.nome||S.prof[x.profId]?.nome||'Empreiteiro']))}</label>`:''}${b('resp','Responsável pelo relatório','s','1 1 220px',EMP().rt||'')}</div>
+  <div class="row" style="margin-top:10px">${b('tempo','Condições do tempo','s','2 1 260px','Ex.: sol na maior parte; chuva na quarta à tarde')}${b('chuva','Dias parados por chuva','n','0 1 170px')}${r.modelo==='emp'?b('efEmp','Efetivo do empreiteiro (pessoas por dia)','n','0 1 260px'):''}</div>
+  <div class="row" style="margin-top:10px">${ta('servTxt','Serviços executados no período','Ex.: concluída a alvenaria do pavimento térreo; iniciado o chapisco das paredes internas')}${ta('ocor','Ocorrências e problemas','Ex.: atraso na entrega do concreto na terça-feira')}${ta('seg','Segurança do trabalho','Ex.: DDS na segunda-feira; todos com EPI; guarda-corpo instalado na laje')}${ta('prox','Próximas etapas e pendências','Ex.: concretagem da laje prevista para o dia 20')}</div>
+  <div class="row" style="margin-top:10px">${r.modelo!=='emp'?`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-b="rel|${esc(id)}|fin" data-bt="c" style="width:20px;height:20px"${r.fin?' checked':''}> Incluir resumo financeiro do período (uso interno)</label>`:''}<label style="flex:1 1 320px">Anexar boletim de medição no PDF${bsel(`rel|${id}|medId`,r.medId||'',[['','Não anexar']].concat(meds))}</label></div>
+  <h3 style="font-size:15px;margin:16px 0 6px">Fotos (${D.fotos.length})</h3><div class="fotos">${D.fotos.map(f=>`<figure><img src="${esc(f.img)}" alt="${esc(f.leg||'Foto da obra')}"><figcaption>${bi(`fotos|${f.id}|leg`,f.leg,'','s','Legenda da foto')}<input type="date" data-b="fotos|${esc(f.id)}|data" data-bt="s" value="${esc(f.data||'')}" aria-label="Data da foto"><button data-act="fotoDel" data-id="${esc(f.id)}" style="font-size:13px">Excluir</button></figcaption></figure>`).join('')}</div>
+  <div class="btns" style="margin-top:8px"><button data-act="fotoAdd">+ Adicionar fotos</button><input type="file" id="relFotos" accept="image/*" multiple hidden><span class="mut" style="align-self:center;font-size:13px">As fotos são reduzidas para ocupar pouco espaço.</span></div>
+  <div class="btns" style="margin-top:16px"><button class="pri" data-act="relPdf">Gerar relatório em PDF${r.medId?' com a medição':''}</button><button data-act="relDel" data-id="${esc(id)}">Excluir relatório</button></div></div>
+  <div class="card"><h2 style="font-size:16px;margin-bottom:8px">O que entra automaticamente</h2>
+  <p style="margin:0 0 4px;font-weight:600;font-size:14px">Avanço físico por etapa</p>${T(['Item','Etapa','','Previsto','Realizado'],D.et.map(e=>[e.n,e.d,'',P(e.p),P(e.e)]))}
+  ${r.modelo==='emp'?'':`<p style="margin:12px 0 4px;font-weight:600;font-size:14px">Efetivo (diárias lançadas no período)</p>${T(['Função','Pessoas','','Dias'],D.efL.map(([f,p,d])=>[f,String(p),'',qf3(d)]))}`}
+  <p style="margin:12px 0 4px;font-weight:600;font-size:14px">Serviços medidos no período${r.modelo==='emp'?' (medições do empreiteiro)':''}</p>${T(['Item','Serviço','Un','Qtd no período','% no período','% acumulado'],D.serv)}
+  ${r.modelo==='emp'?'':`<p style="margin:12px 0 4px;font-weight:600;font-size:14px">Materiais comprados no período</p>${T(['Data','Descrição','Fornecedor','Valor (R$)'],D.mat)}`}</div>`}
+function relImg(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const mx=1100,s=Math.min(1,mx/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);ok({img:cv.toDataURL('image/jpeg',.62),w:cv.width,h:cv.height})};im.onerror=no;im.src=fr.result};fr.onerror=no;fr.readAsDataURL(file)})}
+app.addEventListener('change',async e=>{if(e.target.id!=='relFotos')return;const r=S.rel[relSel];if(!r)return;const fs=[...e.target.files];e.target.value='';let n=Object.values(S.fotos).filter(f=>f.relId===r.id).length;
+  for(const f of fs){try{const z=await relImg(f),id=uid();S.fotos[id]={id,relId:r.id,obraId:r.obraId,img:z.img,w:z.w,h:z.h,leg:'',data:f.lastModified?ds(new Date(f.lastModified)):today(),ord:n++};save('fotos',id)}catch(err){mark('Não foi possível ler uma das fotos')}}render();mark(fs.length+' foto'+(fs.length>1?'s':'')+' adicionada'+(fs.length>1?'s':''))});
+function medPages(doc,o,r){const W=297,H=210,rr={halign:'right'},B={fontStyle:'bold'},HS={fillColor:[255,255,255],textColor:[10,26,58],fontSize:7,lineWidth:{bottom:.5},lineColor:[10,26,58]},ST={font:'helvetica',fontSize:7.8,cellPadding:1.4,lineColor:[212,216,223],lineWidth:.2,textColor:0};
+  doc.addPage('a4','landscape');
+  if(r.modelo==='emp'){const M=meList(o,r.empId),m=M.find(z=>z.id===r.medId);if(!m)return;const D=meCalc(o,r.empId,m),x=(o.mob.emp||[]).find(z=>z.id===r.empId)||{};
+    const y=pdfHead(doc,W,'MEDIÇÃO DE EMPREITEIRO Nº '+D.num,'Data: '+(dbr(m.data)||'—')+((m.ini||m.fim)?' · Período: '+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—'):''),[['OBRA: ',String(o.nome||'').toUpperCase()],['EMPREITEIRO: ',String(x.nome||S.prof[x.profId]?.nome||'').toUpperCase()]]);
+    doc.autoTable({startY:y,head:[['ITEM','SERVIÇO','UN','QTD CONTR.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body:D.it.map(s=>[s.n,s.d,s.u,qf3(s.q),f2(s.pu),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]).concat([[{content:'VALOR DESTA MEDIÇÃO',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},'']]).concat(D.ret?[[{content:'RETENÇÃO ('+pc(D.ret)+')',colSpan:9,styles:{halign:'right'}},{content:'- '+f2(D.retV),styles:rr},'']]:[]).concat([[{content:'VALOR A PAGAR',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.liq),styles:{...B,...rr}},'']]),theme:'grid',margin:{left:14,right:14,bottom:14},styles:ST,headStyles:HS,columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:19,...rr},4:{cellWidth:21,...rr},5:{cellWidth:19,...rr},6:{cellWidth:20,...rr},7:{cellWidth:19,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
+  }else{const m=(o.med||[]).find(z=>z.id===r.medId);if(!m)return;const D=medCalc(o,m),cli=S.clientes[o.clienteId]||{};
+    const y=pdfHead(doc,W,'BOLETIM DE MEDIÇÃO Nº '+D.num,'Data: '+(dbr(m.data)||'—')+((m.ini||m.fim)?' · Período: '+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—'):''),[['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()]]);
+    doc.autoTable({startY:y,head:[['ITEM','DESCRIÇÃO','UN','QTD ORÇ.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body:D.it.map(s=>s.l<3?[{content:s.n,styles:B},{content:String(s.d||'').toUpperCase(),colSpan:8,styles:B},{content:f2(s.vm),styles:{...B,...rr}},{content:f2(s.vac),styles:{...B,...rr}}]:[s.n,String(s.d||'').toUpperCase(),s.u,qf3(s.q),f2(s.p),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]).concat([[{content:'VALOR DESTA MEDIÇÃO',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},'']]).concat(D.ent?[[{content:'DESCONTO DA ENTRADA ('+pc(D.ent)+')',colSpan:9,styles:{halign:'right'}},{content:'- '+f2(D.desc),styles:rr},'']]:[]).concat([[{content:'VALOR A RECEBER',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.liq),styles:{...B,...rr}},'']]),theme:'grid',margin:{left:14,right:14,bottom:14},styles:ST,headStyles:HS,columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:18,...rr},4:{cellWidth:20,...rr},5:{cellWidth:18,...rr},6:{cellWidth:19,...rr},7:{cellWidth:18,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
+  }}
+async function relPdf(b){const r=S.rel[relSel],o=r&&S.obras[r.obraId];if(!r||!o||!dl){mark('Download indisponível nesta visualização');return}const t=b.textContent;b.textContent='Gerando…';
+  try{await jsPdfReady();const D=relData(o,r),cli=S.clientes[o.clienteId]||{},e=EMP(),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,B={fontStyle:'bold'},rr={halign:'right'},HS={fillColor:[255,255,255],textColor:[10,26,58],lineWidth:{bottom:.5},lineColor:[10,26,58]},ST={font:'helvetica',fontSize:8.5,cellPadding:1.6,lineColor:[212,216,223],lineWidth:.2,textColor:0};
+    let y=pdfHead(doc,W,relTitulo(r)+(r.num?' Nº '+r.num:''),'Período: '+(dbr(r.ini)||'—')+' a '+(dbr(r.fim)||'—'),[['OBRA: ',String(o.nome||'').toUpperCase()],[r.modelo==='emp'?'EMPREITEIRO: ':'CLIENTE: ',String(r.modelo==='emp'?D.empNome:(cli.nome||'—')).toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['SITUAÇÃO: ',stOf(o)+' · avanço físico '+P(D.c.fis)]]);
+    const sec=t2=>{if(y>H-40){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(10,26,58);doc.text(t2,14,y+4);doc.setTextColor(0);y+=7};
+    const txt=s=>{doc.setFont('helvetica','normal');doc.setFontSize(9);const L=doc.splitTextToSize(s,W-28);L.forEach(l=>{if(y>H-18){doc.addPage();y=20}doc.text(l,14,y+3.5);y+=4.4});y+=2};
+    const tab=(head,body,cs={})=>{doc.autoTable({startY:y,head:[head],body,theme:'grid',margin:{left:14,right:14,bottom:16},styles:ST,headStyles:HS,columnStyles:cs,didDrawPage:pdfFoot(doc,W,H)});y=doc.lastAutoTable.finalY+5};
+    sec('1. CONDIÇÕES DO PERÍODO');txt(`Tempo: ${r.tempo||'não informado'}.${+r.chuva?' Dias parados por chuva: '+qf3(+r.chuva)+'.':''}${r.modelo==='emp'&&+r.efEmp?' Efetivo do empreiteiro: '+qf3(+r.efEmp)+' pessoa(s) por dia.':''}`);
+    if(r.modelo!=='emp'){sec('2. EFETIVO');D.efL.length?tab(['FUNÇÃO','PESSOAS','DIAS TRABALHADOS'],D.efL.map(([f,p,d])=>[f,String(p),qf3(d)]),{1:rr,2:rr}):txt('Sem diárias lançadas no período.');const emps=((o.mob||{}).emp||[]).filter(x=>moOff(o));if(emps.length)txt('Empreiteiros na obra: '+emps.map(x=>(x.nome||S.prof[x.profId]?.nome||'')+(x.desc?' ('+x.desc+')':'')).join('; ')+'.')}
+    sec((r.modelo==='emp'?'2':'3')+'. SERVIÇOS EXECUTADOS');if(r.servTxt)txt(r.servTxt);if(D.serv.length)tab(['ITEM','SERVIÇO','UN','QTD NO PERÍODO','% NO PERÍODO','% ACUMULADO'],D.serv,{0:{cellWidth:13},2:{cellWidth:12},3:{cellWidth:24,...rr},4:{cellWidth:22,...rr},5:{cellWidth:24,...rr}});else if(!r.servTxt)txt('Nenhum serviço medido no período.');
+    sec((r.modelo==='emp'?'3':'4')+'. AVANÇO FÍSICO POR ETAPA');D.et.length?tab(['ITEM','ETAPA','PREVISTO','REALIZADO'],D.et.map(x=>[x.n,x.d,P(x.p),P(x.e)]).concat([[{content:'',styles:B},{content:'OBRA',styles:B},{content:P(D.c.fisP),styles:{...B,...rr}},{content:P(D.c.fis),styles:{...B,...rr}}]]),{0:{cellWidth:13},2:{cellWidth:26,...rr},3:{cellWidth:26,...rr}}):txt('Sem orçamento cadastrado.');
+    let n=r.modelo==='emp'?4:5;
+    if(r.modelo!=='emp'&&D.mat.length){sec(n+++'. MATERIAIS COMPRADOS');tab(['DATA','DESCRIÇÃO','FORNECEDOR','VALOR (R$)'],D.mat,{0:{cellWidth:22},3:{cellWidth:28,...rr}})}
+    if(r.ocor){sec(n+++'. OCORRÊNCIAS');txt(r.ocor)}if(r.seg){sec(n+++'. SEGURANÇA DO TRABALHO');txt(r.seg)}if(r.prox){sec(n+++'. PRÓXIMAS ETAPAS E PENDÊNCIAS');txt(r.prox)}
+    if(r.fin&&r.modelo!=='emp'){sec(n+++'. RESUMO FINANCEIRO DO PERÍODO (USO INTERNO)');tab(['ITEM','VALOR (R$)'],[['Recebido no período',f2(D.rec)],['Gasto no período',f2(D.dsp)],[{content:'Saldo do período',styles:B},{content:f2(D.rec-D.dsp),styles:{...B,...rr}}],['Custo realizado acumulado',f2(D.c.gasto)],['Custo previsto (orçamento)',f2(D.c.custo)]],{1:{cellWidth:40,...rr}})}
+    if(D.fotos.length){if(y+95>H-16){doc.addPage();y=20}sec(n+++'. REGISTRO FOTOGRÁFICO');const cw=(W-28-6)/2;let col=0;
+      for(const f of D.fotos){const ih=Math.min(70,cw*(f.h||3)/(f.w||4)),iw=ih*(f.w||4)/(f.h||3);if(col===0&&y+ih+12>H-16){doc.addPage();y=20}const x=14+col*(cw+6);
+        try{doc.addImage(f.img,'JPEG',x+(cw-iw)/2,y,iw,ih)}catch(err){}doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize((f.leg||'')+(f.data?' ('+dbr(f.data)+')':''),cw).slice(0,2),x,y+ih+4);
+        if(col===1){y+=ih+12;col=0}else{col=1;f._h=ih}}if(col===1)y+=(D.fotos[D.fotos.length-1]._h||60)+12}
+    if(y>H-45){doc.addPage();y=30}y+=18;doc.setDrawColor(0);doc.setLineWidth(.3);doc.setFontSize(8.5);
+    const sg=r.modelo==='emp'?[['EMPREITEIRO',D.empNome],['FISCALIZAÇÃO',r.resp||e.rt||'']]:[['RESPONSÁVEL TÉCNICO',r.resp||e.rt||''],['CLIENTE / FISCALIZAÇÃO',cli.nome||'']];
+    sg.forEach(([a,v],i)=>{const x=14+i*95;doc.line(x,y,x+85,y);doc.setFont('helvetica','bold');doc.text(String(v||' ').toUpperCase(),x+42.5,y+4.5,{align:'center'});doc.setFont('helvetica','normal');doc.text(a,x+42.5,y+9,{align:'center'})});
+    if(r.medId)medPages(doc,o,r);
+    const nm=(r.modelo==='emp'?'Relatorio empreiteiro ':'Relatorio '+(r.tipo==='mensal'?'mensal ':'semanal '))+(r.num?r.num+' ':'')+o.nome+' '+(r.fim||'');
+    await dl.save({filename:fname(nm)+'.pdf',data:doc.output('blob')});mark('Relatório pronto');
+  }catch(err){mark('Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
+Object.assign(NA,{
+  relNovo(b){const o=S.obras[cur],t=b.dataset.tp,hj=new Date(),id=uid();let ini,fim;
+    if(t==='mensal'){ini=ds(new Date(hj.getFullYear(),hj.getMonth(),1));fim=ds(new Date(hj.getFullYear(),hj.getMonth()+1,0))}else{const seg=addD(hj,-((hj.getDay()+6)%7));ini=ds(seg);fim=ds(addD(seg,6))}
+    const E=((o.mob||{}).emp||[]).filter(x=>x.id),nr=Object.values(S.rel).filter(r=>r.obraId===cur&&(t==='emp'?r.modelo==='emp':r.modelo!=='emp'&&r.tipo===(t==='mensal'?'mensal':'semanal'))).length+1;
+    S.rel[id]={id,obraId:cur,tipo:t==='mensal'?'mensal':'semanal',modelo:t==='emp'?'emp':'empresa',empId:t==='emp'&&E[0]?E[0].id:'',ini,fim,num:String(nr).padStart(2,'0'),data:today()};save('rel',id);relSel=id;render()},
+  relPick(b){relSel=b.dataset.id;render()},
+  relDel(b){confirm2(b,()=>{const id=b.dataset.id;Object.values(S.fotos).filter(f=>f.relId===id).forEach(f=>del('fotos',f.id));del('rel',id);relSel=null;render()})},
+  fotoAdd(){document.getElementById('relFotos')?.click()},fotoDel(b){confirm2(b,()=>{del('fotos',b.dataset.id);render()})},
+  relPdf(b){relPdf(b)},
+});
+
 /* ---------- ROUTER ---------- */
-const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi};
+const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi,relatorios:vRel};
 function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'painel';if(nt!==tab){preview=false;pickRow=null}tab=nt;
@@ -2288,7 +2376,7 @@ async function deskSetup(){
 }
 
 /* ---------- VERSÃO INSTALADA (GitHub Pages): DADOS NO APARELHO + SINCRONIZAÇÃO ---------- */
-const COLS=['obras','clientes','lanc','precos','config','forn','prof','ponto','proj','vis','comps'],LSK='agx-erp-dados-v1',CFK='agx-erp-sync-v1';
+const COLS=['obras','clientes','lanc','precos','config','forn','prof','ponto','proj','vis','rel','fotos','comps'],LSK='agx-erp-dados-v1',CFK='agx-erp-sync-v1';
 let STORE={},syncT=null,syncing=false,lastSync=ls.get('agx-last-sync')||'',syncErr='',standalone=false;
 COLS.forEach(c=>STORE[c]={});
 const LIBMAP={'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js':'lib/jspdf.umd.min.js','https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js':'lib/jspdf.plugin.autotable.min.js','https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js':'lib/exceljs.min.js'};
@@ -2344,7 +2432,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 58 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 59 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -2383,7 +2471,7 @@ const to=setTimeout(()=>{if(!loaded){loaded=true;mark('Sem conexão com os dados
   try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}
   if(!dl&&!window.claude)dl={save:async({filename,data})=>saveFile(filename,data)};
   if(!db){clearTimeout(to);loaded=true;mark('Modo de teste: dados não são salvos');render();return}
-  for(const col of ['obras','clientes','lanc','precos','config','forn','prof','ponto','proj','vis'])db.collection(col).onSnapshot(s=>{clearTimeout(to);apply(col,s)},()=>{clearTimeout(to);if(!loaded){loaded=true;mark('Erro ao carregar dados');render()}});
+  for(const col of ['obras','clientes','lanc','precos','config','forn','prof','ponto','proj','vis','rel','fotos'])db.collection(col).onSnapshot(s=>{clearTimeout(to);apply(col,s)},()=>{clearTimeout(to);if(!loaded){loaded=true;mark('Erro ao carregar dados');render()}});
 })();
 }
 </script>
