@@ -1,0 +1,35 @@
+# Monta o instalador do ERP AGX para Windows e publica na página Releases.
+# Roda quando uma etiqueta de versão (ex.: v1.68.0) é enviada ao GitHub.
+name: Programa Windows
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  instalador:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Ferramentas
+        run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Montar o instalador
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run dist:win
+      - name: Publicar na página Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ERP AGX ${{ github.ref_name }}
+          body: |
+            Programa ERP AGX para Windows.
+            Baixe **ERP-AGX-Setup-*.exe** e dê dois cliques para instalar (ou atualizar). Seus orçamentos continuam na pasta escolhida.
+            Se o Windows mostrar "O Windows protegeu o computador", clique em "Mais informações" › "Executar assim mesmo".
+          files: |
+            desktop/dist/ERP-AGX-Setup-*.exe
+            desktop/dist/latest.yml
