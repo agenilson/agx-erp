@@ -49,11 +49,11 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 56</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 57</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
-<a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
+<a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#bdi">Formação do BDI</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
 </nav>
 <button id="navT" aria-label="Ocultar o menu" title="Ocultar o menu (página cheia)">◀</button>
 </header>
@@ -207,11 +207,11 @@ function calc(o,orig){
   });
   let custo=0,exC=0,pvC=0,cMat=0,cMo=0,eMo=0;rows.forEach((r,i)=>{if(r.l==3){custo+=t[i];exC+=ex[i];pvC+=pv[i];cMat+=tm[i];cMo+=to[i];eMo+=exMo[i]}});
   const eq=eqTot(o),dsl=dslTot(o);if(eq||dsl){const rf=custo?exC/custo:0,rp=custo?pvC/custo:0;custo+=eq+dsl;exC+=(eq+dsl)*rf;pvC+=(eq+dsl)*rp;cMo+=eq;eMo+=eq*rf}
-  const bdi=(+o?.bdi||0)/100,imp=(+o?.imp||0)/100,venda=custo*(1+bdi),exV=exC*(1+bdi),pvV=pvC*(1+bdi);
+  const bdi=(+o?.bdi||0)/100,imp=(+o?.imp||0)/100,desc=Math.min(.99,Math.max(0,(+o?.desc||0)/100)),kv=(1+bdi)*(1-desc),vendaB=custo*(1+bdi),venda=custo*kv,exV=exC*kv,pvV=pvC*kv;
   let gasto=0,receb=0,gMo=0;for(const l of Object.values(S.lanc))if(l.obraId===o?.id&&l.status!=='aberto'){if(l.tipo==='receita')receb+=+l.valor||0;else{gasto+=+l.valor||0;if(l.cat==='Mão de obra')gMo+=+l.valor||0}}
-  const lucroOrc=venda*(1-imp)-custo,lucroAp=exV*(1-imp)-exC,lucroReal=exV*(1-imp)-gasto;
+  const ciAp=+o?.ciAp||0,lucroOrc=venda*(1-imp)-custo-ciAp,lucroAp=exV*(1-imp)-exC-ciAp*(custo?exC/custo:0),lucroReal=exV*(1-imp)-gasto;
   const idc=gasto>0?exC/gasto:NaN,idp=pvC>0?exC/pvC:NaN,eac=gasto>0&&exC>0?gasto+(custo-exC)/idc:custo;
-  return {eq,dsl,moComp,moSub,adiC,supC,n,t,tm,to,cMat,cMo,eMo,gMo,ex,pv,custo,exC,pvC,venda,exV,pvV,bdi,imp,gasto,receb,lucroOrc,lucroAp,lucroReal,idc,idp,eac,lucroProj:venda*(1-imp)-eac,fis:custo?exC/custo:0,fisP:custo?pvC/custo:0,mOrc:venda?lucroOrc/venda:NaN,mAp:exV?lucroAp/exV:NaN,mReal:exV&&gasto?lucroReal/exV:NaN};
+  return {desc,kv,vendaB,descV:vendaB-venda,eq,dsl,moComp,moSub,adiC,supC,n,t,tm,to,cMat,cMo,eMo,gMo,ex,pv,custo,exC,pvC,venda,exV,pvV,bdi,imp,gasto,receb,lucroOrc,lucroAp,lucroReal,idc,idp,eac,lucroProj:venda*(1-imp)-eac,fis:custo?exC/custo:0,fisP:custo?pvC/custo:0,mOrc:venda?lucroOrc/venda:NaN,mAp:exV?lucroAp/exV:NaN,mReal:exV&&gasto?lucroReal/exV:NaN};
 }
 
 function save(col,id){
@@ -288,7 +288,7 @@ function vOrc(){
   }).join('');
   return `<div class="top"><h1>Orçamento</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>
   <div class="btns"><button class="pri" data-act="ver" data-m="" data-bdi="1">Imprimir orçamento com BDI</button><button class="pri" data-act="ver" data-m="" data-bdi="0">Imprimir orçamento sem BDI</button><button class="pri" data-act="ver" data-m="cli">Imprimir para o cliente (só valor total)</button><button class="pri" data-act="ver" data-m="emp">Imprimir para a empresa (completo)</button><button data-act="ver" data-m="an">Visualizar orçamento com composições</button><button data-act="ver" data-m="comp">Visualizar só as composições</button><button data-act="memPdf">Memória de cálculo (PDF)</button><button data-act="impPick" data-tg="orc">Importar do Excel</button><button data-act="modelo" data-m="orc">Modelo de planilha</button><input type="file" id="impF" data-imp="orc" accept=".xlsx,.csv,.txt" hidden></div>
-  <div class="card"><div class="row" style="margin-bottom:12px"><label style="flex:0 0 auto">BDI (%)<input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}" style="width:96px;text-align:right"></label></div>
+  <div class="card"><div class="row" style="margin-bottom:12px"><label style="flex:0 0 auto">BDI (%)<input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Desconto ao cliente (%)<input data-of="desc" inputmode="decimal" value="${esc(inp(o.desc))}" placeholder="0" style="width:110px;text-align:right"></label><span class="mut" style="font-size:13px;align-self:center">BDI calculado na aba <a href="#bdi" class="lk">Formação do BDI</a></span></div>
   <p style="margin:0 0 6px;font-size:14px;font-weight:600">${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p>
   <div style="position:relative;margin-bottom:12px"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar composição por código ou descrição para adicionar" aria-label="Buscar composição" style="height:46px"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div>
   <div class="scroll"><table class="sheet orc"><colgroup><col style="width:52px"><col style="width:266px"><col style="width:96px"><col style="width:78px"><col><col style="width:78px"><col style="width:72px">${ad?'<col style="width:84px"><col style="width:84px"><col style="width:78px">':''}<col style="width:100px"><col style="width:100px"><col style="width:110px"></colgroup><tbody>${tr||`<tr><td colspan="${ad?13:10}" class="empty">Comece adicionando um título.</td></tr>`}</tbody>${rows.length?`<tfoot><tr class="l1"><td colspan="${ad?10:7}" style="text-align:right;padding:10px;font-weight:700">TOTAL DO ORÇAMENTO</td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MATERIAL</small><span id="ttm">${f2(c.cMat)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MÃO DE OBRA</small><span id="tto">${f2(c.cMo)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">TOTAL</small><span id="ttt">${f2(c.custo)}</span></td></tr></tfoot>`:''}</table></div>
@@ -297,8 +297,8 @@ function vOrc(){
   ${ad?'<p class="mut" style="margin:8px 0 0">Qtd = quantidade contratada. Aditivo soma e supressão subtrai; os totais, a medição, os materiais e o físico-financeiro usam a Qtd final. O contrato continua com a quantidade contratada.</p>':''}
   <div class="sum" id="orcSum">${orcSum(c)}</div></div>${orcExtra(o)}${orcPreco(o)}`;
 }
-function orcTot(c){return `<div><span>Total do orçamento (custo direto)</span><b>${R(c.custo)}</b></div><div class="v"><span>TOTAL DO ORÇAMENTO COM BDI</span><b>${R(c.venda)}</b></div>`}
-function orcSum(c){const pm=c.custo?c.cMat/c.custo:0,kb=1+c.bdi,adx=c.adiC||c.supC?`<div><span>Valor contratado</span><b>${R(c.venda-(c.adiC-c.supC)*kb)}</b></div><div><span>Aditivos</span><b class="pos">+ ${R(c.adiC*kb)}</b></div><div><span>Supressões</span><b class="neg">- ${R(c.supC*kb)}</b></div><div><span>Variação</span><b>${P(c.venda-(c.adiC-c.supC)*kb?(c.adiC-c.supC)*kb/(c.venda-(c.adiC-c.supC)*kb):0)}</b></div>`:'';return adx+(c.dsl?`<div><span>Visitas e deslocamento</span><b>${R(c.dsl)}</b></div>`:'')+`<div><span>Material</span><b>${R(c.cMat)} <small class="mut">${P(pm)}</small></b></div><div><span>Mão de obra</span><b>${R(c.cMo)} <small class="mut">${P(c.custo?1-pm:0)}</small></b></div><div><span>Custo direto</span><b>${R(c.custo)}</b></div><div><span>BDI (${P(c.bdi)})</span><b>${R(c.venda-c.custo)}</b></div><div><span>Preço de venda</span><b>${R(c.venda)}</b></div><div><span>Impostos</span><b>${R(c.venda*c.imp)}</b></div><div><span>Lucro previsto</span><b class="${c.lucroOrc<0?'neg':'pos'}">${R(c.lucroOrc)}</b></div><div><span>Margem prevista</span><b>${P(c.mOrc)}</b></div>`}
+function orcTot(c){return `<div><span>Total do orçamento (custo direto)</span><b>${R(c.custo)}</b></div>${c.descV?`<div><span>Total com BDI</span><b>${R(c.vendaB)}</b></div><div><span>Desconto ao cliente (${P(c.desc)})</span><b class="neg">− ${R(c.descV)}</b></div>`:''}<div class="v"><span>${c.descV?'TOTAL FINAL COM DESCONTO':'TOTAL DO ORÇAMENTO COM BDI'}</span><b>${R(c.venda)}</b></div>`}
+function orcSum(c){const pm=c.custo?c.cMat/c.custo:0,kb=1+c.bdi,adx=c.adiC||c.supC?`<div><span>Valor contratado</span><b>${R(c.venda-(c.adiC-c.supC)*kb)}</b></div><div><span>Aditivos</span><b class="pos">+ ${R(c.adiC*kb)}</b></div><div><span>Supressões</span><b class="neg">- ${R(c.supC*kb)}</b></div><div><span>Variação</span><b>${P(c.venda-(c.adiC-c.supC)*kb?(c.adiC-c.supC)*kb/(c.venda-(c.adiC-c.supC)*kb):0)}</b></div>`:'';return adx+(c.dsl?`<div><span>Visitas e deslocamento</span><b>${R(c.dsl)}</b></div>`:'')+`<div><span>Material</span><b>${R(c.cMat)} <small class="mut">${P(pm)}</small></b></div><div><span>Mão de obra</span><b>${R(c.cMo)} <small class="mut">${P(c.custo?1-pm:0)}</small></b></div><div><span>Custo direto</span><b>${R(c.custo)}</b></div><div><span>BDI (${P(c.bdi)})</span><b>${R(c.vendaB-c.custo)}</b></div>${c.descV?`<div><span>Desconto (${P(c.desc)})</span><b class="neg">− ${R(c.descV)}</b></div>`:''}<div><span>Preço de venda</span><b>${R(c.venda)}</b></div><div><span>Impostos</span><b>${R(c.venda*c.imp)}</b></div><div><span>Lucro previsto</span><b class="${c.lucroOrc<0?'neg':'pos'}">${R(c.lucroOrc)}</b></div><div><span>Margem prevista</span><b>${P(c.mOrc)}</b></div>`}
 function subIns(code,k){const m={};explode(code,k,(key,cod,d,u,qq,p,tp)=>{const x=m[key]||(m[key]={key,cod,d,u,per:0,p,tp});x.per+=qq});return Object.values(m)}
 function compSub(r,i){
   if(!COMP){needComp();return `<tr><td></td><td colspan="${adOn(S.obras[cur])?12:9}" class="mut" id="cprog">Carregando itens da composição…</td></tr>`}
@@ -366,7 +366,7 @@ function vPrev(o){
   <div style="margin-left:auto;text-align:right"><div style="font:700 18px Arial,sans-serif;color:#0A1A3A">ORÇAMENTO</div><div style="font-size:11px">Emitido em ${dbr(today())} · ${comBdi?'preços com BDI':'preços sem BDI (custo)'}</div></div></div>
   <div class="meta"><div><b>OBRA:</b> ${esc(String(o.nome||'').toUpperCase())}</div><div><b>CLIENTE:</b> ${esc(String(cli.nome||'—').toUpperCase())}</div><div><b>ENDEREÇO:</b> ${esc(String(o.endereco||'—').toUpperCase())}</div><div><b>CPF/CNPJ:</b> ${esc(cli.doc||'—')}</div></div>
   <table><thead><tr>${cols.map((h,j)=>`<th${j>=5?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${tb}</tbody></table>
-  <div class="tot">${sp?`<div><span>MATERIAL</span><b>${R(c.cMat*k)}</b></div><div><span>MÃO DE OBRA</span><b>${R(c.cMo*k)}</b></div>${c.dsl?`<div><span>VISITAS E DESLOCAMENTO</span><b>${R(c.dsl*k)}</b></div>`:''}`:''}${comBdi?'':`<div><span>CUSTO DIRETO</span><b>${R(c.custo)}</b></div><div><span>BDI (${P(c.bdi)})</span><b>${R(c.venda-c.custo)}</b></div>`}<div><span>VALOR TOTAL</span><span>${R(c.venda)}</span></div></div>
+  <div class="tot">${sp?`<div><span>MATERIAL</span><b>${R(c.cMat*k)}</b></div><div><span>MÃO DE OBRA</span><b>${R(c.cMo*k)}</b></div>${c.dsl?`<div><span>VISITAS E DESLOCAMENTO</span><b>${R(c.dsl*k)}</b></div>`:''}`:''}${comBdi?'':`<div><span>CUSTO DIRETO</span><b>${R(c.custo)}</b></div><div><span>BDI (${P(c.bdi)})</span><b>${R(c.vendaB-c.custo)}</b></div>${c.descV?`<div><span>DESCONTO (${P(c.desc)})</span><b>- ${R(c.descV)}</b></div>`:''}`}${c.descV&&comBdi?`<div><span>SUBTOTAL</span><b>${R(c.vendaB)}</b></div><div><span>DESCONTO (${P(c.desc)})</span><b>- ${R(c.descV)}</b></div>`:''}<div><span>VALOR TOTAL</span><span>${R(c.venda)}</span></div></div>
   </div></div>`;
 }
 const loadJs=u=>new Promise((ok,no)=>{if(typeof standalone!=='undefined'&&standalone&&LIBMAP[u])u=LIBMAP[u];const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
@@ -419,7 +419,7 @@ function buildPdfAn(o,mode){
       else if(m==='IT'){s.fontStyle='bold';s.fillColor=[246,248,252]}else if(m==='SH'){s.fontSize=6.5;s.textColor=[90,98,115];s.fontStyle='bold'}
       else if(m==='C0'||m==='C1'){s.fontSize=7;s.textColor=m==='C1'?[95,103,120]:[40,45,55]}else if(m==='TOT'){s.fontStyle='bold';if(d.column.index>0)s.halign='right'}},
     didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text('AGX Engenharia · página '+doc.internal.getNumberOfPages(),W/2,H-6,{align:'center'})}});
-  if(mode!=='comp'){let y=doc.lastAutoTable.finalY+8;if(y+10>H-14){doc.addPage();y=20}const x0=W-14-90;doc.setFillColor(...NV);doc.rect(x0,y-5,90,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('VALOR TOTAL',x0+3,y);doc.text(R(comBdi?c.venda:c.custo),W-16,y,{align:'right'})}
+  if(mode!=='comp'){let y=doc.lastAutoTable.finalY+8;if(y+22>H-14){doc.addPage();y=20}const x0=W-14-90;if(c.descV&&comBdi){doc.setFontSize(9);doc.setTextColor(0);doc.setFont('helvetica','normal');doc.text('SUBTOTAL',x0+3,y);doc.text(R(c.vendaB),W-16,y,{align:'right'});y+=6;doc.text('DESCONTO ('+P(c.desc)+')',x0+3,y);doc.text('- '+R(c.descV),W-16,y,{align:'right'});y+=7}doc.setFillColor(...NV);doc.rect(x0,y-5,90,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('VALOR TOTAL',x0+3,y);doc.text(R(comBdi?c.venda:c.custo),W-16,y,{align:'right'})}
   return doc;
 }
 function prevHead(){const T={'':'orçamento',an:'orçamento com composições',comp:'composições',cli:'orçamento para o cliente',emp:'orçamento para a empresa'};
@@ -438,7 +438,7 @@ function vPrevAn(o){
   <div style="margin-left:auto;text-align:right"><div style="font:700 18px Arial,sans-serif;color:#0A1A3A">${prevMode==='comp'?'COMPOSIÇÕES DE CUSTO UNITÁRIO':'ORÇAMENTO ANALÍTICO'}</div><div style="font-size:11px">Emitido em ${dbr(today())} · ${comBdi?'preços com BDI de '+P(c.bdi):'preços sem BDI (custo)'}</div></div></div>
   <div class="meta"><div><b>OBRA:</b> ${esc(String(o.nome||'').toUpperCase())}</div><div><b>CLIENTE:</b> ${esc(String(cli.nome||'—').toUpperCase())}</div><div><b>ENDEREÇO:</b> ${esc(String(o.endereco||'—').toUpperCase())}</div><div><b>CPF/CNPJ:</b> ${esc(cli.doc||'—')}</div></div>
   <table><thead><tr>${head.map((h,j)=>`<th${j>=5?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${tb}</tbody></table>
-  ${prevMode!=='comp'?`<div class="tot"><div><span>VALOR TOTAL</span><span>${R(comBdi?c.venda:c.custo)}</span></div></div>`:''}
+  ${prevMode!=='comp'?`<div class="tot">${DL0(c)}<div><span>VALOR TOTAL</span><span>${R(comBdi?c.venda:c.custo)}</span></div></div>`:''}
   </div></div>`;
 }
 async function pdf(b){
@@ -474,7 +474,7 @@ function buildPdf(o){
     styles:{font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:NV,textColor:255,fontSize:7.5},columnStyles:cs,
     didParseCell:d=>{if(d.section==='body'){const r=rows[d.row.index];if(r.l==1){d.cell.styles.fillColor=NV;d.cell.styles.textColor=255}else if(r.l==2)d.cell.styles.fillColor=[227,232,241];}},
     didDrawPage:()=>{doc.setFontSize(7);doc.setTextColor(120);doc.text('AGX Engenharia · página '+doc.internal.getNumberOfPages(),W/2,H-6,{align:'center'})}});
-  let y=doc.lastAutoTable.finalY+7;const lines=(sp?[['MATERIAL',R(c.cMat*k)],['MÃO DE OBRA',R(c.cMo*k)]].concat(c.dsl?[['VISITAS E DESLOCAMENTO',R(c.dsl*k)]]:[]):[]).concat(comBdi?[]:[['CUSTO DIRETO',R(c.custo)],['BDI ('+P(c.bdi)+')',R(c.venda-c.custo)]]);
+  let y=doc.lastAutoTable.finalY+7;const lines=(sp?[['MATERIAL',R(c.cMat*k)],['MÃO DE OBRA',R(c.cMo*k)]].concat(c.dsl?[['VISITAS E DESLOCAMENTO',R(c.dsl*k)]]:[]):[]).concat(comBdi?[]:[['CUSTO DIRETO',R(c.custo)],['BDI ('+P(c.bdi)+')',R(c.vendaB-c.custo)]]).concat(c.descV&&comBdi?[['SUBTOTAL',R(c.vendaB)]]:[]).concat(c.descV?[['DESCONTO ('+P(c.desc)+')','- '+R(c.descV)]]:[]);
   if(y+lines.length*6+8>H-14){doc.addPage();y=20}
   const x0=W-14-90;doc.setFontSize(9);doc.setTextColor(0);doc.setFont('helvetica','normal');
   lines.forEach(([a,v])=>{doc.text(a,x0+3,y);doc.text(v,W-16,y,{align:'right'});y+=6});
@@ -497,7 +497,7 @@ function vFis(){
   <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Nº</th><th class="w-d">Serviço</th><th class="w-t r">Valor (venda)</th><th class="r">Peso</th><th class="w-pc r">% previsto</th><th class="w-pc r">% realizado</th><th class="w-t r">Executado (R$)</th></tr></thead><tbody>${tr||`<tr><td colspan="7" class="empty">Monte o orçamento desta obra primeiro.</td></tr>`}</tbody></table></div></div>`;
 }
 function patchFis(){
-  const o=S.obras[cur];if(!o)return;const c=calc(o),k=1+c.bdi,rows=o.rows||[];
+  const o=S.obras[cur];if(!o)return;const c=calc(o),k=c.kv,rows=o.rows||[];
   rows.forEach((r,i)=>{const q=s=>app.querySelector(`[data-${s}="${i}"]`),set=(s,v)=>{const e=q(s);if(e)e.textContent=v};
     set('fv',f2(c.t[i]*k));set('fw',P(c.custo?c.t[i]/c.custo:0));set('fe',f2(c.ex[i]*k));
     if(r.l<3){set('fp',P(c.t[i]?c.pv[i]/c.t[i]:0));set('fr',P(c.t[i]?c.ex[i]/c.t[i]:0))}});
@@ -687,7 +687,7 @@ async function crPdf(b){
 function vCrono(){
   ensureCur();const o=S.obras[cur];if(!o)return `<div class="top"><h1>Cronograma</h1></div>`+noObra();
   if(preview)return vPrevCr(o);
-  const rows=o.rows||[],c=calc(o),k=1+c.bdi,g=cronCalc(o),cr=g.cr,dbs=d=>d?dbr(ds(d)):'—';
+  const rows=o.rows||[],c=calc(o),k=c.kv,g=cronCalc(o),cr=g.cr,dbs=d=>d?dbr(ds(d)):'—';
   const tr=rows.map((r,i)=>{const x=g.out[i]||{},key=rk(r,i),v=cr.r[key]||{},dc=x.ini&&x.fim?diffD(x.ini,x.fim)+1:'—';
     if(r.l<3)return `<tr class="l${r.l}"><td class="num">${c.n[i]}</td><td class="dsc">${esc(r.d)}</td><td class="r">${f2(c.t[i]*k)}</td><td>${dbs(x.ini)}</td><td class="r">${x.dias||'—'}</td><td>${dbs(x.fim)}</td><td class="r">${dc}</td><td></td></tr>`;
     return `<tr><td class="num">${c.n[i]}</td><td class="dsc">${esc(r.d)}</td><td class="r">${f2(c.t[i]*k)}</td><td><input type="date" data-cr="${esc(key)}" data-cf="ini" value="${esc(v.ini||(x.ini?ds(x.ini):''))}" aria-label="Data de início" style="min-width:150px"></td><td><input data-cr="${esc(key)}" data-cf="dias" inputmode="numeric" value="${esc(v.dias?String(v.dias):'')}" aria-label="Dias úteis" style="text-align:right;width:84px"></td><td style="white-space:nowrap">${dbs(x.fim)}</td><td class="r">${dc}</td><td><button data-act="crAfter" data-i="${i}" title="Começar no dia útil seguinte ao término do item anterior" style="white-space:nowrap;font-size:13px;min-height:36px">Após o anterior</button></td></tr>`}).join('');
@@ -730,7 +730,7 @@ function ctrDoc(o){
   const e=EMP(),cl=S.clientes[o.clienteId]||{},k=ctrOf(o),c=calc(o,true),g=cronCalc(o);
   const pj=String(cl.doc||'').replace(/\D/g,'').length===14,lav=k.regime==='lavor';
   const valor=k.valor!==''&&k.valor!=null&&num(k.valor)>0?num(k.valor):c.venda,f=c.venda?valor/c.venda:1;
-  const vm=c.cMat*(1+c.bdi)*f,vo=c.cMo*(1+c.bdi)*f,ent=valor*(+k.entrada||0)/100,sal=valor-ent;
+  const vm=c.cMat*c.kv*f,vo=c.cMo*c.kv*f,ent=valor*(+k.entrada||0)/100,sal=valor-ent;
   const ini=g.ini?ds(g.ini):o.inicio,fim=g.fim?ds(g.fim):o.fim,dc=ini&&fim?diffD(pd2(ini),pd2(fim))+1:0;
   const num0=k.num||('AGX-'+String(ini||today()).slice(0,4)+'-'+String(byName(S.obras).findIndex(([id])=>id===o.id)+1).padStart(3,'0'));
   const P=[],h=t=>P.push(['h',t]),p=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
@@ -811,7 +811,7 @@ function ctrDoc(o){
   P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(k.data||today())}.`]);
   P.push(['sig',[['CONTRATANTE',B(cl.nome).toUpperCase(),(pj?'CNPJ ':'CPF ')+B(cl.doc)],['CONTRATADA',emp.toUpperCase(),'Rep.: '+B(e.rep)],['RESPONSÁVEL TÉCNICO',B(e.rt),'CREA nº '+B(e.crea)]]]);
   P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
-  const rows=o.rows||[],k1=(1+c.bdi)*f,a1=rows.map((r,i)=>r.l==1?[c.n[i],String(r.d||'').toUpperCase(),R(c.t[i]*k1)]:null).filter(Boolean);
+  const rows=o.rows||[],k1=c.kv*f,a1=rows.map((r,i)=>r.l==1?[c.n[i],String(r.d||'').toUpperCase(),R(c.t[i]*k1)]:null).filter(Boolean);
   P.push(['ax','ANEXO I – RESUMO DA PLANILHA ORÇAMENTÁRIA',['Item','Etapa','Valor'],a1.concat([['','VALOR TOTAL',R(valor)]])]);
   const a2=rows.map((r,i)=>{const z=g.out[i];return r.l==1&&z&&z.ini?[c.n[i],String(r.d||'').toUpperCase(),dbr(ds(z.ini))+' a '+dbr(ds(z.fim))]:null}).filter(Boolean);
   if(a2.length)P.push(['ax','ANEXO II – CRONOGRAMA FÍSICO (RESUMO)',['Item','Etapa','Período'],a2]);
@@ -875,6 +875,36 @@ async function ctrPdf(b){
   }catch(err){mark(err&&err.code==='declined'?'Download cancelado':err&&err.code==='host_unavailable'?'Abra no navegador para baixar o PDF':'Não foi possível gerar o PDF')}
   finally{if(b.isConnected)b.textContent=t}
 }
+
+async function pPdf(b,P,nn,fn){
+  if(!dl){mark('Download indisponível nesta visualização');return}
+  const t=b.textContent;b.textContent='Gerando…';
+  try{
+    if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');
+    if(!window.jspdf.jsPDF.API.autoTable)await loadJs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js');
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=20,TW=W-2*M,NV=[10,26,58],BL=[31,107,255];
+    let y=M;const need=hh=>{if(y+hh>H-18){doc.addPage();y=M}};
+    const poly=(pts,x,yy,s,col)=>{doc.setFillColor(...col);const d=[];for(let i=1;i<pts.length;i++)d.push([(pts[i][0]-pts[i-1][0])*s,(pts[i][1]-pts[i-1][1])*s]);doc.lines(d,x+pts[0][0]*s,yy+pts[0][1]*s,[1,1],'F',true)};
+    poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],M,10,.17,NV);poly([[1,47],[59,19],[63,27],[5,55]],M,10,.17,BL);
+    doc.setFont('helvetica','bold');doc.setTextColor(...NV);doc.setFontSize(15);doc.text('AGX',M+13,16.5);doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setCharSpace(1.1);doc.text('ENGENHARIA',M+13,20);doc.setCharSpace(0);
+    doc.setDrawColor(...BL);doc.setLineWidth(.6);doc.line(M,24,W-M,24);doc.setTextColor(0);y=32;
+    const para=(txt,size,style,ind=0,align='justify',gap=1.6)=>{doc.setFont('helvetica',style);doc.setFontSize(size);const L=doc.splitTextToSize(txt,TW-ind),lh=size*.42;
+      L.forEach((ln,j)=>{need(lh);const last=j===L.length-1;if(align==='justify'&&!last)doc.text(ln,M+ind,y,{maxWidth:TW-ind,align:'justify'});else doc.text(ln,align==='center'?W/2:align==='right'?W-M:M+ind,y,{align:align==='justify'?'left':align});y+=lh});y+=gap};
+    for(const [t,a,b2,cc] of P){
+      if(t==='t')para(a,13,'bold',0,'center',1);else if(t==='s')para(a,10,'normal',0,'center',5);
+      else if(t==='h'){y+=2;need(12);para(a,10,'bold',0,'left',1)}else if(t==='p')para(a,10,'normal');else if(t==='l')para(a,10,'normal',5,'justify',.8);
+      else if(t==='d'){y+=4;para(a,10,'normal',0,'right',4)}
+      else if(t==='sig'){need(30);y+=16;const n=a.length,cw=(TW-(n-1)*8)/n;a.forEach((s,j)=>{const x=M+j*(cw+8);doc.setLineWidth(.3);doc.setDrawColor(0);doc.line(x,y,x+cw,y);doc.setFontSize(8.5);doc.setFont('helvetica','bold');doc.text(s[0],x+cw/2,y+4,{align:'center'});doc.setFont('helvetica','normal');doc.splitTextToSize(s[1],cw).slice(0,2).forEach((ln,q)=>doc.text(ln,x+cw/2,y+8+q*3.6,{align:'center'}));doc.text(s[2],x+cw/2,y+8+Math.min(2,doc.splitTextToSize(s[1],cw).length)*3.6,{align:'center'})});y+=18}
+      else if(t==='ax'){doc.addPage();y=M;para(a,11,'bold',0,'left',3);
+        doc.autoTable({startY:y,head:[b2],body:cc,theme:'grid',margin:{left:M,right:M,bottom:20},styles:{font:'helvetica',fontSize:9,cellPadding:1.8,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:NV,textColor:255},columnStyles:{0:{cellWidth:16},2:{halign:'right',cellWidth:48}},didParseCell:d=>{if(d.section==='body'&&d.row.index===cc.length-1&&cc[d.row.index][0]==='')d.cell.styles.fontStyle='bold'}});y=doc.lastAutoTable.finalY+8}
+    }
+    const np=doc.internal.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`Contrato nº ${nn} · página ${i} de ${np}`,M,H-10);doc.text('Rubricas: ________  ________',W-M,H-10,{align:'right'})}
+    const name=fname(fn)+'.pdf';
+    await dl.save({filename:name,data:doc.output('blob')});mark('Contrato em PDF pronto');
+  }catch(err){mark(err&&err.code==='declined'?'Download cancelado':err&&err.code==='host_unavailable'?'Abra no navegador para baixar o PDF':'Não foi possível gerar o PDF')}
+  finally{if(b.isConnected)b.textContent=t}
+}
+
 
 /* ---------- FINANCEIRO ---------- */
 function vFin(){
@@ -1061,7 +1091,7 @@ const medEntDef=o=>{if(o.medEnt!=null&&o.medEnt!=='')return +o.medEnt||0;const k
 function medCur(o){const L=medList(o);if(!L.find(m=>m.id===medSel))medSel=L.length?L[L.length-1].id:null;return L.find(m=>m.id===medSel)||null}
 // Calcula a medição selecionada: acumulado anterior, esta medição, acumulado e saldo de cada item (preços com BDI).
 function medCalc(o,m){
-  const c=calc(o),k=1+c.bdi,rows=o.rows||[],L=medList(o),ix=m?L.indexOf(m):L.length,prev=L.slice(0,Math.max(0,ix));
+  const c=calc(o),k=c.kv,rows=o.rows||[],L=medList(o),ix=m?L.indexOf(m):L.length,prev=L.slice(0,Math.max(0,ix));
   const it=rows.map((r,i)=>{const key=rk(r,i);if(r.l!=3)return {l:r.l,key,n:c.n[i],d:r.d,vm:0,va:0,vo:0,vac:0};
     const q=qtd(r),p=puO(o,r)*k,qa=prev.reduce((a,x)=>a+(+(x.q||{})[key]||0),0),qm=m?+(m.q||{})[key]||0:0,qac=qa+qm;
     return {l:3,key,n:c.n[i],d:r.d,u:r.u||'',q,p,qa,qm,qac,sal:q-qac,pc:q?qac/q:0,vo:q*p,va:qa*p,vm:qm*p,vac:qac*p,over:qac>q+1e-9}});
@@ -1300,9 +1330,10 @@ const ptTot=x=>x.tipo==='adiant'||x.tipo==='pag'?-(+x.valor||0):x.tipo==='falta'
 const ptIn=x=>(!pIni||x.data>=pIni)&&(!pFim||x.data<=pFim)&&(!pObra||x.obraId===pObra)&&(!pProf||x.profId===pProf);
 function vEq(){
   const l=byName(S.prof),e=edit.prof?S.prof[edit.prof]:null,ob=byName(S.obras);
-  const head=`<div class="top"><h1>Equipe</h1>${subTabs(eqV,'eqView',[['prof','Profissionais'],['ponto','Diárias e presença'],['fech','Fechamento e pagamentos'],['res','Resumo por obra'],['emp','Empreitadas e diaristas nas obras']])}</div>`;
+  const head=`<div class="top"><h1>Equipe</h1>${subTabs(eqV,'eqView',[['prof','Profissionais'],['ponto','Diárias e presença'],['fech','Fechamento e pagamentos'],['res','Resumo por obra'],['emp','Empreitadas e diaristas nas obras'],['ctr','Contratos']])}</div>`;
   const filt=`<div class="card"><div class="row"><label style="flex:0 1 170px">De<input type="date" data-pf="ini" value="${esc(pIni)}"></label><label style="flex:0 1 170px">Até<input type="date" data-pf="fim" value="${esc(pFim)}"></label><label>Obra<select data-pf="obra"><option value="">Todas</option>${ob.map(([id,o])=>`<option value="${esc(id)}"${id===pObra?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label><label>Profissional<select data-pf="prof"><option value="">Todos</option>${l.map(([id,p])=>`<option value="${esc(id)}"${id===pProf?' selected':''}>${esc(p.nome)}</option>`).join('')}</select></label></div></div>`;
   if(eqV==='emp')return head+vEmp();
+  if(eqV==='ctr')return head+vCtEq();
   if(eqV==='res')return head+filt+profResumo();
   if(eqV==='prof'){
     const tp=e?.tipo||PTIPO[0],grp=(t,html)=>`<fieldset data-grp="${t}" style="border:0;padding:0;margin:10px 0 0"${tp===t?'':' hidden'}>${html}</fieldset>`,ci=(nm,l,v,ph='',w='')=>`<label${w?` style="flex:${w}"`:''}>${l}<input name="${nm}" inputmode="decimal" value="${esc(v==null||v===''?'':inp(v))}"${ph?` placeholder="${esc(ph)}"`:''}></label>`,RG=CLTREG[e?.regime||'simples'];
@@ -1607,7 +1638,7 @@ Object.assign(NA,{
 
 /* ---------- CURVA ABC DE SERVIÇOS ---------- */
 const abcCls=p=>p<=.8+1e-9?'A':p<=.95+1e-9?'B':'C';
-function abcServ(o){const c=calc(o),k=1+c.bdi,L=[];(o.rows||[]).forEach((r,i)=>{if(r.l==3&&c.t[i])L.push({n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.u||'',q:qtd(r),v:c.t[i]*k})});
+function abcServ(o){const c=calc(o),k=c.kv,L=[];(o.rows||[]).forEach((r,i)=>{if(r.l==3&&c.t[i])L.push({n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.u||'',q:qtd(r),v:c.t[i]*k})});
   if(c.eq)L.push({n:'—',d:'MÃO DE OBRA – EQUIPE (DIÁRIA / EMPREITADA)',u:'vb',q:1,v:c.eq*k});if(c.dsl)L.push({n:'—',d:'VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO',u:'vb',q:1,v:c.dsl*k});
   L.sort((a,b)=>b.v-a.v);const T=L.reduce((a,x)=>a+x.v,0);let ac=0;const cnt={A:[0,0],B:[0,0],C:[0,0]};
   const tr=L.map((x,j)=>{const pa=ac/T;ac+=x.v;const cl=abcCls(T?pa+1e-12:0);cnt[cl][0]++;cnt[cl][1]+=x.v;return `<tr><td class="r">${j+1}</td><td class="num">${esc(x.n)}</td><td class="dsc">${esc(x.d)}</td><td>${esc(x.u)}</td><td class="r">${fq(x.q)}</td><td class="r">${f2(x.v)}</td><td class="r">${T?P(x.v/T):'—'}</td><td class="r">${T?P(ac/T):'—'}</td><td><span class="chip"${cl==='A'?' style="background:var(--blue);color:#fff"':''}>${cl}</span></td></tr>`}).join('');
@@ -1659,7 +1690,7 @@ function empList(){const L=[];for(const[oid,o]of byName(S.obras)){const m=o.mob;
   L.push({oid,obra:o.nome,ref,j,nome:x.nome||S.prof[x.profId]?.nome||'—',desc:x.desc||'',v:+x.valor||0,prazo:x.prazo||'',pg,sal:(+x.valor||0)-pg,ativo:moOff(o)})})}return L}
 function vEmp(){const L=empList();
   const tr=L.map(x=>{const st=x.sal<=.005&&x.v>0?'Quitado':x.pg>0?'Parcial':'Pendente',atr=x.prazo&&x.prazo<today()&&st!=='Quitado';
-    return `<tr><td>${esc(x.obra)}${x.ativo?'':' <span class="mut">(equipe desligada no orçamento)</span>'}</td><td><b>${esc(x.nome)}</b><div class="mut" style="font-size:12px">${esc(x.desc)}</div></td><td${atr?' class="neg"':''}>${x.prazo?dbr(x.prazo)+(atr?' · atrasado':''):'—'}</td><td class="r">${f2(x.v)}</td><td class="r">${f2(x.pg)}</td><td class="r"><b>${f2(x.sal)}</b></td><td class="r">${x.v?P(x.pg/x.v):'—'}</td><td><span class="chip">${st}</span></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="meGo" data-id="${esc(x.ref.split(':')[1])}" data-obra="${esc(x.oid)}" style="font-size:13px;white-space:nowrap">Medições</button><button data-act="empPay" data-id="${esc(x.ref)}" style="font-size:13px;white-space:nowrap"${st==='Quitado'?' disabled':''}>Registrar pagamento</button><button data-act="eqDel" data-id="${esc(x.ref)}" data-t2="emp" style="font-size:13px;white-space:nowrap" title="Tirar este empreiteiro do orçamento da obra">Excluir</button></div></td></tr>
+    return `<tr><td>${esc(x.obra)}${x.ativo?'':' <span class="mut">(equipe desligada no orçamento)</span>'}</td><td><b>${esc(x.nome)}</b><div class="mut" style="font-size:12px">${esc(x.desc)}</div></td><td${atr?' class="neg"':''}>${x.prazo?dbr(x.prazo)+(atr?' · atrasado':''):'—'}</td><td class="r">${f2(x.v)}</td><td class="r">${f2(x.pg)}</td><td class="r"><b>${f2(x.sal)}</b></td><td class="r">${x.v?P(x.pg/x.v):'—'}</td><td><span class="chip">${st}</span></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ctGo" data-k="${esc('e:'+x.ref.split(':')[1])}" data-obra="${esc(x.oid)}" style="font-size:13px;white-space:nowrap">Contrato</button><button data-act="meGo" data-id="${esc(x.ref.split(':')[1])}" data-obra="${esc(x.oid)}" style="font-size:13px;white-space:nowrap">Medições</button><button data-act="empPay" data-id="${esc(x.ref)}" style="font-size:13px;white-space:nowrap"${st==='Quitado'?' disabled':''}>Registrar pagamento</button><button data-act="eqDel" data-id="${esc(x.ref)}" data-t2="emp" style="font-size:13px;white-space:nowrap" title="Tirar este empreiteiro do orçamento da obra">Excluir</button></div></td></tr>
     ${empPay===x.ref?`<tr><td colspan="9"><form data-form="emppag" class="row" style="padding:6px 0"><input type="hidden" name="ref" value="${esc(x.ref)}"><label style="flex:0 1 170px">Data<input type="date" name="data" value="${today()}"></label><label style="flex:0 1 160px">Valor (R$)<input name="valor" inputmode="decimal" value="${esc(inp(r2(x.sal)))}"></label><label style="flex:0 1 200px">Referente a<input name="obs" placeholder="Ex.: 1ª medição"></label><button class="pri">Lançar pagamento</button><button type="button" data-act="empPay" data-id="">Cancelar</button></form></td></tr>`:''}`}).join('');
   const T=L.reduce((a,x)=>(a.v+=x.v,a.pg+=x.pg,a.sal+=x.sal,a),{v:0,pg:0,sal:0});
   return `<div class="kpis">${K2('Contratos de empreitada',L.length)}${K2('Valor contratado',R(T.v))}${K2('Pago',R(T.pg))}${K2('Saldo a pagar',R(T.sal),'',T.sal>0?'neg':'')}</div>
@@ -1768,13 +1799,13 @@ function vPrevCli(o){const {c,L}=cliRows(o);
   return prevHead()+`<p class="mut" style="margin:0">Versão para o cliente: mostra os serviços e as quantidades, sem preços unitários, e só o valor total da obra (com BDI).</p>
   <div class="scroll" style="padding:4px 2px 12px"><div class="paper">${paperHead(o,'PROPOSTA DE ORÇAMENTO','Emitida em '+dbr(today()))}
   <table><thead><tr><th>ITEM</th><th>DESCRIÇÃO DOS SERVIÇOS</th><th>UN</th><th class="r">QTD</th></tr></thead><tbody>${tb}</tbody></table>
-  <div class="tot"><div><span>VALOR TOTAL DA OBRA</span><span>${R(c.venda)}</span></div></div>
+  <div class="tot">${c.descV?`<div><span>VALOR DOS SERVIÇOS</span><b>${R(c.vendaB)}</b></div><div><span>DESCONTO (${P(c.desc)})</span><b>- ${R(c.descV)}</b></div>`:''}<div><span>VALOR TOTAL DA OBRA</span><span>${R(c.venda)}</span></div></div>
   <p style="font-size:11px;margin:10px 0 0">Valor por extenso: ${esc(extenso(c.venda))}.</p></div></div>`}
 function empData(o){const c=calc(o),k=1+c.bdi,m=o.mob||{},rows=(o.rows||[]).map((r,i)=>{if(r.l<3)return {l:r.l,n:c.n[i],d:String(r.d||'').toUpperCase(),t:c.t[i],v:c.t[i]*k,mt:c.tm[i],mo:c.to[i]};
     const z=moRow(o,r);return {l:3,n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.u||'',q:qtd(r),m:mat(r),mou:z?0:+r.mo||0,z,t:c.t[i],v:c.t[i]*k}});
   const eqL=moOff(o)?(m.eq||[]).map(x=>({d:(x.funcao||'Diarista')+(x.nome?' – '+x.nome:''),q:+x.qtd||0,dias:+x.dias||0,di:+x.diaria||0,al:+x.alim||0,tr:+x.transp||0,t:eqLine(x)})):[];
   const empL=moOff(o)?(m.emp||[]).map(x=>({d:(x.nome||S.prof[x.profId]?.nome||'—'),s:x.desc||'',prazo:x.prazo||'',t:+x.valor||0})):[];
-  const moComp=c.cMo-c.eq,S0=[['Material',c.cMat],['Mão de obra das composições',moComp],['Equipe por diária',eqDia(o)],['Empreitadas',eqEmp(o)],['Visitas, combustível e alimentação',c.dsl],['CUSTO DIRETO',c.custo,1],['BDI ('+P(c.bdi)+')',c.venda-c.custo],['PREÇO DE VENDA',c.venda,1],['Impostos sobre a venda ('+P(c.imp)+')',c.venda*c.imp],['Lucro previsto',c.lucroOrc,1],['Margem prevista',null,0,P(c.mOrc)]];
+  const moComp=c.cMo-c.eq,S0=[['Material',c.cMat],['Mão de obra das composições',moComp],['Equipe por diária',eqDia(o)],['Empreitadas',eqEmp(o)],['Visitas, combustível e alimentação',c.dsl],['CUSTO DIRETO',c.custo,1],['BDI ('+P(c.bdi)+')',c.vendaB-c.custo],['Desconto ao cliente ('+P(c.desc)+')',-c.descV],['PREÇO DE VENDA',c.venda,1],['Impostos sobre a venda ('+P(c.imp)+')',c.venda*c.imp],['Lucro previsto',c.lucroOrc,1],['Margem prevista',null,0,P(c.mOrc)]];
   const S1=S0.filter(([a,v,b,t])=>b||t||Math.abs(v)>.005||a==='Material');if(moOff(o))S1.push(['Obs.: mão de obra das composições zerada (não somada)',c.moSub]);
   const A=moAlloc(o),moS=A?(o.rows||[]).map((r,i)=>r.l==3&&A.out[i]?{n:c.n[i],d:String(r.d||'').toUpperCase(),who:A.out[i].who.join(' + '),v:A.out[i].v}:null).filter(Boolean):[];
   if(A&&A.solta>.005)moS.push({n:'',d:'EQUIPE SEM SERVIÇO VINCULADO',who:A.unl.map(l=>l.nome).join(' + '),v:A.solta});
@@ -1794,7 +1825,7 @@ function buildPdfCli(o){const {c,L}=cliRows(o),cli=S.clientes[o.clienteId]||{},d
   const B={fontStyle:'bold'};doc.autoTable({startY:y,head:[['ITEM','DESCRIÇÃO DOS SERVIÇOS','UN','QTD']],body:L.map(r=>r.l<3?[{content:r.n,styles:B},{content:r.d,colSpan:3,styles:B}]:[r.n,r.d,r.u,f2(r.q)]),theme:'grid',margin:{left:14,right:14,bottom:16},
     styles:{font:'helvetica',fontSize:8.5,cellPadding:1.8,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:[255,255,255],textColor:[10,26,58],lineWidth:{bottom:.5},lineColor:[10,26,58]},columnStyles:{0:{cellWidth:14},2:{cellWidth:14},3:{cellWidth:22,halign:'right'}},
     didParseCell:d=>{if(d.section==='body'&&L[d.row.index].l<3){d.cell.styles.fillColor=[255,255,255];d.cell.styles.textColor=[10,26,58]}},didDrawPage:pdfFoot(doc,W,H)});
-  let yy=doc.lastAutoTable.finalY+8;if(yy+20>H-16){doc.addPage();yy=24}doc.setDrawColor(10,26,58);doc.setLineWidth(.6);doc.rect(W-14-95,yy-6,95,10);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(10,26,58);doc.text('VALOR TOTAL DA OBRA',W-14-92,yy);doc.text(R(c.venda),W-17,yy,{align:'right'});
+  let yy=doc.lastAutoTable.finalY+8;if(yy+34>H-16){doc.addPage();yy=24}if(c.descV){doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(0);doc.text('VALOR DOS SERVIÇOS',W-14-92,yy);doc.text(R(c.vendaB),W-17,yy,{align:'right'});yy+=6;doc.text('DESCONTO ('+P(c.desc)+')',W-14-92,yy);doc.text('- '+R(c.descV),W-17,yy,{align:'right'});yy+=9}doc.setDrawColor(10,26,58);doc.setLineWidth(.6);doc.rect(W-14-95,yy-6,95,10);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(10,26,58);doc.text('VALOR TOTAL DA OBRA',W-14-92,yy);doc.text(R(c.venda),W-17,yy,{align:'right'});
   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(0);doc.text(doc.splitTextToSize('Valor por extenso: '+extenso(c.venda)+'.',W-28),14,yy+12);return doc}
 function buildPdfEmp(o){const D=empData(o),c=D.c,cli=S.clientes[o.clienteId]||{},doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,B={fontStyle:'bold'},rr={halign:'right'};
   const y=pdfHead(doc,W,'ORÇAMENTO – CONTROLE INTERNO','Emitido em '+dbr(today())+' · uso interno',[['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['CPF/CNPJ: ',cli.doc||'—']]);
@@ -1924,7 +1955,7 @@ Object.assign(NA,{empAll(b){confirm2(b,()=>{const o=S.obras[cur],m=mobOf(o),x=m.
 
 /* ---------- EXCLUIR EMPREITEIRO / DIARISTA DA OBRA ---------- */
 function vDiaObra(){const L=[];for(const[oid,o]of byName(S.obras)){const m=o.mob;if(!m||!(m.eq||[]).length)continue;m.eq.forEach(x=>{if(!x.id){x.id=uid();save('obras',oid)}L.push({oid,obra:o.nome,ref:oid+':'+x.id,x})})}
-  const tr=L.map(({obra,ref,x})=>`<tr><td>${esc(obra)}</td><td><b>${esc(x.funcao||'Diarista')}</b>${x.nome?' · '+esc(x.nome):''}</td><td class="r">${qf3(+x.qtd||0)}</td><td class="r">${qf3(+x.dias||0)}</td><td class="r">${f2(+x.diaria||0)}</td><td class="r">${f2(eqLine(x))}</td><td><button data-act="eqDel" data-id="${esc(ref)}" data-t2="eq" style="font-size:13px">Excluir</button></td></tr>`).join('');
+  const tr=L.map(({obra,ref,x})=>`<tr><td>${esc(obra)}</td><td><b>${esc(x.funcao||'Diarista')}</b>${x.nome?' · '+esc(x.nome):''}</td><td class="r">${qf3(+x.qtd||0)}</td><td class="r">${qf3(+x.dias||0)}</td><td class="r">${f2(+x.diaria||0)}</td><td class="r">${f2(eqLine(x))}</td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ctGo" data-k="${esc('d:'+x.id)}" data-obra="${esc(ref.split(':')[0])}" style="font-size:13px">Contrato</button><button data-act="eqDel" data-id="${esc(ref)}" data-t2="eq" style="font-size:13px">Excluir</button></div></td></tr>`).join('');
   return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Diaristas no orçamento das obras</h2><div class="scroll"><table class="sheet"><thead><tr><th>Obra</th><th>Função / nome</th><th class="r">Pessoas</th><th class="r">Dias</th><th class="r">Diária</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="7" class="empty">Nenhum diarista no orçamento das obras.</td></tr>'}</tbody></table></div>
   <p class="mut" style="margin:8px 0 0">Para excluir o cadastro da pessoa, use Equipe › Profissionais › Excluir. As diárias já lançadas continuam registradas.</p></div>`}
 Object.assign(NA,{eqDel(b){confirm2(b,()=>{const [oid,id]=b.dataset.id.split(':'),o=S.obras[oid];if(!o||!o.mob)return;const t=b.dataset.t2,arr=o.mob[t]||[],i=arr.findIndex(z=>z.id===id);if(i<0)return;
@@ -1932,7 +1963,7 @@ Object.assign(NA,{eqDel(b){confirm2(b,()=>{const [oid,id]=b.dataset.id.split(':'
   save('obras',oid);render();mark((t==='emp'?'Empreiteiro':'Diarista')+' '+nm+' excluído do orçamento de '+o.nome)})}});
 
 /* ---------- DASHBOARD ---------- */
-let dAno=today().slice(0,4);
+let dAno=today().slice(0,4),dMes='';
 const DC={s1:'#257de0',s2:'#f47230',s3:'#00b894',s4:'#f2a600'};
 const sw=c=>`<i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};vertical-align:-1px;margin-right:6px"></i>`;
 const leg=L=>`<div class="dl">${L.map(([c,t])=>`<span>${sw(c)}${esc(t)}</span>`).join('')}</div>`;
@@ -1943,12 +1974,12 @@ function vDash(){const hj=today(),ob=byName(S.obras),MN=['jan','fev','mar','abr'
   let cart=0,cp=0,ex=0,gs=0,la=0,cm=0,cmo=0,ceq=0,cds=0;const st={};
   const OB=ob.map(([id,o])=>{const c=calc(o),s=stOf(o);st[s]=(st[s]||0)+1;if(s!=='Cancelada'){cart+=c.venda;cp+=c.custo;cm+=c.cMat;cmo+=c.cMo-c.eq;ceq+=c.eq;cds+=c.dsl}ex+=c.exV;gs+=c.gasto;la+=c.lucroAp;return {id,o,c,s}});
   const M=Array.from({length:12},()=>({r:0,d:0}));const cat={};let caixa=0,ar=0,ap=0;const venc=[];
-  for(const x of Object.values(S.lanc)){const v=+x.valor||0;if(isPago(x)){caixa+=x.tipo==='receita'?v:-v;if(String(x.data).startsWith(dAno)){const m=M[+String(x.data).slice(5,7)-1];if(m){if(x.tipo==='receita')m.r+=v;else{m.d+=v;cat[x.cat||'Outros']=(cat[x.cat||'Outros']||0)+v}}}}else{if(x.tipo==='receita')ar+=v;else ap+=v;venc.push(x)}}
+  for(const x of Object.values(S.lanc)){const v=+x.valor||0;if(isPago(x)){caixa+=x.tipo==='receita'?v:-v;if(String(x.data).startsWith(dAno)){const mi=+String(x.data).slice(5,7)-1,m=M[mi];if(m){if(x.tipo==='receita')m.r+=v;else{m.d+=v;if(!dMes||+dMes===mi+1)cat[x.cat||'Outros']=(cat[x.cat||'Outros']||0)+v}}}}else{if(x.tipo==='receita')ar+=v;else ap+=v;venc.push(x)}}
   caixa+=(+((S.config.bancos||{}).caixaIni)||0)+bancos().reduce((a,b)=>a+(+b.saldoIni||0),0);
   venc.sort((a,b)=>String(a.venc||a.data).localeCompare(String(b.venc||b.data)));const nV=venc.filter(x=>(x.venc||x.data)<hj).length;
-  const TR=M.reduce((a,m)=>a+m.r,0),TD=M.reduce((a,m)=>a+m.d,0),mx=Math.max(1,...M.map(m=>Math.max(m.r,m.d)));
+  const MS=dMes?[M[+dMes-1]]:M,TR=MS.reduce((a,m)=>a+m.r,0),TD=MS.reduce((a,m)=>a+m.d,0),PER=dMes?MN[+dMes-1]+'/'+dAno:dAno,mx=Math.max(1,...M.map(m=>Math.max(m.r,m.d)));
   const anos=[...new Set(Object.values(S.lanc).map(x=>String(x.data||'').slice(0,4)).concat([hj.slice(0,4)]))].filter(a=>/^\d{4}$/.test(a)).sort();
-  const col=M.map((m,i)=>`<div class="vc"><div class="vb"><b data-tip="${esc(MN[i]+' · Receitas: '+R(m.r))}" style="height:${(m.r/mx*100).toFixed(2)}%;background:${DC.s1}"></b><b data-tip="${esc(MN[i]+' · Despesas: '+R(m.d))}" style="height:${(m.d/mx*100).toFixed(2)}%;background:${DC.s2}"></b></div><span>${MN[i]}</span></div>`).join('');
+  const col=M.map((m,i)=>`<div class="vc"${dMes&&+dMes!==i+1?' style="opacity:.35"':''}><div class="vb"><b data-tip="${esc(MN[i]+' · Receitas: '+R(m.r))}" style="height:${(m.r/mx*100).toFixed(2)}%;background:${DC.s1}"></b><b data-tip="${esc(MN[i]+' · Despesas: '+R(m.d))}" style="height:${(m.d/mx*100).toFixed(2)}%;background:${DC.s2}"></b></div><span>${MN[i]}</span></div>`).join('');
   const comp=[[DC.s1,'Material',cm],[DC.s2,'Mão de obra das composições',cmo],[DC.s3,'Equipe contratada',ceq],[DC.s4,'Visitas e deslocamento',cds]].filter(x=>x[2]>0),ct=comp.reduce((a,x)=>a+x[2],0)||1;
   const catL=Object.entries(cat).sort((a,b)=>b[1]-a[1]);
   const fp=OB.filter(x=>x.s!=='Cancelada'&&x.c.custo).map(x=>({l:x.o.nome,v:[x.c.fis*100,x.c.custo?x.c.gasto/x.c.custo*100:0]}));
@@ -1956,28 +1987,162 @@ function vDash(){const hj=today(),ob=byName(S.obras),MN=['jan','fev','mar','abr'
   const pj={};Object.values(S.proj).forEach(p=>{const s=p.status||'Proposta',z=pj[s]||(pj[s]={n:0,v:0});z.n++;z.v+=projCalc(p).preco});
   const dpag=fechData().reduce((a,g)=>a+Math.max(0,g.sal),0),emp=empList().reduce((a,x)=>a+Math.max(0,x.sal),0),dias=fechData().reduce((a,g)=>a+g.dias,0),A=fornAlertas();
   const K=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`;
-  return `<div class="top"><h1>Dashboard</h1><div class="row" style="flex:0 1 200px"><label>Ano<select data-dash="ano">${anos.map(a=>`<option${a===dAno?' selected':''}>${a}</option>`).join('')}</select></label></div></div>
+  return `<div class="top"><h1>Dashboard</h1><div class="row" style="flex:0 1 360px"><label>Ano<select data-dash="ano">${anos.map(a=>`<option${a===dAno?' selected':''}>${a}</option>`).join('')}</select></label><label>Mês<select data-dash="mes"><option value="">Ano todo</option>${MN.map((m,i)=>`<option value="${i+1}"${+dMes===i+1?' selected':''}>${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][i]}</option>`).join('')}</select></label></div></div>
   <div class="kpis">${K('Carteira de obras',R(cart),ob.length+' obra'+(ob.length===1?'':'s')+' · '+Object.entries(st).map(([a,n])=>n+' '+a.toLowerCase()).join(', '))}${K('Executado',R(ex),cart?P(ex/cart)+' da carteira':'')}${K('Custo realizado',R(gs),cp?P(gs/cp)+' do custo previsto':'')}${K('Lucro apropriado',R(la),'',la<0?'neg':'pos')}${K('Lucro previsto',R(cart-cp),cart?'Margem bruta '+P((cart-cp)/cart):'')}</div>
-  <div class="kpis">${K('Saldo em caixa e bancos',R(caixa),'',caixa<0?'neg':'')}${K('Receitas em '+dAno,R(TR))}${K('Despesas em '+dAno,R(TD))}${K('A receber',R(ar))}${K('A pagar',R(ap),nV?nV+' conta'+(nV>1?'s':'')+' vencida'+(nV>1?'s':''):'',nV?'neg':'')}</div>
+  <div class="kpis">${K('Saldo em caixa e bancos',R(caixa),'',caixa<0?'neg':'')}${K('Receitas em '+PER,R(TR))}${K('Despesas em '+PER,R(TD))}${K('Resultado em '+PER,R(TR-TD),'',TR-TD<0?'neg':'pos')}${K('A receber',R(ar))}${K('A pagar',R(ap),nV?nV+' conta'+(nV>1?'s':'')+' vencida'+(nV>1?'s':''):'',nV?'neg':'')}</div>
   <div class="dg">
   <section class="card"><h2>Receitas e despesas por mês · ${esc(dAno)}</h2>${leg([[DC.s1,'Receitas'],[DC.s2,'Despesas']])}<div class="vch">${col}</div>
    <details><summary class="mut">Ver em tabela</summary><table class="sheet"><thead><tr><th>Mês</th><th class="r">Receitas</th><th class="r">Despesas</th><th class="r">Saldo</th></tr></thead><tbody>${M.map((m,i)=>`<tr><td>${MN[i]}</td><td class="r">${f2(m.r)}</td><td class="r">${f2(m.d)}</td><td class="r">${f2(m.r-m.d)}</td></tr>`).join('')}</tbody></table></details></section>
   <section class="card"><h2>Obras: venda, custo previsto e custo realizado</h2>${leg([[DC.s1,'Venda'],[DC.s2,'Custo previsto'],[DC.s3,'Custo realizado']])}${OB.length?hbars(OB.filter(x=>x.s!=='Cancelada').map(x=>({l:x.o.nome,v:[x.c.venda,x.c.custo,x.c.gasto]})),[[DC.s1,'Venda'],[DC.s2,'Custo previsto'],[DC.s3,'Custo realizado']]):'<p class="mut">Cadastre uma obra.</p>'}</section>
   <section class="card"><h2>Avanço físico e custo consumido</h2>${leg([[DC.s1,'Avanço físico'],[DC.s2,'Custo consumido']])}${fp.length?hbars(fp,[[DC.s1,'Avanço físico'],[DC.s2,'Custo consumido']],v=>(+v).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'):'<p class="mut">Sem orçamento nas obras.</p>'}<p class="mut" style="margin:6px 0 0">Custo consumido bem acima do avanço físico indica que a obra está gastando mais que o previsto.</p></section>
   <section class="card"><h2>Composição do custo previsto</h2>${comp.length?`<div class="stk">${comp.map(([c,t,v])=>`<b data-tip="${esc(t+': '+R(v)+' ('+P(v/ct)+')')}" style="width:${(v/ct*100).toFixed(2)}%;background:${c}"></b>`).join('')}</div><div class="dl" style="flex-direction:column;gap:6px;margin-top:10px">${comp.map(([c,t,v])=>`<span style="display:flex;justify-content:space-between;gap:10px"><span>${sw(c)}${esc(t)}</span><b>${R(v)} · ${P(v/ct)}</b></span>`).join('')}</div>`:'<p class="mut">Sem orçamento nas obras.</p>'}</section>
-  <section class="card"><h2>Despesas por categoria · ${esc(dAno)}</h2>${catL.length?hbars(catL.map(([k,v])=>({l:k,v:[v]})),[[DC.s1,'Despesa']]):'<p class="mut">Sem despesas lançadas no ano.</p>'}</section>
+  <section class="card"><h2>Despesas por categoria · ${esc(PER)}</h2>${catL.length?hbars(catL.map(([k,v])=>({l:k,v:[v]})),[[DC.s1,'Despesa']]):'<p class="mut">Sem despesas lançadas no ano.</p>'}</section>
   <section class="card"><h2>Próximos vencimentos</h2>${venc.length?`<table class="sheet"><tbody>${venc.slice(0,8).map(x=>{const d=x.venc||x.data,v=d<hj;return `<tr><td${v?' class="neg"':''}>${dbr(d)}${v?' · vencida':''}</td><td>${x.tipo==='receita'?'Receber':'Pagar'}</td><td>${esc(x.desc||x.cat||'')}</td><td class="r">${f2(+x.valor||0)}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">Nenhuma conta em aberto.</p>'}</section>
   <section class="card"><h2>Prazos das obras</h2>${fim.length?`<table class="sheet"><tbody>${fim.slice(0,8).map(x=>`<tr><td>${esc(x.o.nome)}</td><td>${dbr(x.o.fim)}</td><td class="r${x.d<0?' neg':''}">${x.d<0?'atrasada '+(-x.d)+' dias':'faltam '+x.d+' dias'}</td><td class="r">${P(x.c.fis)} feito</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nenhuma obra em andamento com término previsto.</p>'}</section>
   <section class="card"><h2>Equipe e mão de obra</h2><div class="sum" style="margin:0;grid-template-columns:1fr">${[['Diaristas a pagar (período da aba Equipe)',R(dpag)],['Dias trabalhados no período',qf3(dias)],['Saldo de empreitadas a pagar',R(emp)],['Profissionais cadastrados',Object.keys(S.prof).length]].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div></section>
   <section class="card"><h2>Projetos</h2>${Object.keys(pj).length?`<div class="sum" style="margin:0;grid-template-columns:1fr">${PJS.filter(s=>pj[s]).map(s=>`<div><span>${s} (${pj[s].n})</span><b>${R(pj[s].v)}</b></div>`).join('')}</div>`:'<p class="mut">Nenhum projeto cadastrado.</p>'}</section>
   <section class="card"><h2>Compras e fornecedores</h2><div class="sum" style="margin:0;grid-template-columns:1fr">${[['Fornecedores',Object.keys(S.forn).length],['Materiais cotados',Object.values(S.forn).reduce((a,f)=>a+(f.itens||[]).length,0)],['Cotações vencidas',A.venc.length],['Aumentos de preço',A.aum.length],['Materiais com um só fornecedor',A.um.length]].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div></section>
   </div><div id="dtip" hidden></div>`}
-app.addEventListener('change',e=>{if(e.target.dataset.dash==='ano'){dAno=e.target.value;render()}});
+app.addEventListener('change',e=>{if(e.target.dataset.dash==='ano'){dAno=e.target.value;render()}if(e.target.dataset.dash==='mes'){dMes=e.target.value;render()}});
 app.addEventListener('mousemove',e=>{const t=document.getElementById('dtip');if(!t)return;const el=e.target.closest('[data-tip]');if(!el){t.hidden=true;return}t.textContent=el.dataset.tip;t.hidden=false;const w=t.offsetWidth;t.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';t.style.top=(e.clientY+16)+'px'});
 app.addEventListener('mouseleave',()=>{const t=document.getElementById('dtip');if(t)t.hidden=true});
 
+/* ---------- FORMAÇÃO DO BDI (CUSTOS DIRETOS + INDIRETOS) ---------- */
+const DL0=c=>c.descV&&comBdi?`<div><span>SUBTOTAL</span><b>${R(c.vendaB)}</b></div><div><span>DESCONTO (${P(c.desc)})</span><b>- ${R(c.descV)}</b></div>`:'';
+const CIMOD=[['Engenheiro responsável','mês'],['Mestre de obras','mês'],['Encarregado','mês'],['Almoxarife / vigia','mês'],['Canteiro e instalações provisórias','vb'],['Água e energia da obra','mês'],['Ferramentas e EPI','vb'],['Transporte e combustível','mês'],['Alimentação da equipe','mês'],['Placa da obra','un'],['ART, alvará e taxas','vb'],['Limpeza final e entrega','vb']];
+const BFP=[['ac','Administração central'],['s','Seguro'],['g','Garantia'],['r','Riscos e imprevistos'],['df','Despesas financeiras'],['l','Lucro']],BFT=[['das','Simples Nacional (DAS)'],['pis','PIS'],['cofins','COFINS'],['iss','ISS'],['irpj','IRPJ'],['csll','CSLL'],['cprb','CPRB']];
+const bfOf=o=>{o.bdiF=o.bdiF||{ci:[]};o.bdiF.ci=o.bdiF.ci||[];return o.bdiF};
+function bfCalc(o){const F=o.bdiF||{ci:[]},c=calc(o),v=k=>(+F[k]||0)/100,CD=c.custo,ci=(F.ci||[]).map(x=>({...x,t:(+x.q||0)*(+x.p||0)})),CI=ci.reduce((a,x)=>a+x.t,0),B=CD+CI;
+  const a=v('ac')+v('s')+v('g')+v('r'),I=BFT.reduce((s,[k])=>s+v(k),0),df=v('df'),l=v('l');if(I>=1)return {ok:false};
+  const pA=B*a,pDF=B*(1+a)*df,pL=B*(1+a)*(1+df)*l,PV=B*(1+a)*(1+df)*(1+l)/(1-I),pI=PV*I;
+  return {ok:true,c,CD,ci,CI,B,a,I,df,l,pA,pDF,pL,PV,pI,bdi:CD?PV/CD-1:0,parts:BFP.map(([k,n])=>[n,v(k),k==='df'?pDF:k==='l'?pL:B*v(k)]),trib:BFT.map(([k,n])=>[n,v(k),PV*v(k)])}}
+function vBdi(){const head=`<div class="top"><h1>Formação do BDI</h1><div style="flex:1 1 260px;max-width:420px">${Object.keys(S.obras).length?obraSel('data-sel="obra"'):''}</div></div>`;
+  ensureCur();const o=S.obras[cur];if(!o)return head+noObra();const F=bfOf(o),id=o.id,X=bfCalc(o);
+  const tr=F.ci.map((x,j)=>`<tr><td>${bi(`obras|${id}|bdiF.ci.${j}.d`,x.d,'style="min-width:240px"','s','Descrição do custo indireto')}</td><td>${bi(`obras|${id}|bdiF.ci.${j}.q`,x.q,'style="width:90px;text-align:right"')}</td><td>${bi(`obras|${id}|bdiF.ci.${j}.u`,x.u,'style="width:80px"','s','un')}</td><td>${bi(`obras|${id}|bdiF.ci.${j}.p`,x.p,'style="width:130px;text-align:right"')}</td><td class="r" data-live="ci${j}">${f2((+x.q||0)*(+x.p||0))}</td><td><button data-act="ciRm" data-j="${j}" aria-label="Excluir" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('');
+  const pf=(L)=>L.map(([k,n])=>`<label style="flex:0 1 160px">${n} (%)${bi(`obras|${id}|bdiF.${k}`,F[k])}</label>`).join('');
+  const res=X.ok?`<div class="sum" data-live="bfres" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))">${[['Custo direto (orçamento)',R(X.CD)],['Custos indiretos',R(X.CI)],['Base (direto + indireto)',R(X.B)]].concat(X.parts.map(([n,p,v])=>[n+' ('+f2(p*100)+'%)',R(v)]),X.trib.filter(t=>t[1]).map(([n,p,v])=>[n+' ('+f2(p*100)+'% do preço)',R(v)]),[['Total de tributos ('+f2(X.I*100)+'%)',R(X.pI)],['<b>PREÇO DE VENDA</b>','<b>'+R(X.PV)+'</b>'],['<b>BDI</b>',`<b style="font-size:20px">${f2(X.bdi*100)}%</b>`],['BDI atual do orçamento',f2(+o.bdi||0)+'%']]).map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div>`:'<p class="neg" data-live="bfres">A soma dos tributos não pode chegar a 100%.</p>';
+  return head+`<p class="mut" style="margin:-6px 0 0">Lance os custos indiretos da obra em reais e os percentuais. O BDI sai da conta: BDI = Preço de venda ÷ Custo direto − 1, com Preço = (Direto + Indireto) × (1 + AC + S + G + R) × (1 + DF) × (1 + Lucro) ÷ (1 − Tributos).</p>
+  <div class="kpis" data-live="bfk">${K2('Custo direto',R(X.CD||0),'Do orçamento da obra')}${K2('Custos indiretos',R(X.CI||0),X.CD?P(X.CI/X.CD)+' do direto':'')}${K2('Preço de venda',R(X.PV||0))}${K2('BDI calculado',X.ok?f2(X.bdi*100)+'%':'—','Atual no orçamento: '+f2(+o.bdi||0)+'%')}</div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Custos diretos</h2><div class="sum" style="margin:0" data-live="bfcd">${[['Material',X.c.cMat],['Mão de obra',X.c.cMo],['Visitas e deslocamento',X.c.dsl],['Total do custo direto',X.CD]].filter(z=>z[1]||z[0].startsWith('Total')).map(([a,v])=>`<div><span>${a}</span><b>${R(v)}</b></div>`).join('')}</div><p class="mut" style="margin:6px 0 0">Vêm do Orçamento da obra (material, mão de obra e equipe). Para mudar, edite o orçamento.</p></div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Custos indiretos (R$)</h2><div class="scroll"><table class="sheet"><thead><tr><th class="w-d">Descrição</th><th class="r">Qtd</th><th>Un</th><th class="r">Valor unit. (R$)</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="6" class="mut">Nenhum custo indireto. Use os botões abaixo.</td></tr>'}</tbody><tfoot><tr><td colspan="4" class="r"><b>Total dos custos indiretos</b></td><td class="r" data-live="citot"><b>${f2(X.CI||0)}</b></td><td></td></tr></tfoot></table></div>
+  <div class="btns" style="margin-top:10px"><button data-act="ciAdd">+ Custo indireto</button>${CIMOD.map(([d],k)=>`<button data-act="ciAdd" data-k="${k}" style="font-size:13px">+ ${esc(d)}</button>`).join('')}</div></div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Percentuais</h2><div class="row">${pf(BFP)}</div><h3 style="font-size:15px;margin:14px 0 6px">Tributos sobre o preço de venda</h3><div class="row">${pf(BFT)}</div>
+  <div class="btns" style="margin-top:10px"><button data-act="bfReg" data-r="simples">Valores típicos: Simples Nacional</button><button data-act="bfReg" data-r="presumido">Valores típicos: Lucro Presumido</button></div><p class="mut" style="margin:6px 0 0">Os botões só preenchem exemplos para começar. Confira as alíquotas com o seu contador e o ISS do município.</p></div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Resultado</h2>${res}
+  <div class="btns" style="margin-top:12px"><button class="pri" data-act="bfApply"${X.ok?'':' disabled'}>Aplicar o BDI no orçamento</button><button data-act="bfPdf"${X.ok?'':' disabled'}>Composição do BDI (PDF)</button><button data-act="goto" data-tab="orcamento" data-id="${esc(cur)}">Ir para o Orçamento</button></div>
+  <p class="mut" style="margin:6px 0 0">Ao aplicar, o orçamento recebe o BDI e a soma dos tributos em "Impostos sobre a venda", e o lucro previsto passa a descontar os custos indiretos.</p></div>`}
+async function bfPdf(b){const o=S.obras[cur],X=o&&bfCalc(o);if(!X||!X.ok||!dl){mark('Download indisponível nesta visualização');return}const t=b.textContent;b.textContent='Gerando…';
+  try{await jsPdfReady();const cli=S.clientes[o.clienteId]||{},doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,B={fontStyle:'bold'},rr={halign:'right'},HS={fillColor:[255,255,255],textColor:[10,26,58],lineWidth:{bottom:.5},lineColor:[10,26,58]},ST={font:'helvetica',fontSize:9,cellPadding:1.8,lineColor:[212,216,223],lineWidth:.2,textColor:0};
+    let y=pdfHead(doc,W,'COMPOSIÇÃO DO BDI','Emitida em '+dbr(today()),[['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()]]);
+    if(X.ci.length){doc.autoTable({startY:y,head:[['CUSTOS INDIRETOS','QTD','UN','VALOR UNIT.','TOTAL (R$)']],body:X.ci.map(x=>[String(x.d||'').toUpperCase(),qf3(+x.q||0),x.u||'',f2(+x.p||0),f2(x.t)]).concat([[{content:'TOTAL DOS CUSTOS INDIRETOS',colSpan:4,styles:B},{content:f2(X.CI),styles:{...B,...rr}}]]),theme:'grid',margin:{left:14,right:14},styles:ST,headStyles:HS,columnStyles:{1:{cellWidth:16,...rr},2:{cellWidth:14},3:{cellWidth:28,...rr},4:{cellWidth:30,...rr}}});y=doc.lastAutoTable.finalY+6}
+    const body=[['Custo direto (orçamento)','',f2(X.CD)],['Custos indiretos','',f2(X.CI)],[{content:'BASE (DIRETO + INDIRETO)',styles:B},'',{content:f2(X.B),styles:B}]].concat(X.parts.map(([n,p,v])=>[n,f2(p*100)+'%',f2(v)]),X.trib.filter(z=>z[1]).map(([n,p,v])=>[n+' (sobre o preço)',f2(p*100)+'%',f2(v)]),[[{content:'PREÇO DE VENDA',styles:B},'',{content:f2(X.PV),styles:B}],[{content:'BDI',styles:B},{content:f2(X.bdi*100)+'%',styles:B},'']]);
+    doc.autoTable({startY:y,head:[['COMPONENTE','%','VALOR (R$)']],body,theme:'grid',margin:{left:14,right:14},styles:ST,headStyles:HS,columnStyles:{1:{cellWidth:24,...rr},2:{cellWidth:36,...rr}}});
+    y=doc.lastAutoTable.finalY+8;doc.setFontSize(8.5);doc.setTextColor(0);doc.text(doc.splitTextToSize('BDI = Preço de venda ÷ Custo direto − 1. Preço de venda = (Custo direto + Custos indiretos) × (1 + AC + S + G + R) × (1 + DF) × (1 + L) ÷ (1 − Tributos).',W-28),14,y);
+    pdfFoot(doc,W,H)();await dl.save({filename:fname('Composicao do BDI '+o.nome)+'.pdf',data:doc.output('blob')});mark('Composição do BDI pronta');
+  }catch(e){mark('Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
+Object.assign(NA,{
+  ciAdd(b){const o=S.obras[cur],F=bfOf(o),m=b.dataset.k!=null?CIMOD[+b.dataset.k]:null;F.ci.push(m?{d:m[0],u:m[1],q:1,p:0}:{d:'',u:'vb',q:1,p:0});save('obras',cur);render();const x=app.querySelector(`[data-b="obras|${CSS.escape(o.id)}|bdiF.ci.${F.ci.length-1}.${m?'p':'d'}"]`);if(x)x.focus()},
+  ciRm(b){const o=S.obras[cur];bfOf(o).ci.splice(+b.dataset.j,1);save('obras',cur);render()},
+  bfReg(b){const o=S.obras[cur],F=bfOf(o),T=b.dataset.r==='simples'?{das:4.5,pis:0,cofins:0,iss:0,irpj:0,csll:0,cprb:0}:{das:0,pis:.65,cofins:3,iss:3,irpj:1.2,csll:1.08,cprb:0};Object.assign(F,{ac:F.ac??4,s:F.s??.4,g:F.g??.4,r:F.r??1.27,df:F.df??1.23,l:F.l??7.4},T);save('obras',cur);render();mark(b.dataset.r==='simples'?'DAS de 4,5% é a 1ª faixa do Anexo IV: use a alíquota efetiva da sua empresa':'Valores típicos preenchidos: confira o ISS do município')},
+  bfApply(b){confirm2(b,()=>{const o=S.obras[cur],X=bfCalc(o);if(!X.ok)return;o.bdi=r2(X.bdi*100);o.imp=r2(X.I*100);o.ciAp=r2(X.CI+X.pA+X.pDF);save('obras',cur);render();mark('BDI de '+f2(o.bdi)+'% aplicado no orçamento de '+o.nome)})},
+  bfPdf(b){bfPdf(b)},
+});
+
+/* ---------- CONTRATOS DE EMPREITEIRO E DIARISTA ---------- */
+let ctSel=null;
+function ctLines(o){const m=o.mob||{};return [...(m.emp||[]).filter(x=>x.id).map(x=>({key:'e:'+x.id,t:'e',x,nome:'Empreiteiro – '+(x.nome||S.prof[x.profId]?.nome||'sem nome')})),...(m.eq||[]).filter(x=>x.id).map(x=>({key:'d:'+x.id,t:'d',x,nome:'Diarista – '+(x.nome||S.prof[x.profId]?.nome||x.funcao||'sem nome')}))]}
+const ctOf=x=>{x.ctr=x.ctr||{};return x.ctr};
+function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
+  const emp=B(e.razao||'AGX ENGENHARIA'),nome=x.nome||p.nome||'',pj=String(p.doc||'').replace(/\D/g,'').length===14;
+  const qEmp=`${emp.toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}`;
+  const ini=k.ini||o.inicio||'',fim=k.fim||x.prazo||o.fim||'',num=k.num||((L.t==='e'?'EMP-':'DIA-')+String(ini||today()).slice(0,4)+'-'+String(x.id).slice(-4).toUpperCase());
+  const local=`na obra "${B(o.nome)}", situada em ${B(o.endereco)}`;
+  if(L.t==='e'){
+    const sv=empServ(o,x.id),V=sv.reduce((a,s)=>a+s.v,0)||(+x.valor||0),ret=+k.ret||0;
+    const qCtd=pj||p.empresa?`${B(p.empresa||nome).toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(p.doc)}, com sede em ${B(p.endereco)}${nome&&p.empresa?', neste ato representada por '+nome.toUpperCase():''}`:`${B(nome).toUpperCase()}, profissional autônomo, inscrito(a) no CPF sob o nº ${B(p.doc)}, residente e domiciliado(a) em ${B(p.endereco)}`;
+    P.push(['t','CONTRATO DE SUBEMPREITADA DE SERVIÇOS DE CONSTRUÇÃO CIVIL']);P.push(['s','Contrato nº '+num]);
+    pp(`Pelo presente instrumento particular, de um lado ${qEmp}, doravante denominada CONTRATANTE; e, de outro lado, ${qCtd}${p.tel?', telefone '+p.tel:''}, doravante denominado(a) SUBEMPREITEIRO(A); têm entre si justo e contratado o presente Contrato de Subempreitada, que se regerá pelos arts. 610 a 626 do Código Civil (Lei nº 10.406/2002) e pelas cláusulas a seguir.`);
+    h('CLÁUSULA PRIMEIRA – DO OBJETO');
+    pp(`1.1. O objeto deste contrato é a execução, pelo(a) SUBEMPREITEIRO(A), ${k.lavor===false?'com fornecimento de materiais, mão de obra e equipamentos':'em regime de empreitada de mão de obra (lavor), com ferramentas e equipamentos próprios, cabendo à CONTRATANTE o fornecimento dos materiais'}, dos serviços relacionados no Anexo I, ${local}${cli.nome?', de propriedade de '+String(cli.nome).toUpperCase():''}.`);
+    pp('1.2. Os serviços serão executados conforme os projetos, as especificações da CONTRATANTE e as normas técnicas da ABNT aplicáveis. Serviços não relacionados no Anexo I dependerão de acordo escrito com preço e prazo próprios.');
+    h('CLÁUSULA SEGUNDA – DO PREÇO');
+    pp(`2.1. Pela execução dos serviços, a CONTRATANTE pagará ao(à) SUBEMPREITEIRO(A) o valor total de ${R(V)} (${extenso(V)}), conforme os preços do Anexo I.`);
+    pp(`2.2. O preço inclui toda a mão de obra, encargos trabalhistas e previdenciários do pessoal do(a) SUBEMPREITEIRO(A), ferramentas, equipamentos de uso próprio, transporte e alimentação de sua equipe${k.inclui?', '+k.inclui:''}, nada mais podendo ser cobrado além do aqui previsto.`);
+    h('CLÁUSULA TERCEIRA – DAS MEDIÇÕES E DO PAGAMENTO');
+    pp(`3.1. Os pagamentos serão feitos ${k.pag||'por medição dos serviços efetivamente executados'}, com base nas quantidades conferidas pela CONTRATANTE e nos preços unitários do Anexo I.`);
+    if(ret)pp(`3.2. De cada medição será retido o percentual de ${pc(ret)} a título de garantia de execução, devolvido em até 30 (trinta) dias após o recebimento definitivo dos serviços, sem correção.`);
+    pp(`3.${ret?3:2}. Os pagamentos serão feitos por transferência bancária ou PIX${p.pix?' (chave '+p.pix+')':''}, mediante recibo ou nota fiscal. A CONTRATANTE fará as retenções de tributos e contribuições previstas em lei, quando cabíveis, inclusive a retenção previdenciária de que trata o art. 31 da Lei nº 8.212/1991 e o ISS do município da obra.`);
+    h('CLÁUSULA QUARTA – DO PRAZO');
+    pp(ini||fim?`4.1. Os serviços terão início em ${dbr(ini)||'______'} e deverão estar concluídos até ${dbr(fim)||'______'}, prorrogando-se o prazo por chuvas, falta de materiais a cargo da CONTRATANTE ou alterações solicitadas por ela, mediante registro no diário de obra.`:'4.1. Os serviços terão início em ____/____/______ e deverão estar concluídos até ____/____/______.');
+    h('CLÁUSULA QUINTA – DAS OBRIGAÇÕES DO(A) SUBEMPREITEIRO(A)');
+    ['a) executar os serviços com boa técnica, seguindo projetos, especificações e normas técnicas, e refazer às suas expensas o que for executado em desacordo;','b) dirigir e fiscalizar sua própria equipe, que trabalhará sob sua exclusiva subordinação e responsabilidade;','c) arcar com salários, encargos trabalhistas, previdenciários, fiscais e securitários do seu pessoal, e apresentar à CONTRATANTE, quando solicitado, os comprovantes de recolhimento;','d) cumprir as normas de segurança e saúde no trabalho, em especial a NR-18 e a NR-6, fornecendo e exigindo o uso de EPI por sua equipe;','e) zelar pelos materiais recebidos e pela limpeza e organização da sua área de trabalho;','f) responder por danos causados à CONTRATANTE ou a terceiros por culpa sua ou de sua equipe.'].forEach(l);
+    h('CLÁUSULA SEXTA – DAS OBRIGAÇÕES DA CONTRATANTE');
+    ['a) efetuar os pagamentos nos prazos combinados;','b) fornecer os materiais necessários, nos prazos, quando a empreitada for somente de mão de obra;','c) dar acesso à obra e informações técnicas necessárias à execução;','d) conferir e aprovar as medições em até 3 (três) dias úteis.'].forEach(l);
+    h('CLÁUSULA SÉTIMA – DA INEXISTÊNCIA DE VÍNCULO EMPREGATÍCIO');
+    pp('7.1. O(A) SUBEMPREITEIRO(A) executa os serviços com autonomia técnica e administrativa, por sua conta e risco, sem subordinação, exclusividade ou controle de jornada pela CONTRATANTE. Não há vínculo empregatício entre a CONTRATANTE e o(a) SUBEMPREITEIRO(A) ou as pessoas por ele(a) contratadas, que são de sua exclusiva responsabilidade.');
+    h('CLÁUSULA OITAVA – DA RESCISÃO');
+    pp('8.1. O contrato poderá ser rescindido por descumprimento de qualquer cláusula não sanado em 5 (cinco) dias após aviso escrito, ou por acordo entre as partes. Na rescisão, será feita medição final e pagos os serviços executados e aprovados até a data.');
+    if(k.extras&&k.extras.trim()){h('CLÁUSULA NONA – DISPOSIÇÕES ADICIONAIS');k.extras.trim().split(/\n+/).forEach((t,j)=>pp(`9.${j+1}. ${t.trim()}`))}
+    h((k.extras&&k.extras.trim()?'CLÁUSULA DÉCIMA':'CLÁUSULA NONA')+' – DO FORO');
+    pp(`Fica eleito o foro da comarca de ${e.foro||'Salvador/BA'} para dirimir as questões oriundas deste contrato.`);
+    P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(k.data||today())}.`]);
+    P.push(['sig',[['CONTRATANTE',emp.toUpperCase(),'Rep.: '+B(e.rep)],['SUBEMPREITEIRO(A)',B(p.empresa||nome).toUpperCase(),(pj?'CNPJ ':'CPF ')+B(p.doc)]]]);
+    P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
+    P.push(['ax','ANEXO I – SERVIÇOS E PREÇOS DA SUBEMPREITADA',['Item','Serviço','Valor'],sv.map(s=>[s.n,`${s.d} – ${qf3(s.q)} ${s.u} × ${R(s.pu)}`,R(s.v)]).concat([['','VALOR TOTAL',R(V)]])]);
+  }else{
+    const sv=(o.rows||[]).map((r,i)=>[r,i]).filter(([r])=>r.l==3&&moRow(o,r)&&r.moBy===L.key).map(([r,i])=>c.n[i]+' '+String(r.d||'').toUpperCase());
+    const di=+x.diaria||0,al=+x.alim||0,tr=+x.transp||0,dias=+x.dias||0,qt=+x.qtd||1,tot=eqLine(x),fun=x.funcao||p.funcao||'profissional';
+    P.push(['t','CONTRATO DE PRESTAÇÃO DE SERVIÇOS AUTÔNOMOS POR DIÁRIA']);P.push(['s','Contrato nº '+num]);
+    pp(`Pelo presente instrumento particular, de um lado ${qEmp}, doravante denominada CONTRATANTE; e, de outro lado, ${B(nome).toUpperCase()}, ${fun.toLowerCase()}, profissional autônomo(a), inscrito(a) no CPF sob o nº ${B(p.doc)}${p.endereco?', residente em '+p.endereco:''}${p.tel?', telefone '+p.tel:''}, doravante denominado(a) PRESTADOR(A); têm entre si justo e contratado o presente Contrato de Prestação de Serviços, regido pelos arts. 593 a 609 do Código Civil (Lei nº 10.406/2002) e pelas cláusulas a seguir.`);
+    h('CLÁUSULA PRIMEIRA – DO OBJETO');
+    pp(`1.1. O(A) PRESTADOR(A) prestará serviços de ${fun.toLowerCase()} ${local}, compreendendo${sv.length?' os seguintes serviços:':' os serviços de sua especialidade indicados pela CONTRATANTE.'}`);
+    sv.forEach(s=>l('• '+s));if(k.serv&&k.serv.trim())k.serv.trim().split(/\n+/).forEach(s=>l('• '+s.trim()));
+    h('CLÁUSULA SEGUNDA – DA REMUNERAÇÃO');
+    pp(`2.1. O(A) PRESTADOR(A) receberá ${R(di)} (${extenso(di)}) por dia efetivamente trabalhado. Meio dia de trabalho será pago pela metade, e os dias não trabalhados não serão remunerados.`);
+    if(al||tr)pp(`2.2. Além da diária, a CONTRATANTE pagará, por dia trabalhado, ${[al&&'ajuda de alimentação de '+R(al)+' ('+extenso(al)+')',tr&&'ajuda de transporte de '+R(tr)+' ('+extenso(tr)+')'].filter(Boolean).join(' e ')}, de natureza indenizatória.`);
+    pp(`2.${al||tr?3:2}. Previsão inicial: ${qf3(dias)} dia(s) de trabalho${qt>1?' para '+qt+' profissionais':''}, totalizando cerca de ${R(tot)} (${extenso(tot)}), valor estimado que será ajustado aos dias efetivamente trabalhados.`);
+    pp(`2.${al||tr?4:3}. O pagamento será feito ${k.pag||'semanalmente'}, por PIX${p.pix?' (chave '+p.pix+')':''} ou transferência, mediante recibo. Adiantamentos eventuais serão descontados no pagamento seguinte. A CONTRATANTE reterá e recolherá a contribuição previdenciária do(a) PRESTADOR(A) como contribuinte individual (art. 4º da Lei nº 10.666/2003) e recolherá a contribuição a seu cargo (art. 22, III, da Lei nº 8.212/1991).`);
+    h('CLÁUSULA TERCEIRA – DO PRAZO');
+    pp(ini||fim?`3.1. Os serviços serão prestados de ${dbr(ini)||'______'} a ${dbr(fim)||'______'}, podendo o prazo ser alterado por acordo entre as partes.`:'3.1. Os serviços serão prestados no período de ____/____/______ a ____/____/______.');
+    h('CLÁUSULA QUARTA – DA AUTONOMIA E DA INEXISTÊNCIA DE VÍNCULO EMPREGATÍCIO');
+    pp('4.1. Os serviços são prestados de forma autônoma e eventual, por tarefa e período determinados, sem exclusividade. O(A) PRESTADOR(A) pode prestar serviços a terceiros e organizar a execução do seu trabalho.');
+    pp('4.2. As partes declaram que este contrato não gera vínculo empregatício, não se aplicando a ele a Consolidação das Leis do Trabalho, por não estarem presentes os requisitos da relação de emprego.');
+    h('CLÁUSULA QUINTA – DA SEGURANÇA DO TRABALHO');
+    pp('5.1. O(A) PRESTADOR(A) cumprirá as normas de segurança da obra, em especial a NR-18, e usará os equipamentos de proteção individual (NR-6) fornecidos pela CONTRATANTE durante a permanência na obra.');
+    h('CLÁUSULA SEXTA – DAS OBRIGAÇÕES');
+    ['a) o(a) PRESTADOR(A) executará os serviços com zelo e boa técnica e refará, sem custo, o que for executado em desacordo com as orientações técnicas;','b) a CONTRATANTE fornecerá os materiais e o acesso à obra e pagará a remuneração nos prazos combinados;','c) as ferramentas de uso pessoal são de responsabilidade do(a) PRESTADOR(A), salvo acordo diferente.'].forEach(l);
+    h('CLÁUSULA SÉTIMA – DA RESCISÃO');
+    pp('7.1. Qualquer das partes poderá encerrar este contrato a qualquer tempo, mediante aviso com 1 (um) dia de antecedência, pagando-se os dias trabalhados até a data.');
+    if(k.extras&&k.extras.trim()){h('CLÁUSULA OITAVA – DISPOSIÇÕES ADICIONAIS');k.extras.trim().split(/\n+/).forEach((t,j)=>pp(`8.${j+1}. ${t.trim()}`))}
+    h((k.extras&&k.extras.trim()?'CLÁUSULA NONA':'CLÁUSULA OITAVA')+' – DO FORO');
+    pp(`Fica eleito o foro da comarca de ${e.foro||'Salvador/BA'} para dirimir as questões oriundas deste contrato.`);
+    P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(k.data||today())}.`]);
+    P.push(['sig',[['CONTRATANTE',emp.toUpperCase(),'Rep.: '+B(e.rep)],['PRESTADOR(A)',B(nome).toUpperCase(),'CPF '+B(p.doc)]]]);
+    P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
+  }
+  return {P,num,nome}}
+function vCtEq(){ensureCur();const o=S.obras[cur];if(!o)return noObra();const L=ctLines(o);
+  if(!L.length)return `<div class="card empty"><p>Nenhum empreiteiro ou diarista no orçamento desta obra.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra, ou dentro da composição do serviço.</p></div>`;
+  if(!L.find(z=>z.key===ctSel))ctSel=L[0].key;const Ln=L.find(z=>z.key===ctSel),x=Ln.x,k=ctOf(x),p=S.prof[x.profId]||{},D=ctDoc(o,Ln),id=o.id,arr=Ln.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),pre=`obras|${id}|mob.${arr}.${j}.ctr.`;
+  const fld=(f,l,t='s',w='1 1 180px',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="${esc(pre+f)}" data-bt="s" value="${esc(k[f]||'')}">`:bi(pre+f,k[f],'',t,ph)}</label>`;
+  const falta=[!x.profId&&'escolher a pessoa do cadastro (Equipe › Profissionais) para puxar CPF/CNPJ e endereço',x.profId&&!p.doc&&'CPF/CNPJ no cadastro da pessoa',!EMP().cnpj&&'dados da sua empresa (aba Contrato)',!o.endereco&&'endereço da obra'].filter(Boolean);
+  return `<div class="row"><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
+  ${falta.length?`<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Para completar o contrato: ${falta.join('; ')}.</div>`:''}
+  <div class="card"><h2 style="font-size:18px;margin-bottom:10px">Condições</h2><div class="row">${fld('ini','Início','date','0 1 170px')}${fld('fim','Término','date','0 1 170px')}${fld('data','Data de assinatura','date','0 1 180px')}${fld('num','Nº do contrato','s','0 1 170px',D.num)}${fld('pag','Forma de pagamento','s','2 1 260px',Ln.t==='e'?'por medição quinzenal dos serviços executados':'semanalmente, às sextas-feiras')}${Ln.t==='e'?fld('ret','Retenção de garantia (%)','n','0 1 190px'):''}</div>
+  <div class="row" style="margin-top:10px">${Ln.t==='e'?`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-b="${esc(pre+'lavor')}" data-bt="c" style="width:20px;height:20px"${k.lavor===false?'':' checked'}> Somente mão de obra (os materiais são da contratante)</label>${fld('inclui','O preço também inclui','s','2 1 300px','Ex.: andaimes e betoneira')}`:`<label style="flex:2 1 400px">Outros serviços que ele vai executar (um por linha)<textarea data-b="${esc(pre+'serv')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.serv||'')}</textarea></label>`}
+  <label style="flex:2 1 400px">Cláusulas adicionais (uma por linha)<textarea data-b="${esc(pre+'extras')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.extras||'')}</textarea></label></div>
+  <div class="btns" style="margin-top:12px"><button class="pri" data-act="ctPdf">Baixar contrato em PDF</button><button data-act="ctCopy">Copiar texto</button></div>
+  <p class="mut" style="margin:8px 0 0">Modelo baseado no Código Civil (${Ln.t==='e'?'subempreitada, arts. 610 a 626':'prestação de serviços, arts. 593 a 609'}) e nas leis de previdência citadas. Escrever no contrato que não há vínculo não basta: na prática, a Justiça do Trabalho olha se houve subordinação, horário controlado e trabalho contínuo. Recomenda-se revisão por advogado antes do primeiro uso.</p></div>
+  <div class="scroll" style="padding:4px 2px 12px" data-live="ctpaper"><div class="paper" style="min-width:640px;max-width:860px"><div class="ph">${LOGO}</div>${ctrHtml(D.P)}</div></div>`}
+Object.assign(NA,{
+  ctPdf(b){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;const D=ctDoc(o,Ln);pPdf(b,D.P,D.num,'Contrato '+D.num+' '+D.nome)},
+  ctCopy(){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;try{navigator.clipboard.writeText(ctrTxt(ctDoc(o,Ln).P)).then(()=>mark('Texto do contrato copiado'),()=>mark('Não foi possível copiar'))}catch(e){mark('Não foi possível copiar')}},
+  ctGo(b){ctSel=b.dataset.k;if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe'},
+});
+app.addEventListener('change',e=>{if(e.target.dataset.ctsel){ctSel=e.target.value;render()}});
+
 /* ---------- ROUTER ---------- */
-const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash};
+const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi};
 function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'painel';if(nt!==tab){preview=false;pickRow=null}tab=nt;
@@ -2169,7 +2334,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 56 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 57 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
