@@ -49,11 +49,11 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 62</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 63</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
-<a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#bdi">Formação do BDI</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#relatorios">Relatórios</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
+<a href="#arquivo">Arquivo</a><a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#bdi">Formação do BDI</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#relatorios">Relatórios</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
 </nav>
 <button id="navT" aria-label="Ocultar o menu" title="Ocultar o menu (página cheia)">◀</button>
 </header>
@@ -2269,8 +2269,73 @@ Object.assign(NA,{
   empSv(b){const o=S.obras[cur],m=mobOf(o),x=m.emp[+b.dataset.j],r=(o.rows||[])[+b.dataset.i];if(!x||!r)return;const key='e:'+x.id;
     if(r.moBy===key&&moRow(o,r)){r.moBy='';r.moX=false}else{r.moBy=key;r.moX=true}if(!empGlob(o))m.misto=true;m.on=true;save('obras',cur);render()}
 });
+/* ---------- ARQUIVO: SALVAR / SALVAR COMO / ABRIR A OBRA EM PDF ---------- */
+let arqH={},arqOpen=null,arqNome={};
+const ARQMK='AGXERP1:',ARQFIM=':AGXFIM';
+function b64enc(s){const u=new TextEncoder().encode(s);let r='';for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)}
+function b64dec(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
+function arqPack(o){const id=o.id,f=col=>Object.values(S[col]||{}).filter(x=>x&&x.obraId===id),m=o.mob||{},pid=new Set([...(m.eq||[]),...(m.emp||[])].map(x=>x.profId).filter(Boolean));
+  f('ponto').forEach(x=>x.profId&&pid.add(x.profId));const prof={};pid.forEach(k=>{if(S.prof[k])prof[k]=S.prof[k]});
+  const lanc=f('lanc'),fid=new Set(lanc.map(x=>x.fornId).filter(Boolean)),forn={};fid.forEach(k=>{if(S.forn[k])forn[k]=S.forn[k]});
+  return {app:'AGX-ERP',v:1,salvoEm:today(),obra:o,cliente:S.clientes[o.clienteId]||null,prof,forn,lanc,ponto:f('ponto'),vis:f('vis'),rel:f('rel'),fotos:f('fotos')}}
+async function arqPdf(o){await jsPdfReady();const P=arqPack(o),c=calc(o),cli=S.clientes[o.clienteId]||{},doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,rr={halign:'right'},HS={fillColor:[255,255,255],textColor:[10,26,58],lineWidth:{bottom:.5},lineColor:[10,26,58]},ST={font:'helvetica',fontSize:8,cellPadding:1.4,lineColor:[212,216,223],lineWidth:.2,textColor:0};
+  let y=pdfHead(doc,W,'ARQUIVO DA OBRA','Salvo em '+dbr(today())+' · ERP AGX',[['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['SITUAÇÃO: ',stOf(o)+' · avanço físico '+P2(c.fis)]]);
+  let sn=0;const sec=t=>{t=(++sn)+'. '+t;if(y>H-40){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(10,26,58);doc.text(t,14,y+4);doc.setTextColor(0);y+=7};
+  const tab=(head,body,cs={},bold)=>{doc.autoTable({startY:y,head:[head],body,theme:'grid',margin:{left:14,right:14,bottom:16},styles:ST,headStyles:HS,columnStyles:cs,didParseCell:bold||(()=>{}),didDrawPage:pdfFoot(doc,W,H)});y=doc.lastAutoTable.finalY+6};
+  sec('RESUMO');tab(['ITEM','VALOR (R$)'],[['Custo direto',f2(c.custo)],['BDI ('+f2((c.bdi||0)*100)+'%)',f2(c.vendaB-c.custo)],...(c.descV?[['Desconto ao cliente',f2(-c.descV)]]:[]),['Preço de venda',f2(c.venda)],['Recebido',f2(c.receb)],['Gasto',f2(c.gasto)]],{1:rr});
+  const rows=o.rows||[];sec('ORÇAMENTO (CUSTO DIRETO)');tab(['ITEM','DESCRIÇÃO','UN','QTD','UNIT.','TOTAL'],rows.map((r,i)=>r.l<3?[c.n[i],String(r.d||'').toUpperCase(),'','','',f2(c.t[i])]:[c.n[i],r.d||'',r.u||'',qf4(qtd(r)),f2(qtd(r)?c.t[i]/qtd(r):0),f2(c.t[i])]).concat(c.eq>.005?[['','MÃO DE OBRA CONTRATADA (EMPREITADA / DIÁRIAS)','vb','1',f2(c.eq),f2(c.eq)]]:[],c.dsl>.005?[['','VISITAS, COMBUSTÍVEL E ALIMENTAÇÃO','vb','1',f2(c.dsl),f2(c.dsl)]]:[],[['','TOTAL DO ORÇAMENTO','','','',f2(c.custo)]]),{0:{cellWidth:14},2:{cellWidth:12},3:{halign:'right',cellWidth:18},4:{halign:'right',cellWidth:22},5:{halign:'right',cellWidth:24}},d=>{if(d.section==='body'&&(!rows[d.row.index]?d.row.index===d.table.body.length-1:rows[d.row.index].l<3))d.cell.styles.fontStyle='bold'});
+  const m=o.mob||{};if(m.on&&((m.eq||[]).length||(m.emp||[]).length)){sec('MÃO DE OBRA CONTRATADA');tab(['TIPO','NOME','DESCRIÇÃO','VALOR (R$)'],[...(m.emp||[]).map(x=>['Empreitada',x.nome||'',x.desc||'',f2(+x.valor||0)]),...(m.eq||[]).map(x=>['Diária',(x.funcao||'')+(x.nome?' – '+x.nome:''),(+x.qtd||0)+' pessoa(s) × '+(+x.dias||0)+' dia(s)',f2(eqLine(x))])],{3:rr})}
+  if(P.lanc.length){sec('FINANCEIRO');tab(['DATA','DESCRIÇÃO','TIPO','VALOR (R$)'],P.lanc.sort((a,b)=>String(a.data).localeCompare(String(b.data))).map(l=>[dbr(l.data),l.desc||l.cat||'',l.tipo==='receita'?'Receita':'Despesa',f2(+l.valor||0)]),{3:rr})}
+  const med=o.med||[];if(med.length||P.rel.length){sec('MEDIÇÕES E RELATÓRIOS');doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(med.length+' medição(ões) do cliente · '+P.rel.length+' relatório(s) de obra · '+P.fotos.length+' foto(s)',14,y+3);y+=9}
+  if(y>H-30){doc.addPage();y=20}doc.setFont('helvetica','italic');doc.setFontSize(8.5);doc.setTextColor(80);doc.text(doc.splitTextToSize('Este PDF guarda todos os dados da obra (orçamento, composições, equipe, medições, financeiro, contratos, relatórios e fotos). Para editar, abra no ERP AGX › Arquivo › Abrir.',W-28),14,y+3);doc.setTextColor(0);
+  pdfFoot(doc,W,H)();doc.setProperties({title:'Arquivo da obra '+(o.nome||''),subject:'ERP AGX',creator:'AGX Engenharia ERP'});
+  doc.addMetadata(ARQMK+b64enc(JSON.stringify(P))+ARQFIM,'https://agx.eng.br/erp/');return doc.output('blob')}
+const P2=v=>f2((v||0)*100).replace(/,00$/,'')+'%';
+function arqRead(buf){const s=new TextDecoder('latin1').decode(buf),t=s.trimStart();if(t[0]==='{'){const j=JSON.parse(new TextDecoder().decode(buf));if(j.app==='AGX-ERP')return j}
+  const a=s.indexOf(ARQMK);if(a<0)return null;const b=s.indexOf(ARQFIM,a);if(b<0)return null;const j=JSON.parse(b64dec(s.slice(a+ARQMK.length,b).replace(/\s+/g,'')));return j&&j.app==='AGX-ERP'?j:null}
+const arqName=o=>fname(arqNome[o.id]||('Obra '+(o.nome||'sem nome')))+'.pdf';
+async function arqWrite(h,blob){const w=await h.createWritable();await w.write(blob);await w.close()}
+function vArq(){ensureCur();const o=S.obras[cur],J=arqOpen,ex=J&&S.obras[J.obra.id],fs=!!window.showSaveFilePicker;
+  const op=J?`<div class="card" style="border:2px solid var(--bl,#1F6BFF)"><h2 style="font-size:18px;margin-bottom:6px">Arquivo aberto: ${esc(J.obra.nome||'obra')}</h2>
+    <p style="margin:0 0 8px">Cliente: <b>${esc((J.cliente||{}).nome||'—')}</b> · salvo em ${esc(dbr((J.salvoEm||'').slice(0,10))||'—')} · ${(J.obra.rows||[]).filter(r=>r.l==3).length} serviço(s) no orçamento · ${(J.lanc||[]).length} lançamento(s) · ${(J.obra.med||[]).length} medição(ões) · ${(J.rel||[]).length} relatório(s) · ${(J.fotos||[]).length} foto(s)</p>
+    ${ex?`<p class="neg" style="margin:0 0 8px">Esta obra já existe no ERP. Escolha se quer trocar a que está no ERP pela do arquivo, ou abrir o arquivo como uma obra nova.</p>`:''}
+    <div class="btns">${ex?`<button class="pri" data-act="arqImp" data-v="sub">Substituir a obra do ERP pela do arquivo</button><button data-act="arqImp" data-v="copia">Abrir como obra nova (cópia)</button>`:`<button class="pri" data-act="arqImp" data-v="sub">Abrir no ERP</button>`}<button data-act="arqCancel">Cancelar</button></div></div>`:'';
+  return `<div class="top"><h1>Arquivo</h1></div>${op}
+  <div class="card"><h2 style="font-size:18px;margin-bottom:6px">Salvar a obra em PDF</h2>
+  <p class="mut" style="margin:0 0 10px">O PDF mostra o resumo da obra para leitura e guarda dentro dele todos os dados: orçamento, composições, equipe, empreitadas, medições, financeiro, contratos, relatórios e fotos. Depois é só usar <b>Abrir</b> para continuar editando.</p>
+  ${o?`<div class="row" style="align-items:end;margin-bottom:10px"><label style="flex:1 1 300px">Obra${obraSel('data-sel="obra"')}</label><label style="flex:1 1 300px">Nome do arquivo${`<input data-an="${esc(o.id)}" value="${esc(arqNome[o.id]||'Obra '+(o.nome||''))}">`}</label></div>
+  <div class="btns"><button class="pri" data-act="arqSalvar">Salvar</button><button data-act="arqSalvarComo">Salvar como…</button><button data-act="arqAbrir">Abrir…</button></div>
+  <p class="mut" style="margin:8px 0 0;font-size:13px">${arqH[o.id]?'Salvar grava por cima do arquivo <b>'+esc(arqH[o.id].name)+'</b>.':'Salvar baixa o PDF com o nome acima.'} ${fs?'Salvar como deixa você escolher a pasta e o nome.':'Salvar como baixa o PDF com o nome acima (neste navegador não dá para escolher a pasta).'}</p>`:`<p>Nenhuma obra no ERP ainda.</p><div class="btns"><button class="pri" data-act="arqAbrir">Abrir…</button></div>`}
+  <input type="file" id="arqF" accept=".pdf,application/pdf,.json" hidden></div>
+  <div class="card"><h2 style="font-size:18px;margin-bottom:6px">Obras no ERP</h2><div class="scroll"><table class="sheet"><thead><tr><th>Obra</th><th>Cliente</th><th>Situação</th><th class="r">Preço de venda</th><th></th></tr></thead><tbody>${byName(S.obras).map(([id,x])=>{const cc=calc(x);return `<tr><td><b>${esc(x.nome)}</b></td><td>${esc((S.clientes[x.clienteId]||{}).nome||'—')}</td><td>${esc(stOf(x))}</td><td class="r">${f2(cc.venda)}</td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="arqSalvar" data-id="${esc(id)}">Salvar PDF</button><button data-act="arqEdit" data-id="${esc(id)}">Editar</button><button data-act="delObra" data-id="${esc(id)}">Excluir</button></div></td></tr>`}).join('')||'<tr><td colspan="5" class="mut">Nenhuma obra.</td></tr>'}</tbody></table></div></div>`}
+async function arqSave(b,como){const o=S.obras[b.dataset.id||cur];if(!o)return;const t=b.textContent;b.textContent='Gerando…';
+  try{const blob=await arqPdf(o),nm=arqName(o);
+    if(!como&&arqH[o.id]){await arqWrite(arqH[o.id],blob);mark('Obra salva em '+arqH[o.id].name)}
+    else if(como&&window.showSaveFilePicker){let h;try{h=await window.showSaveFilePicker({suggestedName:nm,types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]})}catch(e){if(e&&e.name==='AbortError'){b.textContent=t;return}h=null}
+      if(h){await arqWrite(h,blob);arqH[o.id]=h;arqNome[o.id]=h.name.replace(/\.pdf$/i,'');mark('Obra salva em '+h.name)}else{await dl.save({filename:nm,data:blob});mark('PDF da obra baixado: '+nm)}}
+    else{if(!dl){mark('Download indisponível nesta visualização');b.textContent=t;return}await dl.save({filename:nm,data:blob});mark('PDF da obra baixado: '+nm)}}
+  catch(e){console.error(e);mark('Não foi possível salvar o PDF')}b.textContent=t;if(tab==='arquivo')render()}
+async function arqLoad(buf,h){let J=null;try{J=arqRead(buf)}catch(e){J=null}if(!J){mark('Este arquivo não é um PDF de obra salvo pelo ERP AGX');return}arqOpen=J;arqOpen._h=h||null;location.hash='#arquivo';render();mark('Arquivo lido: escolha como abrir')}
+function arqImport(J,copia){let P=JSON.parse(JSON.stringify(J));delete P._h;const oid=P.obra.id;
+  if(copia){const map={};[oid,...P.lanc.map(x=>x.id),...P.ponto.map(x=>x.id),...P.vis.map(x=>x.id),...P.rel.map(x=>x.id),...P.fotos.map(x=>x.id)].forEach(k=>{if(k)map[k]=uid()+Math.random().toString(36).slice(2,4)});
+    let s=JSON.stringify(P);for(const[k,v]of Object.entries(map))s=s.split('"'+k+'"').join('"'+v+'"');P=JSON.parse(s);P.obra.nome=(P.obra.nome||'Obra')+' (cópia)'}
+  else{for(const col of ['lanc','ponto','vis','rel','fotos'])for(const[k,x]of Object.entries(S[col]||{}))if(x&&x.obraId===oid)del(col,k)}
+  const id=P.obra.id;S.obras[id]=P.obra;save('obras',id);
+  if(P.cliente&&P.cliente.id&&!S.clientes[P.cliente.id]){S.clientes[P.cliente.id]=P.cliente;save('clientes',P.cliente.id)}
+  for(const col of ['prof','forn'])for(const[k,x]of Object.entries(P[col]||{}))if(!S[col][k]){S[col][k]=x;save(col,k)}
+  for(const col of ['lanc','ponto','vis','rel','fotos'])(P[col]||[]).forEach(x=>{if(x&&x.id){S[col]=S[col]||{};S[col][x.id]=x;save(col,x.id)}});
+  return id}
+Object.assign(NA,{
+  arqSalvar(b){arqSave(b,false)},arqSalvarComo(b){arqSave(b,true)},
+  async arqAbrir(){if(window.showOpenFilePicker){try{const [h]=await window.showOpenFilePicker({types:[{description:'PDF da obra',accept:{'application/pdf':['.pdf'],'application/json':['.json']}}]});const f=await h.getFile();arqLoad(await f.arrayBuffer(),h);return}catch(e){if(e&&e.name==='AbortError')return}}const i=app.querySelector('#arqF');if(i){i.value='';i.click()}},
+  arqCancel(){arqOpen=null;render()},
+  arqImp(b){if(!arqOpen)return;const h=arqOpen._h,cp=b.dataset.v==='copia',id=arqImport(arqOpen,cp);if(h&&!cp)arqH[id]=h;arqOpen=null;cur=id;try{ls.set('agx-obra',cur)}catch(e){}mark(cp?'Obra aberta como cópia':'Obra aberta: pode editar normalmente');location.hash='#orcamento';render()},
+  arqEdit(b){cur=b.dataset.id;try{ls.set('agx-obra',cur)}catch(e){}location.hash='#orcamento';render()}
+});
+app.addEventListener('change',e=>{const el=e.target;if(el.id==='arqF'&&el.files&&el.files[0]){el.files[0].arrayBuffer().then(buf=>arqLoad(buf,null))}});
+app.addEventListener('input',e=>{const el=e.target;if(el.dataset.an!=null){arqNome[el.dataset.an]=el.value.trim()}});
 /* ---------- ROUTER ---------- */
-const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi,relatorios:vRel};
+const V={arquivo:vArq,obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi,relatorios:vRel};
 function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'painel';if(nt!==tab){preview=false;pickRow=null}tab=nt;
@@ -2462,7 +2527,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 62 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 63 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
