@@ -38,3 +38,11 @@ Em **Configurações → Importar dados (.json)**, escolha o arquivo `AGX ERP da
 - `composicoes.json`: base de composições analíticas (10.710 composições)
 - `sw.js`, `manifest.json`, `icon-*.png`: instalação e funcionamento offline
 - `lib/`: bibliotecas para gerar PDF (jsPDF) e Excel (ExcelJS e SheetJS), usadas também sem internet
+
+## Instalar sem o GitHub (pelo zip)
+
+Descompacte o zip e veja o arquivo `LEIA-ME-INSTALAR.txt`:
+- Windows: dois cliques em `INSTALAR-WINDOWS.bat` (cria o atalho "ERP AGX").
+- Mac/Linux: `INSTALAR-MAC-LINUX.command`.
+
+O ERP roda no próprio computador em http://localhost:8723 e funciona sem internet.

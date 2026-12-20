@@ -1,0 +1,36 @@
+COMO INSTALAR O ERP AGX NO COMPUTADOR (SEM PRECISAR DO GITHUB)
+================================================================
+
+WINDOWS
+1. Descompacte o zip (botao direito > Extrair tudo).
+2. Abra a pasta extraida e de dois cliques em INSTALAR-WINDOWS.bat
+   - Se aparecer "O Windows protegeu o computador", clique em
+     "Mais informacoes" e depois em "Executar assim mesmo".
+3. O ERP abre sozinho. Fica um atalho "ERP AGX" na area de trabalho
+   e no menu Iniciar. Para abrir nos outros dias, use esse atalho.
+   (Os arquivos ficam em %LOCALAPPDATA%\AGX-ERP)
+
+MAC
+1. Descompacte o zip.
+2. Botao direito em INSTALAR-MAC-LINUX.command > Abrir > Abrir.
+3. Fica o atalho "ERP AGX" na mesa (area de trabalho).
+   No Mac precisa ter o Python 3 (se pedir, instale pelo aviso do Mac).
+
+LINUX
+1. Descompacte o zip e rode ./INSTALAR-MAC-LINUX.command no terminal.
+
+COMO FUNCIONA
+- O ERP roda no proprio computador, no endereco http://localhost:8723
+  Funciona sem internet. Use o Google Chrome ou o Microsoft Edge.
+- No Chrome/Edge da para instalar como aplicativo: menu > Transmitir,
+  salvar e compartilhar > Instalar pagina como app (opcional).
+
+SEUS DADOS
+- Os dados desta instalacao ficam neste computador e sao separados dos
+  dados do ERP aberto pelo GitHub.
+- Para levar uma obra de um lugar para o outro, use a aba Arquivo:
+  Salvar (gera o PDF da obra) e, no outro, Abrir.
+- Ou ligue a sincronizacao com o GitHub na aba Configuracoes
+  (quando tiver internet).
+- Para atualizar para uma versao nova, rode o instalador da versao nova:
+  os dados continuam.
