@@ -1,0 +1,92 @@
+{
+  "name": "erp-agx",
+  "productName": "ERP AGX",
+  "version": "1.68.0",
+  "description": "ERP AGX Engenharia - orçamentos e gestão de obras",
+  "author": {
+    "name": "AGX Engenharia",
+    "email": "agenilson@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/agenilson/agx-erp",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-web": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "dist": "npm run dist:win",
+    "dist:win": "node prepare.js && electron-builder --win --dir --publish never && node build/win-installer.js"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/sora": "^5.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "resedit": "^3.1.1"
+  },
+  "build": {
+    "appId": "br.eng.agx.erp",
+    "productName": "ERP AGX",
+    "copyright": "AGX Engenharia",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "web/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "afterPack": "build/afterPack.js",
+    "fileAssociations": [
+      {
+        "ext": "agx",
+        "name": "Obra AGX",
+        "description": "Obra do ERP AGX",
+        "mimeType": "application/x-agx-obra",
+        "icon": "icon",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "ERP-AGX-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "ERP AGX",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "language": "1046",
+      "uninstallDisplayName": "ERP AGX"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "agenilson",
+        "repo": "agx-erp",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

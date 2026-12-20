@@ -46,3 +46,18 @@ Descompacte o zip e veja o arquivo `LEIA-ME-INSTALAR.txt`:
 - Mac/Linux: `INSTALAR-MAC-LINUX.command`.
 
 O ERP roda no próprio computador em http://localhost:8723 e funciona sem internet.
+
+## Programa de computador (Windows)
+
+O ERP também existe como programa instalável, parecido com os softwares de orçamento tradicionais:
+
+- **Download:** página [Releases](https://github.com/agenilson/agx-erp/releases/latest), arquivo `ERP-AGX-Setup-<versão>.exe`.
+- Na primeira vez, o programa pede a **pasta dos orçamentos**. Cada obra é salva como um arquivo **.agx** nessa pasta (dá para copiar, mandar por e-mail, guardar no pendrive; dois cliques abrem no ERP).
+- Funciona **sem internet**. Com internet, procura atualizações sozinho e avisa para reiniciar.
+- Para trazer os dados do ERP do navegador: no ERP antigo, Configurações › Exportar dados (.json); no programa, Configurações › Importar do ERP antigo.
+- Código do programa: pasta `desktop/` (Electron). Gerar o instalador: `cd desktop && npm install && npm run dist:win`.
+
+## Bases de preços
+
+- **SINAPI** (`composicoes.json`) e **SEINFRA 028.1** (`bases/seinfra.json`, gerada por `tools/build_seinfra.py` a partir das planilhas oficiais) já vêm no ERP.
+- Em **Composições › Bases e atualização**, carregue as planilhas novas da SINAPI (Caixa), SEINFRA ou ORSE: o ERP escolhe UF/regime, atualiza os preços dos insumos e, se houver o analítico, a estrutura das composições. Os seus preços próprios continuam valendo por cima.
