@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 50</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 51</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1186,7 +1186,7 @@ const bsel=(path,v,opts,attrs='')=>`<select data-b="${esc(path)}" data-bt="s" ${
 function bindDoc(el){const [col,id]=el.dataset.b.split('|');if(col==='config'){S.config[id]=S.config[id]||{id};return S.config[id]}return S[col]&&S[col][id]}
 function bindSet(el){const [col,id,p]=el.dataset.b.split('|'),doc=bindDoc(el);if(!doc)return false;const t=el.dataset.bt;
   const v=t==='c'?el.checked:t==='n'?(el.value.trim()===''?null:num(el.value)):el.value;setP(doc,p.split('.'),v);
-  if(el.dataset.fill){const path=p.split('.'),line=gp(doc,path.slice(0,-1)),pr=S.prof[el.value];if(line&&pr){line.nome=pr.nome;line.funcao=pr.funcao||'';if(el.dataset.fill==='eq'){line.diaria=+pr.diaria||0;line.alim=+pr.alim||0;line.transp=+pr.transp||0}}}
+  if(el.dataset.fill){const path=p.split('.'),line=gp(doc,path.slice(0,-1)),pr=S.prof[el.value];if(line&&pr){line.nome=pr.nome;line.funcao=pr.funcao||'';if(el.dataset.fill==='eq'){if(pr.tipo==='Mensalista'){line.diaria=r2(cltCalc(pr).dia);line.alim=0;line.transp=0}else{line.diaria=+pr.diaria||0;line.alim=+pr.alim||0;line.transp=+pr.transp||0}}else{if(!(+line.valor)&&+pr.valorEmp)line.valor=+pr.valorEmp;if(!line.desc&&pr.servico)line.desc=pr.servico}}}
   save(col,id);return true}
 function live(){const t=document.createElement('div');t.innerHTML=V[tab]();t.querySelectorAll('[data-live]').forEach(n=>{const o=app.querySelector(`[data-live="${n.dataset.live}"]`);if(o)o.replaceWith(n)})}
 const K2=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`;
@@ -1290,19 +1290,26 @@ function vEq(){
   if(eqV==='emp')return head+vEmp();
   if(eqV==='res')return head+filt+profResumo();
   if(eqV==='prof'){
+    const tp=e?.tipo||PTIPO[0],grp=(t,html)=>`<fieldset data-grp="${t}" style="border:0;padding:0;margin:10px 0 0"${tp===t?'':' hidden'}>${html}</fieldset>`,ci=(nm,l,v,ph='',w='')=>`<label${w?` style="flex:${w}"`:''}>${l}<input name="${nm}" inputmode="decimal" value="${esc(v==null||v===''?'':inp(v))}"${ph?` placeholder="${esc(ph)}"`:''}></label>`,RG=CLTREG[e?.regime||'simples'];
     const form=showForm.prof?`<form class="card" data-form="prof"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar profissional':'Novo profissional'}</h2>
-    <div class="row"><label style="flex:2 1 240px">Nome<input name="nome" required value="${esc(e?.nome)}"></label><label>Função<select name="funcao">${FUN.map(x=>`<option${e?.funcao===x?' selected':''}>${x}</option>`).join('')}</select></label><label>Forma de contratação<select name="tipo">${PTIPO.map(x=>`<option${(e?.tipo||PTIPO[0])===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
+    <div class="row"><label style="flex:2 1 240px">Nome<input name="nome" required value="${esc(e?.nome)}"></label><label>Função / especialidade<select name="funcao">${FUN.map(x=>`<option${e?.funcao===x?' selected':''}>${x}</option>`).join('')}</select></label><label>Forma de contratação<select name="tipo">${PTIPO.map(x=>`<option${tp===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
     <div class="row" style="margin-top:10px"><label>CPF / CNPJ<input name="doc" value="${esc(e?.doc)}"></label><label>Telefone<input name="tel" inputmode="tel" value="${esc(e?.tel)}"></label><label>Chave PIX<input name="pix" value="${esc(e?.pix)}"></label></div>
-    <div class="row" style="margin-top:10px"><label>Valor da diária (R$)<input name="diaria" inputmode="decimal" value="${esc(inp(e?.diaria??''))}"></label><label>Alimentação por dia (R$)<input name="alim" inputmode="decimal" value="${esc(inp(e?.alim??''))}" placeholder="${esc(f2(PAR().alim))}"></label><label>Transporte por dia (R$)<input name="transp" inputmode="decimal" value="${esc(inp(e?.transp??''))}"></label></div>
+    ${grp('Diarista',`<div class="row">${ci('diaria','Valor da diária (R$)',e?.diaria)}${ci('alim','Alimentação por dia (R$)',e?.alim,f2(PAR().alim))}${ci('transp','Transporte por dia (R$)',e?.transp)}</div>`)}
+    ${grp('Empreiteiro / subempreiteiro',`<div class="row"><label style="flex:2 1 240px">Empresa / razão social<input name="empresa" value="${esc(e?.empresa)}" placeholder="Se for pessoa jurídica"></label><label style="flex:2 1 260px">Endereço<input name="endereco" value="${esc(e?.endereco)}"></label></div>
+      <div class="row" style="margin-top:10px"><label style="flex:2 1 260px">Serviço contratado<input name="servico" value="${esc(e?.servico)}" placeholder="Ex.: alvenaria e reboco"></label>${ci('valorEmp','Valor da empreitada (R$)',e?.valorEmp,'','0 1 200px')}<label style="flex:1 1 220px">Forma de pagamento<input name="pagto" value="${esc(e?.pagto)}" placeholder="Ex.: por medição quinzenal"></label></div>
+      <p class="mut" style="margin:8px 0 0">Empreitada não tem diária, alimentação nem transporte: vale o valor fechado do serviço.</p>`)}
+    ${grp('Mensalista',`<div class="row">${ci('salario','Salário (R$/mês)',e?.salario,'','0 1 180px')}${ci('vt','Vale-transporte (R$/mês)',e?.vt,'','0 1 190px')}${ci('va','Alimentação / refeição (R$/mês)',e?.va,'','0 1 220px')}${ci('dut','Dias úteis no mês',e?.dut,'22','0 1 140px')}${ci('hm','Horas por mês',e?.hm,'220','0 1 130px')}</div>
+      <div class="row" style="margin-top:10px"><label style="flex:1 1 220px">Regime da empresa<select name="regime"><option value="simples"${(e?.regime||'simples')==='simples'?' selected':''}>Simples Nacional (Anexo IV)</option><option value="normal"${e?.regime==='normal'?' selected':''}>Lucro Presumido / Real</option></select></label>${ci('inss','INSS patronal (%)',e?.inss??RG.inss,'','0 1 140px')}${ci('rat','RAT (%)',e?.rat??RG.rat,'','0 1 110px')}${ci('terc','Terceiros (%)',e?.terc??RG.terc,'','0 1 120px')}${ci('fgts','FGTS (%)',e?.fgts??RG.fgts,'','0 1 110px')}</div>
+      <div id="cltRes" style="margin-top:10px">${cltHtml(e||{})}</div>`)}
     <div class="btns" style="margin-top:14px"><button class="pri">${e?'Salvar':'Cadastrar'}</button><button type="button" data-act="cancelProf">Cancelar</button></div></form>`:'';
-    const cards=l.map(([id,p])=>{const pend=Object.values(S.ponto).filter(x=>x.profId===id&&!x.pago).reduce((a,x)=>a+ptTot(x),0);/*saldo geral*/return `<article class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><h2 style="font-size:18px">${esc(p.nome)}</h2><p class="mut" style="margin:4px 0 0">${esc(p.funcao||'')} · ${esc(p.tipo||'')}</p></div><span class="chip">${p.tipo==='Empreiteiro / subempreiteiro'?'Empreitada':'Diária '+R(+p.diaria||0)}</span></div>
-     <p class="mut" style="margin:8px 0">${[p.tel,p.pix&&'PIX '+p.pix,(+p.alim)&&'Alimentação '+R(+p.alim)+'/dia',(+p.transp)&&'Transporte '+R(+p.transp)+'/dia'].filter(Boolean).map(esc).join(' · ')}</p>
+    const cards=l.map(([id,p])=>{const pend=Object.values(S.ponto).filter(x=>x.profId===id&&!x.pago).reduce((a,x)=>a+ptTot(x),0);/*saldo geral*/return `<article class="card"><div style="display:flex;justify-content:space-between;gap:8px"><div><h2 style="font-size:18px">${esc(p.nome)}</h2><p class="mut" style="margin:4px 0 0">${esc(p.funcao||'')} · ${esc(p.tipo||'')}</p></div><span class="chip">${p.tipo==='Empreiteiro / subempreiteiro'?'Empreitada'+(+p.valorEmp?' '+R(+p.valorEmp):''):p.tipo==='Mensalista'?'CLT '+R(cltCalc(p).total)+'/mês':'Diária '+R(+p.diaria||0)}</span></div>
+     <p class="mut" style="margin:8px 0">${(p.tipo==='Empreiteiro / subempreiteiro'?[p.empresa,p.servico,p.pagto,p.tel,p.pix&&'PIX '+p.pix]:p.tipo==='Mensalista'?['Salário '+R(+p.salario||0),'custo '+R(cltCalc(p).dia)+'/dia',R(cltCalc(p).hora)+'/hora',p.tel]:[p.tel,p.pix&&'PIX '+p.pix,(+p.alim)&&'Alimentação '+R(+p.alim)+'/dia',(+p.transp)&&'Transporte '+R(+p.transp)+'/dia']).filter(Boolean).map(esc).join(' · ')}</p>
      <p style="margin:0 0 10px;font-size:14px">Saldo a receber (geral): <b class="${pend>0?'neg':''}">${R(pend)}</b></p>
      <div class="btns"><button data-act="editProf" data-id="${esc(id)}">Editar</button><button data-act="delProf" data-id="${esc(id)}">Excluir</button></div></article>`}).join('');
     return head+`<div class="top"><p class="mut" style="margin:0">Ajudantes, pedreiros e demais profissionais por diária, além de empreiteiros e subempreiteiros. Eles aparecem para escolha no Orçamento e nas diárias.</p><button class="pri" data-act="novoProf">Novo profissional</button></div>`+form+(l.length?`<div class="grid">${cards}</div>`:(showForm.prof?'':`<div class="card empty"><p>Cadastre o primeiro profissional.</p><button class="pri" data-act="novoProf">Novo profissional</button></div>`));
   }
   if(eqV==='ponto'){
-    const dia=l.filter(([,p])=>p.tipo!=='Empreiteiro / subempreiteiro');
+    const dia=l.filter(([,p])=>p.tipo==='Diarista'||!p.tipo);
     const form=ob.length&&l.length?`<form class="card" data-form="ponto"><h2 style="font-size:18px;margin-bottom:12px">Lançar dias trabalhados</h2>
     <div class="row"><label style="flex:0 1 170px">Data<input type="date" name="data" value="${today()}" required></label><label>Obra<select name="obraId">${ob.map(([id,o])=>`<option value="${esc(id)}"${id===cur?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label>
     <label>Lançamento<select name="tipo"><option value="dia">Dia trabalhado</option><option value="meio">Meio dia</option><option value="falta">Falta</option><option value="extra">Hora extra / bônus (valor)</option><option value="adiant">Adiantamento (valor)</option></select></label><label style="flex:0 1 150px">Valor (R$)<input name="valor" inputmode="decimal" placeholder="só para extra ou adiantamento"></label></div>
@@ -1476,7 +1483,9 @@ app.addEventListener('change',e=>{const el=e.target;
   else if(el.dataset.bt==='n'){const doc=bindDoc(el),v=doc&&gp(doc,el.dataset.b.split('|')[2].split('.'));el.value=v==null?'':inp(v)}});
 app.addEventListener('submit',e=>{const fm=e.target,f=fm.dataset.form,d=Object.fromEntries(new FormData(fm)),n=k=>d[k]!=null&&String(d[k]).trim()!==''?num(d[k]):null;
   if(f==='forn'){const id=edit.forn||uid();S.forn[id]={...(S.forn[id]||{itens:[]}),...d,id,nome:d.nome.trim()};save('forn',id);showForm.forn=false;edit.forn=null;fOpen=id;render()}
-  if(f==='prof'){const id=edit.prof||uid();S.prof[id]={...(S.prof[id]||{}),...d,id,nome:d.nome.trim(),diaria:n('diaria')||0,alim:n('alim')??+PAR().alim,transp:n('transp')||0};save('prof',id);showForm.prof=false;edit.prof=null;render()}
+  if(f==='prof'){const id=edit.prof||uid(),tp=d.tipo,x={...(S.prof[id]||{}),...d,id,nome:d.nome.trim()};for(const k of ['salario','vt','va','dut','hm','inss','rat','terc','fgts','valorEmp'])x[k]=n(k);
+    if(tp==='Diarista'){x.diaria=n('diaria')||0;x.alim=n('alim')??+PAR().alim;x.transp=n('transp')||0}else if(tp==='Mensalista'){const C=cltCalc(x);x.diaria=r2(C.dia);x.alim=0;x.transp=0}else{x.diaria=0;x.alim=0;x.transp=0}
+    S.prof[id]=x;save('prof',id);showForm.prof=false;edit.prof=null;render()}
   if(f==='ponto'){const ids=Object.keys(d).filter(k=>k.startsWith('p_')).map(k=>k.slice(2)),tp=d.tipo;if(!ids.length){mark('Marque quem trabalhou');return}
     if((tp==='adiant'||tp==='extra')&&!(n('valor')>0)){mark('Informe o valor');return}
     ids.forEach(pid=>{const p=S.prof[pid]||{},id=uid(),x={id,data:d.data,obraId:d.obraId,profId:pid,nome:p.nome,tipo:tp==='meio'?'dia':tp,obs:d.obs||''};
@@ -1807,6 +1816,25 @@ Object.assign(NA,{moNew(b){const o=S.obras[cur],i=+b.dataset.i,r=o.rows[i],m=mob
   if(b.dataset.tp==='e')m.emp.push({id,nome:'',desc:'',valor:0});else m.eq.push({id,qtd:1,dias:1,diaria:0,alim:+PAR().alim||0,transp:0,funcao:''});
   moSet(o,i,(b.dataset.tp==='e'?'e:':'d:')+id);save('obras',cur);render();const x=app.querySelector(`[data-b="obras|${CSS.escape(o.id)}|mob.${b.dataset.tp==='e'?'emp':'eq'}.${(b.dataset.tp==='e'?m.emp:m.eq).length-1}.${b.dataset.tp==='e'?'nome':'funcao'}"]`);if(x)x.focus()}});
 
+
+/* ---------- CUSTO DO MENSALISTA (CLT) ---------- */
+const CLTREG={simples:{inss:20,rat:3,terc:0,fgts:8},normal:{inss:20,rat:3,terc:5.8,fgts:8}};
+function cltCalc(p){const g=CLTREG[p.regime||'simples'],v=(k,d)=>p[k]!=null&&p[k]!==''?+p[k]:d,S0=+p.salario||0,dut=v('dut',22)||22,hm=v('hm',220)||220;
+  const d13=S0/12,fer=S0/12*4/3,base=S0+d13+fer,ep=(v('inss',g.inss)+v('rat',g.rat)+v('terc',g.terc))/100,fg=v('fgts',g.fgts)/100;
+  const inss=base*ep,fgts=base*fg,multa=base*fg*.4,vt=Math.max(0,(+p.vt||0)-S0*.06),va=+p.va||0,total=base+inss+fgts+multa+vt+va;
+  return {S:S0,d13,fer,inss,fgts,multa,vt,va,total,dia:total/dut,hora:total/hm,enc:S0?(total/S0-1):0}}
+function cltHtml(p){const C=cltCalc(p);if(!C.S)return '<p class="mut" style="margin:0">Informe o salário para ver o custo do funcionário.</p>';
+  const L=[['Salário',C.S],['13º salário (1/12 por mês)',C.d13],['Férias + 1/3 (por mês)',C.fer],['INSS patronal, RAT e terceiros',C.inss],['FGTS',C.fgts],['Provisão da multa de 40% do FGTS',C.multa],['Vale-transporte (parte da empresa, desconta 6% do salário)',C.vt],['Alimentação / refeição',C.va]];
+  return `<div class="sum" style="margin:0">${L.map(([a,v])=>`<div><span>${a}</span><b>${R(v)}</b></div>`).join('')}<div><span><b>CUSTO TOTAL POR MÊS</b></span><b style="font-size:18px">${R(C.total)}</b></div><div><span>Custo por dia útil</span><b>${R(C.dia)}</b></div><div><span>Custo por hora</span><b>${R(C.hora)}</b></div><div><span>Encargos sobre o salário</span><b>${P(C.enc)}</b></div></div>
+  <p class="mut" style="margin:6px 0 0">Estimativa para planejamento. Confira as alíquotas com o seu contador. No orçamento e nas equipes, o mensalista entra pelo custo por dia útil.</p>`}
+function profForm(f,e){const fd=Object.fromEntries(new FormData(f)),tp=fd.tipo;
+  if(e&&e.target.name==='tipo')f.querySelectorAll('fieldset[data-grp]').forEach(x=>x.hidden=x.dataset.grp!==tp);
+  if(e&&e.target.name==='regime'){const g=CLTREG[fd.regime];for(const k of ['inss','rat','terc','fgts'])f.elements[k].value=inp(g[k]);Object.assign(fd,g)}
+  const p={...fd};for(const k of ['salario','vt','va','dut','hm','inss','rat','terc','fgts'])p[k]=fd[k]!=null&&String(fd[k]).trim()!==''?num(fd[k]):null;
+  const r=f.querySelector('#cltRes');if(r)r.innerHTML=cltHtml(p)}
+app.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('form[data-form=prof]');if(f)profForm(f,e)});
+app.addEventListener('change',e=>{const f=e.target.closest&&e.target.closest('form[data-form=prof]');if(f)profForm(f,e)});
+
 /* ---------- ROUTER ---------- */
 const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel};
 function render(){
@@ -2000,7 +2028,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 50 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 51 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
