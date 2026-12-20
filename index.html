@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 53</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 54</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1287,7 +1287,7 @@ const ptTot=x=>x.tipo==='adiant'||x.tipo==='pag'?-(+x.valor||0):x.tipo==='falta'
 const ptIn=x=>(!pIni||x.data>=pIni)&&(!pFim||x.data<=pFim)&&(!pObra||x.obraId===pObra)&&(!pProf||x.profId===pProf);
 function vEq(){
   const l=byName(S.prof),e=edit.prof?S.prof[edit.prof]:null,ob=byName(S.obras);
-  const head=`<div class="top"><h1>Equipe</h1>${subTabs(eqV,'eqView',[['prof','Profissionais'],['ponto','Diárias e presença'],['fech','Fechamento e pagamentos'],['res','Resumo por obra'],['emp','Empreitadas']])}</div>`;
+  const head=`<div class="top"><h1>Equipe</h1>${subTabs(eqV,'eqView',[['prof','Profissionais'],['ponto','Diárias e presença'],['fech','Fechamento e pagamentos'],['res','Resumo por obra'],['emp','Empreitadas e diaristas nas obras']])}</div>`;
   const filt=`<div class="card"><div class="row"><label style="flex:0 1 170px">De<input type="date" data-pf="ini" value="${esc(pIni)}"></label><label style="flex:0 1 170px">Até<input type="date" data-pf="fim" value="${esc(pFim)}"></label><label>Obra<select data-pf="obra"><option value="">Todas</option>${ob.map(([id,o])=>`<option value="${esc(id)}"${id===pObra?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label><label>Profissional<select data-pf="prof"><option value="">Todos</option>${l.map(([id,p])=>`<option value="${esc(id)}"${id===pProf?' selected':''}>${esc(p.nome)}</option>`).join('')}</select></label></div></div>`;
   if(eqV==='emp')return head+vEmp();
   if(eqV==='res')return head+filt+profResumo();
@@ -1646,12 +1646,12 @@ function empList(){const L=[];for(const[oid,o]of byName(S.obras)){const m=o.mob;
   L.push({oid,obra:o.nome,ref,j,nome:x.nome||S.prof[x.profId]?.nome||'—',desc:x.desc||'',v:+x.valor||0,prazo:x.prazo||'',pg,sal:(+x.valor||0)-pg,ativo:moOff(o)})})}return L}
 function vEmp(){const L=empList();
   const tr=L.map(x=>{const st=x.sal<=.005&&x.v>0?'Quitado':x.pg>0?'Parcial':'Pendente',atr=x.prazo&&x.prazo<today()&&st!=='Quitado';
-    return `<tr><td>${esc(x.obra)}${x.ativo?'':' <span class="mut">(equipe desligada no orçamento)</span>'}</td><td><b>${esc(x.nome)}</b><div class="mut" style="font-size:12px">${esc(x.desc)}</div></td><td${atr?' class="neg"':''}>${x.prazo?dbr(x.prazo)+(atr?' · atrasado':''):'—'}</td><td class="r">${f2(x.v)}</td><td class="r">${f2(x.pg)}</td><td class="r"><b>${f2(x.sal)}</b></td><td class="r">${x.v?P(x.pg/x.v):'—'}</td><td><span class="chip">${st}</span></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="meGo" data-id="${esc(x.ref.split(':')[1])}" data-obra="${esc(x.oid)}" style="font-size:13px;white-space:nowrap">Medições</button><button data-act="empPay" data-id="${esc(x.ref)}" style="font-size:13px;white-space:nowrap"${st==='Quitado'?' disabled':''}>Registrar pagamento</button></div></td></tr>
+    return `<tr><td>${esc(x.obra)}${x.ativo?'':' <span class="mut">(equipe desligada no orçamento)</span>'}</td><td><b>${esc(x.nome)}</b><div class="mut" style="font-size:12px">${esc(x.desc)}</div></td><td${atr?' class="neg"':''}>${x.prazo?dbr(x.prazo)+(atr?' · atrasado':''):'—'}</td><td class="r">${f2(x.v)}</td><td class="r">${f2(x.pg)}</td><td class="r"><b>${f2(x.sal)}</b></td><td class="r">${x.v?P(x.pg/x.v):'—'}</td><td><span class="chip">${st}</span></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="meGo" data-id="${esc(x.ref.split(':')[1])}" data-obra="${esc(x.oid)}" style="font-size:13px;white-space:nowrap">Medições</button><button data-act="empPay" data-id="${esc(x.ref)}" style="font-size:13px;white-space:nowrap"${st==='Quitado'?' disabled':''}>Registrar pagamento</button><button data-act="eqDel" data-id="${esc(x.ref)}" data-t2="emp" style="font-size:13px;white-space:nowrap" title="Tirar este empreiteiro do orçamento da obra">Excluir</button></div></td></tr>
     ${empPay===x.ref?`<tr><td colspan="9"><form data-form="emppag" class="row" style="padding:6px 0"><input type="hidden" name="ref" value="${esc(x.ref)}"><label style="flex:0 1 170px">Data<input type="date" name="data" value="${today()}"></label><label style="flex:0 1 160px">Valor (R$)<input name="valor" inputmode="decimal" value="${esc(inp(r2(x.sal)))}"></label><label style="flex:0 1 200px">Referente a<input name="obs" placeholder="Ex.: 1ª medição"></label><button class="pri">Lançar pagamento</button><button type="button" data-act="empPay" data-id="">Cancelar</button></form></td></tr>`:''}`}).join('');
   const T=L.reduce((a,x)=>(a.v+=x.v,a.pg+=x.pg,a.sal+=x.sal,a),{v:0,pg:0,sal:0});
   return `<div class="kpis">${K2('Contratos de empreitada',L.length)}${K2('Valor contratado',R(T.v))}${K2('Pago',R(T.pg))}${K2('Saldo a pagar',R(T.sal),'',T.sal>0?'neg':'')}</div>
   <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Obra</th><th>Empreiteiro / serviço</th><th>Prazo</th><th class="r">Contratado</th><th class="r">Pago</th><th class="r">Saldo</th><th class="r">% pago</th><th>Situação</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="9" class="empty">Nenhuma empreitada. Cadastre em Orçamento › Mão de obra da obra › + Empreitada.</td></tr>'}</tbody></table></div>
-  <p class="mut" style="margin:8px 0 0">As empreitadas vêm do orçamento de cada obra. Cada pagamento é lançado no Financeiro como mão de obra da obra.</p></div>`}
+  <p class="mut" style="margin:8px 0 0">As empreitadas vêm do orçamento de cada obra. Cada pagamento é lançado no Financeiro como mão de obra da obra. Excluir tira o empreiteiro do orçamento da obra; os pagamentos já lançados continuam no Financeiro.</p></div>${vDiaObra()}`}
 Object.assign(NA,{empPay(b){empPay=b.dataset.id||null;render()}});
 
 /* ---------- DIÁRIAS: PAGAMENTOS PARCIAIS, RECIBO E RESUMO ---------- */
@@ -1908,6 +1908,16 @@ function empSync(o){const m=o.mob;(m.emp||[]).forEach(x=>{if(!x.porServ)return;c
 Object.assign(NA,{empAll(b){confirm2(b,()=>{const o=S.obras[cur],m=mobOf(o),x=m.emp[+b.dataset.j];if(!x)return;if(!x.id)x.id=uid();m.on=true;m.misto=false;
   (o.rows||[]).forEach(r=>{if(r.l==3){r.moX=true;r.moBy='e:'+x.id}});save('obras',cur);render();mark((x.nome||'Empreiteiro')+' agora faz a obra toda: mão de obra das composições zerada')})}});
 
+
+/* ---------- EXCLUIR EMPREITEIRO / DIARISTA DA OBRA ---------- */
+function vDiaObra(){const L=[];for(const[oid,o]of byName(S.obras)){const m=o.mob;if(!m||!(m.eq||[]).length)continue;m.eq.forEach(x=>{if(!x.id){x.id=uid();save('obras',oid)}L.push({oid,obra:o.nome,ref:oid+':'+x.id,x})})}
+  const tr=L.map(({obra,ref,x})=>`<tr><td>${esc(obra)}</td><td><b>${esc(x.funcao||'Diarista')}</b>${x.nome?' · '+esc(x.nome):''}</td><td class="r">${qf3(+x.qtd||0)}</td><td class="r">${qf3(+x.dias||0)}</td><td class="r">${f2(+x.diaria||0)}</td><td class="r">${f2(eqLine(x))}</td><td><button data-act="eqDel" data-id="${esc(ref)}" data-t2="eq" style="font-size:13px">Excluir</button></td></tr>`).join('');
+  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Diaristas no orçamento das obras</h2><div class="scroll"><table class="sheet"><thead><tr><th>Obra</th><th>Função / nome</th><th class="r">Pessoas</th><th class="r">Dias</th><th class="r">Diária</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="7" class="empty">Nenhum diarista no orçamento das obras.</td></tr>'}</tbody></table></div>
+  <p class="mut" style="margin:8px 0 0">Para excluir o cadastro da pessoa, use Equipe › Profissionais › Excluir. As diárias já lançadas continuam registradas.</p></div>`}
+Object.assign(NA,{eqDel(b){confirm2(b,()=>{const [oid,id]=b.dataset.id.split(':'),o=S.obras[oid];if(!o||!o.mob)return;const t=b.dataset.t2,arr=o.mob[t]||[],i=arr.findIndex(z=>z.id===id);if(i<0)return;
+  const nm=arr[i].nome||arr[i].funcao||'';arr.splice(i,1);const key=(t==='emp'?'e:':'d:')+id;(o.rows||[]).forEach(r=>{if(r.moBy===key){delete r.moBy;delete r.moPu}});if(t==='emp'&&o.medEmp)delete o.medEmp[id];
+  save('obras',oid);render();mark((t==='emp'?'Empreiteiro':'Diarista')+' '+nm+' excluído do orçamento de '+o.nome)})}});
+
 /* ---------- ROUTER ---------- */
 const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel};
 function render(){
@@ -2101,7 +2111,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 53 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 54 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
