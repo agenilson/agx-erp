@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 57</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 58</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -830,7 +830,7 @@ function vCtr(){
   return `<div class="top"><h1>Contrato</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>
   <p class="mut" style="margin:-6px 0 0">O contrato é montado automaticamente com os dados da obra, do cliente, do orçamento e do cronograma. Modelo baseado no Código Civil (arts. 610 a 626), Lei 5.194/66, Lei 6.496/77 e Resolução Confea 1.137/2023. Recomenda-se revisão por advogado antes do primeiro uso.</p>
   ${falta.length?`<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Para completar o contrato, preencha: ${falta.join(', ')}. ${!cl?'Vincule o cliente em Obras › Editar.':cl&&(!cl.doc||!cl.endereco)?'Complete em Clientes › Editar.':''}</div>`:''}
-  <div class="btns"><button class="pri" data-act="ctrPdf">Baixar PDF para assinatura</button><button data-act="ctrCopy">Copiar texto</button></div>
+  <div class="btns"><button class="pri" data-act="ctrPdf">Baixar PDF para assinatura</button><button data-act="ctrCopy">Copiar texto</button><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div>
   <details class="card" id="empD"${(empOpen??!(e.cnpj&&e.rt&&e.crea&&e.rep&&e.endereco))?' open':''}><summary style="cursor:pointer;font-weight:600">Dados da sua empresa (valem para todos os contratos)</summary>
   <div class="row" style="margin-top:12px">${fe('razao','Razão social','2 1 260px')}${fe('cnpj','CNPJ')}${fe('creaEmp','Registro da empresa no CREA-BA')}</div>
   <div class="row" style="margin-top:10px">${fe('endereco','Endereço da sede','2 1 300px')}${fe('cidade','Cidade/UF (local de assinatura)')}${fe('foro','Foro (comarca)')}</div>
@@ -2052,7 +2052,7 @@ Object.assign(NA,{
 let ctSel=null;
 function ctLines(o){const m=o.mob||{};return [...(m.emp||[]).filter(x=>x.id).map(x=>({key:'e:'+x.id,t:'e',x,nome:'Empreiteiro – '+(x.nome||S.prof[x.profId]?.nome||'sem nome')})),...(m.eq||[]).filter(x=>x.id).map(x=>({key:'d:'+x.id,t:'d',x,nome:'Diarista – '+(x.nome||S.prof[x.profId]?.nome||x.funcao||'sem nome')}))]}
 const ctOf=x=>{x.ctr=x.ctr||{};return x.ctr};
-function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
+function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
   const emp=B(e.razao||'AGX ENGENHARIA'),nome=x.nome||p.nome||'',pj=String(p.doc||'').replace(/\D/g,'').length===14;
   const qEmp=`${emp.toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}`;
   const ini=k.ini||o.inicio||'',fim=k.fim||x.prazo||o.fim||'',num=k.num||((L.t==='e'?'EMP-':'DIA-')+String(ini||today()).slice(0,4)+'-'+String(x.id).slice(-4).toUpperCase());
@@ -2122,11 +2122,11 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=S.prof[x.profId]||{},cli=S.c
   }
   return {P,num,nome}}
 function vCtEq(){ensureCur();const o=S.obras[cur];if(!o)return noObra();const L=ctLines(o);
-  if(!L.length)return `<div class="card empty"><p>Nenhum empreiteiro ou diarista no orçamento desta obra.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra, ou dentro da composição do serviço.</p></div>`;
+  if(!L.length)return `<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="card empty"><p>Nenhum empreiteiro ou diarista no orçamento desta obra.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra, ou dentro da composição do serviço.</p></div>`;
   if(!L.find(z=>z.key===ctSel))ctSel=L[0].key;const Ln=L.find(z=>z.key===ctSel),x=Ln.x,k=ctOf(x),p=S.prof[x.profId]||{},D=ctDoc(o,Ln),id=o.id,arr=Ln.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),pre=`obras|${id}|mob.${arr}.${j}.ctr.`;
   const fld=(f,l,t='s',w='1 1 180px',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="${esc(pre+f)}" data-bt="s" value="${esc(k[f]||'')}">`:bi(pre+f,k[f],'',t,ph)}</label>`;
   const falta=[!x.profId&&'escolher a pessoa do cadastro (Equipe › Profissionais) para puxar CPF/CNPJ e endereço',x.profId&&!p.doc&&'CPF/CNPJ no cadastro da pessoa',!EMP().cnpj&&'dados da sua empresa (aba Contrato)',!o.endereco&&'endereço da obra'].filter(Boolean);
-  return `<div class="row"><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
+  return `<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="row"><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
   ${falta.length?`<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Para completar o contrato: ${falta.join('; ')}.</div>`:''}
   <div class="card"><h2 style="font-size:18px;margin-bottom:10px">Condições</h2><div class="row">${fld('ini','Início','date','0 1 170px')}${fld('fim','Término','date','0 1 170px')}${fld('data','Data de assinatura','date','0 1 180px')}${fld('num','Nº do contrato','s','0 1 170px',D.num)}${fld('pag','Forma de pagamento','s','2 1 260px',Ln.t==='e'?'por medição quinzenal dos serviços executados':'semanalmente, às sextas-feiras')}${Ln.t==='e'?fld('ret','Retenção de garantia (%)','n','0 1 190px'):''}</div>
   <div class="row" style="margin-top:10px">${Ln.t==='e'?`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-b="${esc(pre+'lavor')}" data-bt="c" style="width:20px;height:20px"${k.lavor===false?'':' checked'}> Somente mão de obra (os materiais são da contratante)</label>${fld('inclui','O preço também inclui','s','2 1 300px','Ex.: andaimes e betoneira')}`:`<label style="flex:2 1 400px">Outros serviços que ele vai executar (um por linha)<textarea data-b="${esc(pre+'serv')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.serv||'')}</textarea></label>`}
@@ -2140,6 +2140,16 @@ Object.assign(NA,{
   ctGo(b){ctSel=b.dataset.k;if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe'},
 });
 app.addEventListener('change',e=>{if(e.target.dataset.ctsel){ctSel=e.target.value;render()}});
+
+
+/* ---------- EXEMPLOS DE CONTRATO ---------- */
+function ctExemplo(t){const ini=today(),fim=ds(addD(new Date(),60));
+  const o={id:'__ex',nome:'Residência Exemplo',endereco:'Rua das Flores, 100, Pituba, Salvador/BA',bdi:25,imp:0,rows:[{id:'x0',l:1,d:'ALVENARIA E REVESTIMENTO'},{id:'x1',l:3,d:'ALVENARIA DE BLOCOS CERÂMICOS 14 CM',u:'m²',q:120,mat:60,mo:35,moX:true,moBy:'e:ex1'},{id:'x2',l:3,d:'CHAPISCO E REBOCO DE PAREDES',u:'m²',q:240,mat:12,mo:18,moX:true,moBy:'e:ex1'},{id:'x3',l:3,d:'CONTRAPISO EM ARGAMASSA E = 4 CM',u:'m²',q:80,mat:25,mo:15,moX:true,moBy:'d:ex2'}],
+    mob:{on:true,misto:true,emp:[{id:'ex1',nome:'José da Silva',desc:'Alvenaria e reboco',valor:0,porServ:true,prazo:fim,_p:{doc:'000.000.000-00',endereco:'Rua do Exemplo, 50, Salvador/BA',pix:'000.000.000-00',tel:'(71) 90000-0000'},ctr:{ini,fim,ret:5,pag:'por medição quinzenal dos serviços executados'}}],
+      eq:[{id:'ex2',funcao:'Pedreiro',nome:'Carlos Souza',qtd:1,dias:15,diaria:180,alim:30,transp:20,_p:{doc:'111.111.111-11',endereco:'Rua Modelo, 20, Salvador/BA',pix:'111.111.111-11',tel:'(71) 91111-1111'},ctr:{ini,fim:ds(addD(new Date(),21)),pag:'semanalmente, às sextas-feiras'}}]}};
+  o.rows[1].moPu=40;o.rows[2].moPu=15;empSync(o);
+  const L=t==='e'?{key:'e:ex1',t:'e',x:o.mob.emp[0]}:{key:'d:ex2',t:'d',x:o.mob.eq[0]};const D=ctDoc(o,L);D.P.splice(1,1,['s','EXEMPLO – Contrato nº '+D.num+' (dados fictícios)']);return D}
+Object.assign(NA,{ctEx(b){const D=ctExemplo(b.dataset.tp);pPdf(b,D.P,'EXEMPLO',b.dataset.tp==='e'?'Exemplo contrato empreiteiro':'Exemplo contrato diarista')}});
 
 /* ---------- ROUTER ---------- */
 const V={obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi};
@@ -2334,7 +2344,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 57 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 58 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
