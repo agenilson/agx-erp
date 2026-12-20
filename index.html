@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 63</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 64</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1965,19 +1965,19 @@ Object.assign(NA,{eqDel(b){confirm2(b,()=>{const [oid,id]=b.dataset.id.split(':'
   save('obras',oid);render();mark((t==='emp'?'Empreiteiro':'Diarista')+' '+nm+' excluído do orçamento de '+o.nome)})}});
 
 /* ---------- DASHBOARD ---------- */
-let dAno=today().slice(0,4),dMes='';
+let dAno=today().slice(0,4),dMes='',dOb='';
 const DC={s1:'#257de0',s2:'#f47230',s3:'#00b894',s4:'#f2a600'};
 const sw=c=>`<i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${c};vertical-align:-1px;margin-right:6px"></i>`;
 const leg=L=>`<div class="dl">${L.map(([c,t])=>`<span>${sw(c)}${esc(t)}</span>`).join('')}</div>`;
 const kR=v=>{const a=Math.abs(v);return (v<0?'−':'')+(a>=1e6?'R$ '+(a/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mi':a>=1e3?'R$ '+(a/1e3).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':R(a))};
 function hbars(rows,series,fmt=kR){const mx=Math.max(1,...rows.flatMap(r=>series.map((s,j)=>+r.v[j]||0)));
   return `<div class="hb">${rows.map(r=>`<div class="hbr"><div class="hbl" title="${esc(r.l)}">${esc(r.l)}</div><div class="hbs">${series.map((s,j)=>{const v=+r.v[j]||0;return `<div class="hbt" data-tip="${esc(r.l+' · '+s[1]+': '+fmt(v))}"><b style="width:${(v/mx*100).toFixed(2)}%;background:${s[0]}"></b><span>${fmt(v)}</span></div>`}).join('')}</div></div>`).join('')}</div>`}
-function vDash(){const hj=today(),ob=byName(S.obras),MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function vDash(){if(dOb&&!S.obras[dOb])dOb='';const hj=today(),ob=byName(S.obras).filter(([id])=>!dOb||id===dOb),MN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   let cart=0,cp=0,ex=0,gs=0,la=0,cm=0,cmo=0,ceq=0,cds=0;const st={};
   const OB=ob.map(([id,o])=>{const c=calc(o),s=stOf(o);st[s]=(st[s]||0)+1;if(s!=='Cancelada'){cart+=c.venda;cp+=c.custo;cm+=c.cMat;cmo+=c.cMo-c.eq;ceq+=c.eq;cds+=c.dsl}ex+=c.exV;gs+=c.gasto;la+=c.lucroAp;return {id,o,c,s}});
   const M=Array.from({length:12},()=>({r:0,d:0}));const cat={};let caixa=0,ar=0,ap=0;const venc=[];
-  for(const x of Object.values(S.lanc)){const v=+x.valor||0;if(isPago(x)){caixa+=x.tipo==='receita'?v:-v;if(String(x.data).startsWith(dAno)){const mi=+String(x.data).slice(5,7)-1,m=M[mi];if(m){if(x.tipo==='receita')m.r+=v;else{m.d+=v;if(!dMes||+dMes===mi+1)cat[x.cat||'Outros']=(cat[x.cat||'Outros']||0)+v}}}}else{if(x.tipo==='receita')ar+=v;else ap+=v;venc.push(x)}}
-  caixa+=(+((S.config.bancos||{}).caixaIni)||0)+bancos().reduce((a,b)=>a+(+b.saldoIni||0),0);
+  for(const x of Object.values(S.lanc).filter(x=>!dOb||x.obraId===dOb)){const v=+x.valor||0;if(isPago(x)){caixa+=x.tipo==='receita'?v:-v;if(String(x.data).startsWith(dAno)){const mi=+String(x.data).slice(5,7)-1,m=M[mi];if(m){if(x.tipo==='receita')m.r+=v;else{m.d+=v;if(!dMes||+dMes===mi+1)cat[x.cat||'Outros']=(cat[x.cat||'Outros']||0)+v}}}}else{if(x.tipo==='receita')ar+=v;else ap+=v;venc.push(x)}}
+  if(!dOb)caixa+=(+((S.config.bancos||{}).caixaIni)||0)+bancos().reduce((a,b)=>a+(+b.saldoIni||0),0);
   venc.sort((a,b)=>String(a.venc||a.data).localeCompare(String(b.venc||b.data)));const nV=venc.filter(x=>(x.venc||x.data)<hj).length;
   const MS=dMes?[M[+dMes-1]]:M,TR=MS.reduce((a,m)=>a+m.r,0),TD=MS.reduce((a,m)=>a+m.d,0),PER=dMes?MN[+dMes-1]+'/'+dAno:dAno,mx=Math.max(1,...M.map(m=>Math.max(m.r,m.d)));
   const anos=[...new Set(Object.values(S.lanc).map(x=>String(x.data||'').slice(0,4)).concat([hj.slice(0,4)]))].filter(a=>/^\d{4}$/.test(a)).sort();
@@ -1987,11 +1987,11 @@ function vDash(){const hj=today(),ob=byName(S.obras),MN=['jan','fev','mar','abr'
   const fp=OB.filter(x=>x.s!=='Cancelada'&&x.c.custo).map(x=>({l:x.o.nome,v:[x.c.fis*100,x.c.custo?x.c.gasto/x.c.custo*100:0]}));
   const fim=OB.filter(x=>/Em andamento|Paralisada/.test(x.s)&&x.o.fim).map(x=>({...x,d:diffD(pd2(hj),pd2(x.o.fim))})).sort((a,b)=>a.d-b.d);
   const pj={};Object.values(S.proj).forEach(p=>{const s=p.status||'Proposta',z=pj[s]||(pj[s]={n:0,v:0});z.n++;z.v+=projCalc(p).preco});
-  const dpag=fechData().reduce((a,g)=>a+Math.max(0,g.sal),0),emp=empList().reduce((a,x)=>a+Math.max(0,x.sal),0),dias=fechData().reduce((a,g)=>a+g.dias,0),A=fornAlertas();
+  const dpag=fechData().reduce((a,g)=>a+Math.max(0,g.sal),0),emp=empList().filter(x=>!dOb||x.oid===dOb).reduce((a,x)=>a+Math.max(0,x.sal),0),dias=fechData().reduce((a,g)=>a+g.dias,0),A=fornAlertas();
   const K=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`;
-  return `<div class="top"><h1>Dashboard</h1><div class="row" style="flex:0 1 360px"><label>Ano<select data-dash="ano">${anos.map(a=>`<option${a===dAno?' selected':''}>${a}</option>`).join('')}</select></label><label>Mês<select data-dash="mes"><option value="">Ano todo</option>${MN.map((m,i)=>`<option value="${i+1}"${+dMes===i+1?' selected':''}>${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][i]}</option>`).join('')}</select></label></div></div>
-  <div class="kpis">${K('Carteira de obras',R(cart),ob.length+' obra'+(ob.length===1?'':'s')+' · '+Object.entries(st).map(([a,n])=>n+' '+a.toLowerCase()).join(', '))}${K('Executado',R(ex),cart?P(ex/cart)+' da carteira':'')}${K('Custo realizado',R(gs),cp?P(gs/cp)+' do custo previsto':'')}${K('Lucro apropriado',R(la),'',la<0?'neg':'pos')}${K('Lucro previsto',R(cart-cp),cart?'Margem bruta '+P((cart-cp)/cart):'')}</div>
-  <div class="kpis">${K('Saldo em caixa e bancos',R(caixa),'',caixa<0?'neg':'')}${K('Receitas em '+PER,R(TR))}${K('Despesas em '+PER,R(TD))}${K('Resultado em '+PER,R(TR-TD),'',TR-TD<0?'neg':'pos')}${K('A receber',R(ar))}${K('A pagar',R(ap),nV?nV+' conta'+(nV>1?'s':'')+' vencida'+(nV>1?'s':''):'',nV?'neg':'')}</div>
+  return `<div class="top"><h1>Dashboard${dOb?' · '+esc(S.obras[dOb].nome):''}</h1><div class="row" style="flex:0 1 640px"><label style="flex:1 1 240px">Obra<select data-dash="obra"><option value="">Todas as obras</option>${byName(S.obras).map(([id,o])=>`<option value="${esc(id)}"${id===dOb?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label><label>Ano<select data-dash="ano">${anos.map(a=>`<option${a===dAno?' selected':''}>${a}</option>`).join('')}</select></label><label>Mês<select data-dash="mes"><option value="">Ano todo</option>${MN.map((m,i)=>`<option value="${i+1}"${+dMes===i+1?' selected':''}>${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][i]}</option>`).join('')}</select></label></div></div>
+  <div class="kpis">${K(dOb?'Valor da obra (venda)':'Carteira de obras',R(cart),ob.length+' obra'+(ob.length===1?'':'s')+' · '+Object.entries(st).map(([a,n])=>n+' '+a.toLowerCase()).join(', '))}${K('Executado',R(ex),cart?P(ex/cart)+' da carteira':'')}${K('Custo realizado',R(gs),cp?P(gs/cp)+' do custo previsto':'')}${K('Lucro apropriado',R(la),'',la<0?'neg':'pos')}${K('Lucro previsto',R(cart-cp),cart?'Margem bruta '+P((cart-cp)/cart):'')}</div>
+  <div class="kpis">${K(dOb?'Saldo da obra (recebido − pago)':'Saldo em caixa e bancos',R(caixa),'',caixa<0?'neg':'')}${K('Receitas em '+PER,R(TR))}${K('Despesas em '+PER,R(TD))}${K('Resultado em '+PER,R(TR-TD),'',TR-TD<0?'neg':'pos')}${K('A receber',R(ar))}${K('A pagar',R(ap),nV?nV+' conta'+(nV>1?'s':'')+' vencida'+(nV>1?'s':''):'',nV?'neg':'')}</div>
   <div class="dg">
   <section class="card"><h2>Receitas e despesas por mês · ${esc(dAno)}</h2>${leg([[DC.s1,'Receitas'],[DC.s2,'Despesas']])}<div class="vch">${col}</div>
    <details><summary class="mut">Ver em tabela</summary><table class="sheet"><thead><tr><th>Mês</th><th class="r">Receitas</th><th class="r">Despesas</th><th class="r">Saldo</th></tr></thead><tbody>${M.map((m,i)=>`<tr><td>${MN[i]}</td><td class="r">${f2(m.r)}</td><td class="r">${f2(m.d)}</td><td class="r">${f2(m.r-m.d)}</td></tr>`).join('')}</tbody></table></details></section>
@@ -2002,10 +2002,10 @@ function vDash(){const hj=today(),ob=byName(S.obras),MN=['jan','fev','mar','abr'
   <section class="card"><h2>Próximos vencimentos</h2>${venc.length?`<table class="sheet"><tbody>${venc.slice(0,8).map(x=>{const d=x.venc||x.data,v=d<hj;return `<tr><td${v?' class="neg"':''}>${dbr(d)}${v?' · vencida':''}</td><td>${x.tipo==='receita'?'Receber':'Pagar'}</td><td>${esc(x.desc||x.cat||'')}</td><td class="r">${f2(+x.valor||0)}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">Nenhuma conta em aberto.</p>'}</section>
   <section class="card"><h2>Prazos das obras</h2>${fim.length?`<table class="sheet"><tbody>${fim.slice(0,8).map(x=>`<tr><td>${esc(x.o.nome)}</td><td>${dbr(x.o.fim)}</td><td class="r${x.d<0?' neg':''}">${x.d<0?'atrasada '+(-x.d)+' dias':'faltam '+x.d+' dias'}</td><td class="r">${P(x.c.fis)} feito</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Nenhuma obra em andamento com término previsto.</p>'}</section>
   <section class="card"><h2>Equipe e mão de obra</h2><div class="sum" style="margin:0;grid-template-columns:1fr">${[['Diaristas a pagar (período da aba Equipe)',R(dpag)],['Dias trabalhados no período',qf3(dias)],['Saldo de empreitadas a pagar',R(emp)],['Profissionais cadastrados',Object.keys(S.prof).length]].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div></section>
-  <section class="card"><h2>Projetos</h2>${Object.keys(pj).length?`<div class="sum" style="margin:0;grid-template-columns:1fr">${PJS.filter(s=>pj[s]).map(s=>`<div><span>${s} (${pj[s].n})</span><b>${R(pj[s].v)}</b></div>`).join('')}</div>`:'<p class="mut">Nenhum projeto cadastrado.</p>'}</section>
-  <section class="card"><h2>Compras e fornecedores</h2><div class="sum" style="margin:0;grid-template-columns:1fr">${[['Fornecedores',Object.keys(S.forn).length],['Materiais cotados',Object.values(S.forn).reduce((a,f)=>a+(f.itens||[]).length,0)],['Cotações vencidas',A.venc.length],['Aumentos de preço',A.aum.length],['Materiais com um só fornecedor',A.um.length]].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div></section>
+  ${dOb?'':`<section class="card"><h2>Projetos</h2>${Object.keys(pj).length?`<div class="sum" style="margin:0;grid-template-columns:1fr">${PJS.filter(s=>pj[s]).map(s=>`<div><span>${s} (${pj[s].n})</span><b>${R(pj[s].v)}</b></div>`).join('')}</div>`:'<p class="mut">Nenhum projeto cadastrado.</p>'}</section>
+  <section class="card"><h2>Compras e fornecedores</h2><div class="sum" style="margin:0;grid-template-columns:1fr">${[['Fornecedores',Object.keys(S.forn).length],['Materiais cotados',Object.values(S.forn).reduce((a,f)=>a+(f.itens||[]).length,0)],['Cotações vencidas',A.venc.length],['Aumentos de preço',A.aum.length],['Materiais com um só fornecedor',A.um.length]].map(([a,v])=>`<div><span>${a}</span><b>${v}</b></div>`).join('')}</div></section>`}
   </div><div id="dtip" hidden></div>`}
-app.addEventListener('change',e=>{if(e.target.dataset.dash==='ano'){dAno=e.target.value;render()}if(e.target.dataset.dash==='mes'){dMes=e.target.value;render()}});
+app.addEventListener('change',e=>{if(e.target.dataset.dash==='ano'){dAno=e.target.value;render()}if(e.target.dataset.dash==='mes'){dMes=e.target.value;render()}if(e.target.dataset.dash==='obra'){dOb=e.target.value;render()}});
 app.addEventListener('mousemove',e=>{const t=document.getElementById('dtip');if(!t)return;const el=e.target.closest('[data-tip]');if(!el){t.hidden=true;return}t.textContent=el.dataset.tip;t.hidden=false;const w=t.offsetWidth;t.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';t.style.top=(e.clientY+16)+'px'});
 app.addEventListener('mouseleave',()=>{const t=document.getElementById('dtip');if(t)t.hidden=true});
 
@@ -2527,7 +2527,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 63 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 64 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
