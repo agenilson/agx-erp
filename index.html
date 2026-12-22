@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 71</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 72</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -195,7 +195,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 cur=ls.get('agx-obra');
 
 function calc(o,orig){
-  if(o&&o.mob&&(o.mob.emp||[]).some(x=>x.porServ))empSync(o);
+  if(o&&o.mob&&(o.mob.emp||[]).some(x=>x.porServ||(x.it||[]).length))empSync(o);
   const rows=(o&&o.rows)||[],n=[],t=rows.map(()=>0),tm=rows.map(()=>0),to=rows.map(()=>0),exMo=rows.map(()=>0),ex=rows.map(()=>0),pv=rows.map(()=>0);
   let a=0,b=0,c=0,i1=-1,i2=-1,adiC=0,supC=0,moComp=0,moSub=0,matSub=0;
   rows.forEach((r,i)=>{
@@ -733,7 +733,7 @@ const CDEF={regime:'global',entrada:60,forma:'medicao',nParc:3,prazoPg:5,multaPg
 const EMP=()=>((S.config||{}).empresa)||{};
 const ctrOf=o=>({...CDEF,...(o.ctr||{})});
 function ctrDoc(o){
-  const e=EMP(),cl=S.clientes[o.clienteId]||{},k=ctrOf(o),c=calc(o,true),g=cronCalc(o);
+  const e=EMP(),cl=o._cl||S.clientes[o.clienteId]||{},k=ctrOf(o),c=calc(o,true),g=cronCalc(o);
   const pj=String(cl.doc||'').replace(/\D/g,'').length===14,lav=k.regime==='lavor';
   const valor=k.valor!==''&&k.valor!=null&&num(k.valor)>0?num(k.valor):c.venda,f=c.venda?valor/c.venda:1;
   const vm=c.cMat*c.kv*f,vo=c.cMo*c.kv*f,ent=valor*(+k.entrada||0)/100,sal=valor-ent;
@@ -883,18 +883,18 @@ async function ctrPdf(b){
   finally{if(b.isConnected)b.textContent=t}
 }
 
-async function pPdf(b,P,nn,fn){
+async function pPdf(b,P,nn,fn,lim){ // lim: sem logo nem nome da empresa (contrato em nome do cliente)
   if(!dl){mark('Download indisponível nesta visualização');return}
   const t=b.textContent;b.textContent='Gerando…';
   try{
     if(!window.jspdf)await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js');
     if(!window.jspdf.jsPDF.API.autoTable)await loadJs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js');
-    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=20,TW=W-2*M,NV=[10,26,58],BL=[31,107,255];
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,M=20,TW=W-2*M,NV=lim?[60,60,60]:[10,26,58],BL=[31,107,255];
     let y=M;const need=hh=>{if(y+hh>H-18){doc.addPage();y=M}};
     const poly=(pts,x,yy,s,col)=>{doc.setFillColor(...col);const d=[];for(let i=1;i<pts.length;i++)d.push([(pts[i][0]-pts[i-1][0])*s,(pts[i][1]-pts[i-1][1])*s]);doc.lines(d,x+pts[0][0]*s,yy+pts[0][1]*s,[1,1],'F',true)};
-    poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],M,10,.17,NV);poly([[1,47],[59,19],[63,27],[5,55]],M,10,.17,BL);
+    if(!lim){poly([[4,60],[26,4],[38,4],[60,60],[48,60],[32,19],[16,60]],M,10,.17,NV);poly([[1,47],[59,19],[63,27],[5,55]],M,10,.17,BL);
     doc.setFont('helvetica','bold');doc.setTextColor(...NV);doc.setFontSize(15);doc.text('AGX',M+13,16.5);doc.setFont('helvetica','normal');doc.setFontSize(6);doc.setCharSpace(1.1);doc.text('ENGENHARIA',M+13,20);doc.setCharSpace(0);
-    doc.setDrawColor(...BL);doc.setLineWidth(.6);doc.line(M,24,W-M,24);doc.setTextColor(0);y=32;
+    doc.setDrawColor(...BL);doc.setLineWidth(.6);doc.line(M,24,W-M,24);y=32}doc.setTextColor(0);
     const para=(txt,size,style,ind=0,align='justify',gap=1.6)=>{doc.setFont('helvetica',style);doc.setFontSize(size);const L=doc.splitTextToSize(txt,TW-ind),lh=size*.42;
       L.forEach((ln,j)=>{need(lh);const last=j===L.length-1;if(align==='justify'&&!last)doc.text(ln,M+ind,y,{maxWidth:TW-ind,align:'justify'});else doc.text(ln,align==='center'?W/2:align==='right'?W-M:M+ind,y,{align:align==='justify'?'left':align});y+=lh});y+=gap};
     for(const [t,a,b2,cc] of P){
@@ -1275,7 +1275,7 @@ function orcExtra(o){
   const pOpt=(emp)=>[['','Escolher do cadastro…']].concat(pf.filter(([,p])=>emp?p.tipo==='Empreiteiro / subempreiteiro':p.tipo!=='Empreiteiro / subempreiteiro').map(([pid,p])=>[pid,p.nome+(p.funcao?' · '+p.funcao:'')]));
   const eqR=m.eq.map((x,j)=>`<tr><td>${bsel(`obras|${id}|mob.eq.${j}.profId`,x.profId,pOpt(false),'data-fill="eq" style="min-width:170px"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.funcao`,x.funcao,'style="min-width:120px"','s','Função')}</td><td>${bi(`obras|${id}|mob.eq.${j}.qtd`,x.qtd,'style="width:70px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.dias`,x.dias,'style="width:70px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.diaria`,x.diaria,'style="width:96px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.alim`,x.alim,'style="width:90px;text-align:right"')}</td><td>${bi(`obras|${id}|mob.eq.${j}.transp`,x.transp,'style="width:90px;text-align:right"')}</td><td class="r" data-live="eql${j}">${f2(eqLine(x))}</td><td><button data-act="eqRm" data-j="${j}" aria-label="Excluir linha" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('');
   const empR=m.emp.map((x,j)=>`<tr><td>${bsel(`obras|${id}|mob.emp.${j}.profId`,x.profId,pOpt(true),'data-fill="emp" style="min-width:170px"')}</td><td>${bi(`obras|${id}|mob.emp.${j}.nome`,x.nome,'style="min-width:150px"','s','Nome do empreiteiro')}</td><td>${bi(`obras|${id}|mob.emp.${j}.desc`,x.desc,'style="min-width:220px"','s','Serviço contratado')}${bsel(`obras|${id}|mob.emp.${j}.tipo`,x.tipo||'mo',[['mo','Só mão de obra'],['mm','Mão de obra + material']],'aria-label="Tipo da empreitada" style="min-width:220px;margin-top:4px"')}</td><td data-live="ev${j}">${x.porServ?`<input value="${esc(f2(+x.valor||0))}" readonly tabindex="-1" style="width:120px;text-align:right" title="Soma dos preços por serviço">`:bi(`obras|${id}|mob.emp.${j}.valor`,x.valor,'style="width:120px;text-align:right"')}<label style="display:flex;gap:6px;align-items:center;font-size:12px;margin-top:4px;white-space:nowrap"><input type="checkbox" data-b="obras|${esc(id)}|mob.emp.${j}.porServ" data-bt="c" style="width:18px;height:18px"${x.porServ?' checked':''}> Valor por serviço</label></td><td><input type="date" data-b="obras|${esc(id)}|mob.emp.${j}.prazo" data-bt="s" value="${esc(x.prazo||'')}" style="min-width:140px" aria-label="Prazo de execução"></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="empAll" data-j="${j}" style="font-size:13px;white-space:nowrap" title="Este empreiteiro faz toda a obra: zera a mão de obra de todas as composições">Obra toda</button><button data-act="meGo" data-id="${esc(x.id||'')}" style="font-size:13px;white-space:nowrap">Medição</button><button data-act="empRm" data-j="${j}" aria-label="Excluir linha" style="min-height:34px;width:34px;padding:0">−</button></div></td></tr>`).join('');
-  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Mão de obra da obra</h2>
+  return `${moQuem(o,true)}<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Mão de obra da obra</h2>
   <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" data-b="obras|${esc(id)}|mob.on" data-bt="c" style="width:22px;height:22px"${m.on?' checked':''}> Usar equipe por diária e/ou empreitada no lugar da mão de obra das composições</label>
   <p class="mut" style="margin:6px 0 0">${m.on?(m.misto?'Nos serviços marcados abaixo, a mão de obra da composição não é somada.':'A mão de obra das composições (coluna M. obra) não está sendo somada.')+' O valor da equipe abaixo entra no custo direto e no preço de venda.':'Marque para montar a equipe: a mão de obra das composições deixa de ser calculada e o valor dos diaristas e empreiteiros é somado ao material.'}</p>
   ${m.on?`<label style="display:flex;gap:10px;align-items:center;font-size:15px;margin-top:10px"><input type="checkbox" data-b="obras|${esc(id)}|mob.misto" data-bt="c" style="width:22px;height:22px"${m.misto?' checked':''}> A equipe vai fazer só alguns serviços (marque quais na tabela Mão de obra por serviço)</label><h3 style="font-size:15px;margin:14px 0 6px">Diaristas</h3><div class="scroll"><table class="sheet"><thead><tr><th>Profissional</th><th>Função</th><th class="r">Pessoas</th><th class="r">Dias</th><th class="r">Diária (R$)</th><th class="r">Alimentação/dia</th><th class="r">Transporte/dia</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${eqR||'<tr><td colspan="9" class="mut">Nenhum diarista. Use + Diarista.</td></tr>'}</tbody></table></div>
@@ -1350,8 +1350,9 @@ function vEq(){
     const form=showForm.prof?`<form class="card" data-form="prof"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar profissional':'Novo profissional'}</h2>
     <div class="row"><label style="flex:2 1 240px">Nome<input name="nome" required value="${esc(e?.nome)}"></label><label>Função / especialidade<select name="funcao">${FUN.map(x=>`<option${e?.funcao===x?' selected':''}>${x}</option>`).join('')}</select></label><label>Forma de contratação<select name="tipo">${PTIPO.map(x=>`<option${tp===x?' selected':''}>${x}</option>`).join('')}</select></label></div>
     <div class="row" style="margin-top:10px"><label>CPF / CNPJ<input name="doc" value="${esc(e?.doc)}"></label><label>Telefone<input name="tel" inputmode="tel" value="${esc(e?.tel)}"></label><label>Chave PIX<input name="pix" value="${esc(e?.pix)}"></label></div>
+    <div class="row" style="margin-top:10px"><label style="flex:1 1 100%">Endereço completo (para o contrato)<input name="endereco" value="${esc(e?.endereco)}" placeholder="Rua, nº, bairro, cidade/UF"></label></div>
     ${grp('Diarista',`<div class="row">${ci('diaria','Valor da diária (R$)',e?.diaria)}${ci('alim','Alimentação por dia (R$)',e?.alim,f2(PAR().alim))}${ci('transp','Transporte por dia (R$)',e?.transp)}</div>`)}
-    ${grp('Empreiteiro / subempreiteiro',`<div class="row"><label style="flex:2 1 240px">Empresa / razão social<input name="empresa" value="${esc(e?.empresa)}" placeholder="Se for pessoa jurídica"></label><label style="flex:2 1 260px">Endereço<input name="endereco" value="${esc(e?.endereco)}"></label></div>
+    ${grp('Empreiteiro / subempreiteiro',`<div class="row"><label style="flex:2 1 240px">Empresa / razão social<input name="empresa" value="${esc(e?.empresa)}" placeholder="Se for pessoa jurídica"></label></div>
       <div class="row" style="margin-top:10px"><label style="flex:2 1 260px">Serviço contratado<input name="servico" value="${esc(e?.servico)}" placeholder="Ex.: alvenaria e reboco"></label>${ci('valorEmp','Valor da empreitada (R$)',e?.valorEmp,'','0 1 200px')}<label style="flex:1 1 220px">Forma de pagamento<input name="pagto" value="${esc(e?.pagto)}" placeholder="Ex.: por medição quinzenal"></label></div>
       <p class="mut" style="margin:8px 0 0">Empreitada não tem diária, alimentação nem transporte: vale o valor fechado do serviço.</p>`)}
     ${grp('Mensalista',`<div class="row">${ci('salario','Salário (R$/mês)',e?.salario,'','0 1 180px')}${ci('vt','Vale-transporte (R$/mês)',e?.vt,'','0 1 190px')}${ci('va','Alimentação / refeição (R$/mês)',e?.va,'','0 1 220px')}${ci('dut','Dias úteis no mês',e?.dut,'22','0 1 140px')}${ci('hm','Horas por mês',e?.hm,'220','0 1 130px')}</div>
@@ -1910,6 +1911,7 @@ let medTipo='cli',meSel=null,meMed=null;
 // Serviços do orçamento que o empreiteiro executa, com o preço unitário da empreitada em cada um.
 function empServ(o,eid){const m=o.mob||{},x=(m.emp||[]).find(z=>z.id===eid);if(!x)return [];const V=+x.valor||0,c=calc(o),rows=o.rows||[],w=r=>qtd(r)*((+r.mo||0)+(matRow(o,r)?mat(r):0)),key='e:'+eid,L=moLines(o);
   let list=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==3&&moRow(o,r)&&r.moBy===key);
+  if(!list.length&&(x.it||[]).length)return x.it.map((z,i)=>({key:'it:'+z.id,n:String(i+1),d:String(z.d||'').toUpperCase(),u:z.u||'',q:+z.q||0,pu:+z.p||0,v:r2((+z.q||0)*(+z.p||0))}));
   if(!list.length&&moOff(o)){const valid=new Set(L.map(l=>l.key)),assigned=new Set(rows.filter(r=>r.l==3&&moRow(o,r)&&valid.has(r.moBy)).map(r=>r.moBy)),unl=L.filter(l=>!assigned.has(l.key));
     if(unl.some(l=>l.key===key)){list=rows.map((r,i)=>[r,i]).filter(([r])=>r.l==3&&moRow(o,r)&&!valid.has(r.moBy));}}
   if(!list.length)return [{key:'__g',n:'—',d:String(x.desc||'EMPREITADA (VALOR GLOBAL)').toUpperCase(),u:'vb',q:1,pu:V,v:V}];
@@ -1972,7 +1974,8 @@ Object.assign(NA,{
 
 /* ---------- EMPREITADA COM PREÇO POR SERVIÇO E EMPREITEIRO DA OBRA TODA ---------- */
 const psLine=(o,key)=>{if(!key||key[0]!=='e')return false;const x=((o.mob||{}).emp||[]).find(z=>'e:'+z.id===key);return !!(x&&x.porServ)};
-function empSync(o){const m=o.mob;(m.emp||[]).forEach(x=>{if(!x.porServ)return;const key='e:'+x.id;x.valor=r2((o.rows||[]).reduce((a,r)=>a+(r.l==3&&r.moBy===key&&moRow(o,r)?(+r.moPu||0)*qtd(r):0),0))})}
+const empLig=(o,x)=>(o.rows||[]).some(r=>r.l==3&&r.moBy==='e:'+x.id&&moRow(o,r));
+function empSync(o){const m=o.mob;(m.emp||[]).forEach(x=>{const key='e:'+x.id;if((x.it||[]).length&&!empLig(o,x)){x.valor=r2(x.it.reduce((a,z)=>a+r2((+z.q||0)*(+z.p||0)),0));return}if(!x.porServ)return;x.valor=r2((o.rows||[]).reduce((a,r)=>a+(r.l==3&&r.moBy===key&&moRow(o,r)?(+r.moPu||0)*qtd(r):0),0))})}
 Object.assign(NA,{empAll(b){confirm2(b,()=>{const o=S.obras[cur],m=mobOf(o),x=m.emp[+b.dataset.j];if(!x)return;if(!x.id)x.id=uid();m.on=true;m.misto=false;
   (o.rows||[]).forEach(r=>{if(r.l==3){r.moX=true;r.moBy='e:'+x.id}});save('obras',cur);render();mark((x.nome||'Empreiteiro')+' agora faz a obra toda: mão de obra das composições zerada')})}});
 
@@ -2073,21 +2076,37 @@ Object.assign(NA,{
 });
 
 /* ---------- CONTRATOS DE EMPREITEIRO E DIARISTA ---------- */
-let ctSel=null;
-function ctLines(o){const m=o.mob||{};return [...(m.emp||[]).filter(x=>x.id).map(x=>({key:'e:'+x.id,t:'e',x,nome:(x.porServ?'Produção – ':'Empreiteiro – ')+(x.nome||S.prof[x.profId]?.nome||'sem nome')})),...(m.eq||[]).filter(x=>x.id).map(x=>({key:'d:'+x.id,t:'d',x,nome:'Diarista – '+(x.nome||S.prof[x.profId]?.nome||x.funcao||'sem nome')}))]}
+let ctSel=null,ctV='obra';
+function ctLines(o){const m=o.mob||{};return [...(m.emp||[]).filter(x=>x.id).map(x=>({key:'e:'+x.id,t:'e',x,nome:(x.porServ?'Produção – ':'Empreiteiro – ')+(x.nome||S.prof[x.profId]?.nome||'sem nome')})),...(m.eq||[]).filter(x=>x.id).map(x=>({key:'d:'+x.id,t:'d',x,nome:(isMens({t:'d',x})?'Mensalista – ':'Diarista – ')+(x.nome||S.prof[x.profId]?.nome||x.funcao||'sem nome')}))]}
 const ctOf=x=>{x.ctr=x.ctr||{};return x.ctr};
-function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],nv=k.m===71||!sigTem(k.sig),h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
-  const emp=B(e.razao||'AGX ENGENHARIA'),nome=x.nome||p.nome||'',pj=String(p.doc||'').replace(/\D/g,'').length===14;
-  const qEmp=`${emp.toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}`;
+// Contrato (ou renovação) já assinado: quem contrata e o tipo ficam fixos, para o texto não mudar
+const ctFix=k=>!!k&&(sigTem(k.sig)||(k.ren||[]).some(r=>sigTem(r.sig)));
+// Mão de obra por conta do cliente: a empresa só faz a gestão e o contrato sai em nome do cliente
+const moCli=o=>o.moCli!=null?!!o.moCli:o.tipo==='gestao';
+const ctCli=(o,k)=>k.por?k.por==='cli':ctFix(k)?false:moCli(o);
+const isMens=L=>{if(L.t!=='d')return false;const x=L.x,k=x.ctr||{};return k.reg?k.reg==='mens':ctFix(k)?false:!!x.mens||(x._p||S.prof[x.profId]||{}).tipo==='Mensalista'};
+const semSub=P=>JSON.parse(JSON.stringify(P).replace(/SUBEMPREIT/g,'EMPREIT').replace(/Subempreit/g,'Empreit').replace(/subempreit/g,'empreit'));
+const cidDe=c=>String(c||'Salvador/BA').replace(/\/.*$/,'');
+// Quem assina como contratante: a empresa ou o cliente
+function ctParte(o,k){const e=EMP(),cl=o._cl||S.clientes[o.clienteId]||{};
+  if(!ctCli(o,k)){const emp=B(e.razao||'AGX ENGENHARIA');return {cli:false,pf:false,q:`${emp.toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}`,
+    sig:[emp.toUpperCase(),'Rep.: '+B(e.rep)],local:`na obra "${B(o.nome)}", situada em ${B(o.endereco)}`,foro:e.foro||'Salvador/BA',cid:cidDe(e.cidade),sn:e.rep||e.razao,sd:e.repCpf||e.cnpj}}
+  const pj=String(cl.doc||'').replace(/\D/g,'').length===14,nm=B(cl.nome).toUpperCase(),on=String(o.nome||'').trim(),auto=!on||/^gest[ãa]o\s*[–-]/i.test(on)||/\bAGX\b/i.test(on),cid=k.cid||cl.cidade||e.foro||'Salvador/BA';
+  return {cli:true,pf:!pj,q:pj?`${nm}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(cl.doc)}, com sede em ${B(cl.endereco||cl.cidade)}${cl.qualif?', '+cl.qualif:''}`:`${nm}, ${cl.qualif?cl.qualif+', ':''}inscrito(a) no CPF sob o nº ${B(cl.doc)}, residente e domiciliado(a) em ${B(cl.endereco||cl.cidade)}${cl.tel?', telefone '+cl.tel:''}`,
+    sig:[nm,(pj?'CNPJ ':'CPF ')+B(cl.doc)],local:`na obra da CONTRATANTE${auto?'':` "${on}"`}, situada em ${B(o.endereco||cl.endObra||cl.endereco)}`,foro:cid,cid:cidDe(cid),sn:cl.nome,sd:cl.doc}}
+function ctDoc(o,L){const x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],nv=k.m===71||!sigTem(k.sig),h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
+  if(isMens(L))return mensDoc(o,L);
+  const T=ctParte(o,k),nome=x.nome||p.nome||'',pj=String(p.doc||'').replace(/\D/g,'').length===14;
+  const qEmp=T.q;
   const ini=k.ini||o.inicio||'',fim=k.fim||x.prazo||o.fim||'',num=k.num||((L.t==='e'?'EMP-':'DIA-')+String(ini||today()).slice(0,4)+'-'+String(x.id).slice(-4).toUpperCase());
-  const local=`na obra "${B(o.nome)}", situada em ${B(o.endereco)}`;
+  const local=T.local;
   if(L.t==='e'){
     const sv=empServ(o,x.id),V=sv.reduce((a,s)=>a+s.v,0)||(+x.valor||0),ret=+k.ret||0;
     const qCtd=pj||p.empresa?`${B(p.empresa||nome).toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(p.doc)}, com sede em ${B(p.endereco)}${nome&&p.empresa?', neste ato representada por '+nome.toUpperCase():''}`:`${B(nome).toUpperCase()}, profissional autônomo, inscrito(a) no CPF sob o nº ${B(p.doc)}, residente e domiciliado(a) em ${B(p.endereco)}`;
     const prod=!!x.porServ;P.push(['t',prod?'CONTRATO DE SUBEMPREITADA DE SERVIÇOS DE CONSTRUÇÃO CIVIL POR PRODUÇÃO':'CONTRATO DE SUBEMPREITADA DE SERVIÇOS DE CONSTRUÇÃO CIVIL']);P.push(['s','Contrato nº '+num]);
     pp(`Pelo presente instrumento particular, de um lado ${qEmp}, doravante denominada CONTRATANTE; e, de outro lado, ${qCtd}${p.tel?', telefone '+p.tel:''}, doravante denominado(a) SUBEMPREITEIRO(A); têm entre si justo e contratado o presente Contrato de Subempreitada, que se regerá pelos arts. 610 a 626 do Código Civil (Lei nº 10.406/2002) e pelas cláusulas a seguir.`);
     h('CLÁUSULA PRIMEIRA – DO OBJETO');
-    pp(`1.1. O objeto deste contrato é a execução, pelo(a) SUBEMPREITEIRO(A), ${k.lavor===false?'com fornecimento de materiais, mão de obra e equipamentos':'em regime de empreitada de mão de obra (lavor), com ferramentas e equipamentos próprios, cabendo à CONTRATANTE o fornecimento dos materiais'}, dos serviços relacionados no Anexo I, ${local}${cli.nome?', de propriedade de '+String(cli.nome).toUpperCase():''}.`);
+    pp(`1.1. O objeto deste contrato é a execução, pelo(a) SUBEMPREITEIRO(A), ${k.lavor===false?'com fornecimento de materiais, mão de obra e equipamentos':'em regime de empreitada de mão de obra (lavor), com ferramentas e equipamentos próprios, cabendo à CONTRATANTE o fornecimento dos materiais'}, dos serviços relacionados no Anexo I, ${local}${!T.cli&&cli.nome?', de propriedade de '+String(cli.nome).toUpperCase():''}.`);
     pp('1.2. Os serviços serão executados conforme os projetos, as especificações da CONTRATANTE e as normas técnicas da ABNT aplicáveis. Serviços não relacionados no Anexo I dependerão de acordo escrito com preço e prazo próprios.');
     h('CLÁUSULA SEGUNDA – DO PREÇO');
     pp(prod?`2.1. A remuneração será por produção: a CONTRATANTE pagará ao(à) SUBEMPREITEIRO(A) os preços unitários do Anexo I (em reais por metro quadrado, metro cúbico, metro linear ou unidade, conforme o serviço), multiplicados pelas quantidades efetivamente executadas, medidas e aprovadas. Para as quantidades previstas no Anexo I, o valor estimado é de ${R(V)} (${extenso(V)}), que será ajustado às quantidades realmente executadas.`:`2.1. Pela execução dos serviços, a CONTRATANTE pagará ao(à) SUBEMPREITEIRO(A) o valor total de ${R(V)} (${extenso(V)}), conforme os preços do Anexo I.`);
@@ -2095,7 +2114,7 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
     h('CLÁUSULA TERCEIRA – DAS MEDIÇÕES E DO PAGAMENTO');
     pp(prod?`3.1. As quantidades produzidas serão medidas em conjunto pelas partes, no local, e os pagamentos serão feitos ${k.pag||'por medição quinzenal da produção'}, aplicando-se às quantidades medidas os preços unitários do Anexo I. Serviços com defeito ou fora das especificações só serão medidos depois de corrigidos pelo(a) SUBEMPREITEIRO(A), sem custo para a CONTRATANTE.`:`3.1. Os pagamentos serão feitos ${k.pag||'por medição dos serviços efetivamente executados'}, com base nas quantidades conferidas pela CONTRATANTE e nos preços unitários do Anexo I.`);
     if(ret)pp(`3.2. De cada medição será retido o percentual de ${pc(ret)} a título de garantia de execução, devolvido em até 30 (trinta) dias após o recebimento definitivo dos serviços, sem correção.`);
-    pp(`3.${ret?3:2}. Os pagamentos serão feitos por transferência bancária ou PIX${p.pix?' (chave '+p.pix+')':''}, mediante recibo ou nota fiscal. A CONTRATANTE fará as retenções de tributos e contribuições previstas em lei, quando cabíveis, inclusive a retenção previdenciária de que trata o art. 31 da Lei nº 8.212/1991 e o ISS do município da obra.`);
+    pp(`3.${ret?3:2}. Os pagamentos serão feitos por transferência bancária ou PIX${p.pix?' (chave '+p.pix+')':''}, mediante recibo ou nota fiscal. ${T.pf?'Cada parte recolherá os tributos e as contribuições que a lei lhe atribuir, inclusive o ISS do município da obra e as contribuições previdenciárias da obra, observado o art. 15, parágrafo único, da Lei nº 8.212/1991.':`A CONTRATANTE fará as retenções de tributos e contribuições previstas em lei, quando cabíveis, inclusive a retenção previdenciária de que trata o art. 31 da Lei nº 8.212/1991 e o ISS do município da obra.`}`);
     h('CLÁUSULA QUARTA – DO PRAZO');
     pp(ini||fim?`4.1. Os serviços terão início em ${dbr(ini)||'______'} e deverão estar concluídos até ${dbr(fim)||'______'}, prorrogando-se o prazo por chuvas, falta de materiais a cargo da CONTRATANTE ou alterações solicitadas por ela, mediante registro no diário de obra.`:'4.1. Os serviços terão início em ____/____/______ e deverão estar concluídos até ____/____/______.');
     if(nv)pp('4.2. '+ctPrzTxt(ini,fim)+' Havendo serviços a concluir, o prazo poderá ser renovado por igual período ou por outro que as partes combinarem, mediante termo aditivo assinado por ambas, sem o qual o contrato se encerra na data prevista, com a medição final dos serviços executados.');
@@ -2110,9 +2129,9 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
     pp('8.1. O contrato poderá ser rescindido por descumprimento de qualquer cláusula não sanado em 5 (cinco) dias após aviso escrito, ou por acordo entre as partes. Na rescisão, será feita medição final e pagos os serviços executados e aprovados até a data.');
     if(k.extras&&k.extras.trim()){h('CLÁUSULA NONA – DISPOSIÇÕES ADICIONAIS');k.extras.trim().split(/\n+/).forEach((t,j)=>pp(`9.${j+1}. ${t.trim()}`))}
     h((k.extras&&k.extras.trim()?'CLÁUSULA DÉCIMA':'CLÁUSULA NONA')+' – DO FORO');
-    pp(`Fica eleito o foro da comarca de ${e.foro||'Salvador/BA'} para dirimir as questões oriundas deste contrato.`);
-    P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(k.data||today())}.`]);
-    P.push(['sig',[['CONTRATANTE',emp.toUpperCase(),'Rep.: '+B(e.rep)],['SUBEMPREITEIRO(A)',B(p.empresa||nome).toUpperCase(),(pj?'CNPJ ':'CPF ')+B(p.doc)]]]);
+    pp(`Fica eleito o foro da comarca de ${T.foro} para dirimir as questões oriundas deste contrato.`);
+    P.push(['d',`${T.cid}, ${dExt(k.data||today())}.`]);
+    P.push(['sig',[['CONTRATANTE',...T.sig],['SUBEMPREITEIRO(A)',B(p.empresa||nome).toUpperCase(),(pj?'CNPJ ':'CPF ')+B(p.doc)]]]);
     P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
     P.push(['ax',prod?'ANEXO I – SERVIÇOS E PREÇOS DE PRODUÇÃO (QUANTIDADES ESTIMADAS)':'ANEXO I – SERVIÇOS E PREÇOS DA SUBEMPREITADA',['Item','Serviço','Valor'],sv.map(s=>[s.n,`${s.d} – ${qf3(s.q)} ${s.u} × ${R(s.pu)}${prod?'/'+s.u:''}`,R(s.v)]).concat([['',prod?'VALOR TOTAL ESTIMADO':'VALOR TOTAL',R(V)]])]);
   }else{
@@ -2127,7 +2146,7 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
     pp(`2.1. O(A) PRESTADOR(A) receberá ${R(di)} (${extenso(di)}) por dia efetivamente trabalhado. Meio dia de trabalho será pago pela metade, e os dias não trabalhados não serão remunerados.`);
     if(al||tr)pp(`2.2. Além da diária, a CONTRATANTE pagará, por dia trabalhado, ${[al&&'ajuda de alimentação de '+R(al)+' ('+extenso(al)+')',tr&&'ajuda de transporte de '+R(tr)+' ('+extenso(tr)+')'].filter(Boolean).join(' e ')}, de natureza indenizatória.`);
     pp(`2.${al||tr?3:2}. Previsão inicial: ${qf3(dias)} dia(s) de trabalho${qt>1?' para '+qt+' profissionais':''}, totalizando cerca de ${R(tot)} (${extenso(tot)}), valor estimado que será ajustado aos dias efetivamente trabalhados.`);
-    pp(`2.${al||tr?4:3}. O pagamento será feito ${k.pag||'semanalmente'}, por PIX${p.pix?' (chave '+p.pix+')':''} ou transferência, mediante recibo. Adiantamentos eventuais serão descontados no pagamento seguinte. A CONTRATANTE reterá e recolherá a contribuição previdenciária do(a) PRESTADOR(A) como contribuinte individual (art. 4º da Lei nº 10.666/2003) e recolherá a contribuição a seu cargo (art. 22, III, da Lei nº 8.212/1991).`);
+    pp(`2.${al||tr?4:3}. O pagamento será feito ${k.pag||'semanalmente'}, por PIX${p.pix?' (chave '+p.pix+')':''} ou transferência, mediante recibo. Adiantamentos eventuais serão descontados no pagamento seguinte. ${T.pf?'O(A) PRESTADOR(A) recolherá a sua contribuição previdenciária como contribuinte individual, e a CONTRATANTE recolherá a que a lei lhe atribuir como dona da obra (arts. 15, parágrafo único, e 22, III, da Lei nº 8.212/1991).':'A CONTRATANTE reterá e recolherá a contribuição previdenciária do(a) PRESTADOR(A) como contribuinte individual (art. 4º da Lei nº 10.666/2003) e recolherá a contribuição a seu cargo (art. 22, III, da Lei nº 8.212/1991).'}`);
     h('CLÁUSULA TERCEIRA – DO PRAZO');
     pp(ini||fim?`3.1. Os serviços serão prestados de ${dbr(ini)||'______'} a ${dbr(fim)||'______'}, podendo o prazo ser alterado por acordo entre as partes.`:'3.1. Os serviços serão prestados no período de ____/____/______ a ____/____/______.');
     if(nv)pp('3.2. '+ctPrzTxt(ini,fim)+' O prazo poderá ser renovado por igual período ou por outro que as partes combinarem, mediante termo aditivo assinado por ambas. Sem renovação, o contrato se encerra na data prevista, pagando-se os dias trabalhados.');
@@ -2144,41 +2163,109 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
     pp('7.1. Qualquer das partes poderá encerrar este contrato a qualquer tempo, mediante aviso com 1 (um) dia de antecedência, pagando-se os dias trabalhados até a data.');
     if(k.extras&&k.extras.trim()){h('CLÁUSULA OITAVA – DISPOSIÇÕES ADICIONAIS');k.extras.trim().split(/\n+/).forEach((t,j)=>pp(`8.${j+1}. ${t.trim()}`))}
     h((k.extras&&k.extras.trim()?'CLÁUSULA NONA':'CLÁUSULA OITAVA')+' – DO FORO');
-    pp(`Fica eleito o foro da comarca de ${e.foro||'Salvador/BA'} para dirimir as questões oriundas deste contrato.`);
-    P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(k.data||today())}.`]);
-    P.push(['sig',[['CONTRATANTE',emp.toUpperCase(),'Rep.: '+B(e.rep)],['PRESTADOR(A)',B(nome).toUpperCase(),'CPF '+B(p.doc)]]]);
+    pp(`Fica eleito o foro da comarca de ${T.foro} para dirimir as questões oriundas deste contrato.`);
+    P.push(['d',`${T.cid}, ${dExt(k.data||today())}.`]);
+    P.push(['sig',[['CONTRATANTE',...T.sig],['PRESTADOR(A)',B(nome).toUpperCase(),'CPF '+B(p.doc)]]]);
     P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
   }
+  if(T.cli&&L.t==='e'){const Q=semSub(P);sigAttach(Q,k.sig,{CONTRATANTE:'ctte','EMPREITEIRO(A)':'prest'});return {P:Q,num,nome,cli:true}}
   sigAttach(P,k.sig,L.t==='e'?{CONTRATANTE:'ctte','SUBEMPREITEIRO(A)':'prest'}:{CONTRATANTE:'ctte','PRESTADOR(A)':'prest'});
-  return {P,num,nome}}
-function vCtEq(){ensureCur();const o=S.obras[cur];if(!o)return noObra();const L=ctLines(o);
-  if(!L.length)return vCtPrazos()+`<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="card empty"><p>Nenhum empreiteiro ou diarista no orçamento desta obra.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra, ou dentro da composição do serviço.</p></div>`;
+  return {P,num,nome,cli:T.cli}}
+// Mensalista: empregado registrado (CLT), por prazo determinado, na obra da empresa ou do cliente
+function mensDoc(o,L){const x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},T=ctParte(o,k),P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
+  const nome=x.nome||p.nome||'',fun=(x.funcao||p.funcao||'profissional').toLowerCase(),ini=k.ini||o.inicio||'',fim=k.fim||'',num=k.num||('MEN-'+String(ini||today()).slice(0,4)+'-'+String(x.id).slice(-4).toUpperCase()),sal=+p.salario||0,vt=+p.vt||0,va=+p.va||0,loc=T.local.replace('CONTRATANTE','EMPREGADORA');
+  P.push(['t','CONTRATO INDIVIDUAL DE TRABALHO POR PRAZO DETERMINADO (OBRA CERTA)']);P.push(['s','Contrato nº '+num]);
+  pp(`Pelo presente instrumento particular, de um lado ${T.q}, doravante denominada EMPREGADORA; e, de outro lado, ${B(nome).toUpperCase()}, ${fun}, inscrito(a) no CPF sob o nº ${B(p.doc)}, residente e domiciliado(a) em ${B(p.endereco)}${p.tel?', telefone '+p.tel:''}, doravante denominado(a) EMPREGADO(A); têm entre si justo e contratado o presente Contrato de Trabalho, regido pela Consolidação das Leis do Trabalho (CLT) e pelas cláusulas a seguir.`);
+  h('CLÁUSULA PRIMEIRA – DA FUNÇÃO E DO LOCAL DE TRABALHO');
+  pp(`1.1. O(A) EMPREGADO(A) trabalhará na função de ${fun}, ${loc}, executando as tarefas próprias da função${k.serv&&k.serv.trim()?', em especial:':'.'}`);
+  if(k.serv&&k.serv.trim())k.serv.trim().split(/\n+/).forEach(t=>l('• '+t.trim()));
+  pp('1.2. A contratação é por prazo determinado porque os serviços são transitórios e se encerram com a obra ou com a etapa para a qual o(a) EMPREGADO(A) foi contratado(a) (art. 443, §§ 1º e 2º, da CLT).');
+  h('CLÁUSULA SEGUNDA – DO PRAZO');
+  pp(fim?`2.1. O contrato terá início em ${dbr(ini)||'____/____/______'} e término em ${dbr(fim)}${nDias(ini,fim)>0?`, com duração de ${nDias(ini,fim)} dias corridos`:''}.`:`2.1. O contrato terá início em ${dbr(ini)||'____/____/______'} e término em ____/____/______.`);
+  pp('2.2. O prazo poderá ser prorrogado uma única vez, por escrito, desde que a duração total não passe de 2 (dois) anos (arts. 445 e 451 da CLT). Se o trabalho continuar depois do término, o contrato passará a valer por prazo indeterminado.');
+  h('CLÁUSULA TERCEIRA – DA REMUNERAÇÃO');
+  pp(`3.1. O(A) EMPREGADO(A) receberá salário mensal de ${sal?`${R(sal)} (${extenso(sal)})`:'R$ ____________'}, pago ${k.pag||'até o 5º (quinto) dia útil do mês seguinte ao trabalhado'}, por PIX${p.pix?' (chave '+p.pix+')':''} ou transferência, mediante recibo, respeitado o piso salarial da categoria.`);
+  pp(`3.2. ${vt||va?`Além do salário, a EMPREGADORA fornecerá ${[vt&&`vale-transporte, no valor estimado de ${R(vt)} por mês, com desconto de até 6% do salário básico (Lei nº 7.418/1985)`,va&&`alimentação ou refeição no valor de ${R(va)} por mês`].filter(Boolean).join(' e ')}.`:'O vale-transporte será fornecido quando solicitado pelo(a) EMPREGADO(A), com desconto de até 6% do salário básico (Lei nº 7.418/1985).'}`);
+  pp('3.3. São devidos também o décimo terceiro salário, as férias acrescidas de um terço, os depósitos do FGTS e os demais direitos previstos em lei e na convenção coletiva da categoria. Do salário serão descontados a contribuição ao INSS, o imposto de renda, se houver, os adiantamentos e as faltas injustificadas.');
+  h('CLÁUSULA QUARTA – DA JORNADA');
+  pp(`4.1. A jornada será de 44 (quarenta e quatro) horas semanais, ${k.hor||'de segunda a quinta-feira, das 7h às 17h, e às sextas-feiras, das 7h às 16h, com 1 (uma) hora de intervalo para refeição e descanso'}.`);
+  pp('4.2. As horas extras, quando necessárias, serão pagas com acréscimo de no mínimo 50% (cinquenta por cento) sobre a hora normal, ou compensadas na forma da lei.');
+  h('CLÁUSULA QUINTA – DO REGISTRO');
+  pp('5.1. A EMPREGADORA registrará o contrato no eSocial e na Carteira de Trabalho Digital, no prazo do art. 29 da CLT, e recolherá o FGTS e as contribuições previdenciárias, vinculando o trabalhador à matrícula da obra (CNO), quando exigida.');
+  h('CLÁUSULA SEXTA – DA SEGURANÇA E SAÚDE NO TRABALHO');
+  pp('6.1. A EMPREGADORA fornecerá gratuitamente os equipamentos de proteção individual (NR-6), o treinamento de segurança (NR-18) e os exames médicos admissional, periódico e demissional (art. 168 da CLT). O(A) EMPREGADO(A) usará os equipamentos e cumprirá as normas de segurança da obra.');
+  h('CLÁUSULA SÉTIMA – DAS OBRIGAÇÕES DO(A) EMPREGADO(A)');
+  ['a) executar o trabalho com zelo e seguir as orientações técnicas e a organização da obra;','b) cumprir os horários e comunicar com antecedência as ausências;','c) cuidar das ferramentas, dos equipamentos e dos materiais que receber, respondendo pelos danos que causar com dolo, ou por culpa, ficando desde já autorizado o desconto (art. 462, § 1º, da CLT).'].forEach(l);
+  h('CLÁUSULA OITAVA – DO TÉRMINO E DA RESCISÃO');
+  pp('8.1. O contrato se encerra na data prevista, com o pagamento das verbas devidas em até 10 (dez) dias (art. 477, § 6º, da CLT).');
+  pp('8.2. Na rescisão antecipada sem justa causa, aplicam-se os arts. 479 e 480 da CLT. A justa causa segue os arts. 482 e 483 da CLT.');
+  const ex=k.extras&&k.extras.trim();if(ex){h('CLÁUSULA NONA – DISPOSIÇÕES ADICIONAIS');ex.split(/\n+/).forEach((t,j)=>pp(`9.${j+1}. ${t.trim()}`))}
+  h((ex?'CLÁUSULA DÉCIMA':'CLÁUSULA NONA')+' – DO FORO');
+  pp('Será competente a Vara do Trabalho do local da prestação dos serviços (art. 651 da CLT).');
+  P.push(['d',`${T.cid}, ${dExt(k.data||today())}.`]);
+  P.push(['sig',[['EMPREGADORA',...T.sig],['EMPREGADO(A)',B(nome).toUpperCase(),'CPF '+B(p.doc)]]]);P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
+  sigAttach(P,k.sig,{EMPREGADORA:'ctte','EMPREGADO(A)':'prest'});return {P,num,nome,cli:T.cli,mens:true}}
+// Rótulos das partes na tela de assinatura
+const ctRot=(o,L)=>{const T=ctParte(o,ctOf(L.x)),m=isMens(L);return {T,a:m?'EMPREGADORA':'CONTRATANTE',b:m?'EMPREGADO(A)':L.t==='d'?'PRESTADOR(A)':T.cli?'EMPREITEIRO(A)':'SUBEMPREITEIRO(A)'}};
+const ctSigR=(o,L)=>{const z=ctRot(o,L),p=S.prof[L.x.profId]||{};return [['ctte',z.a,z.T.sn,z.T.sd],['prest',z.b,L.x.nome||p.nome,p.doc]]};
+const ICO={emp:'<path d="M4 21V9l8-5 8 5v12M9 21v-6h6v6"/>',cli:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'};
+// Escolha: quem contrata e paga a mão de obra desta obra
+function moQuem(o,cmp){const c=moCli(o),bt=(v,ic,t,d)=>`<button data-act="moCli" data-v="${v}" aria-pressed="${(v==='1')===c}"${(v==='1')===c?' class="pri"':''} style="flex:1 1 260px;min-height:64px;height:auto;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;white-space:normal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 28px">${ICO[ic]}</svg><span><b>${t}</b><br><small style="font-weight:400">${d}</small></span></button>`;
+  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Quem contrata e paga a mão de obra?</h2><div class="btns">${bt('0','emp','Minha empresa','O contrato sai em nome da sua empresa, com a logo')}${bt('1','cli','O cliente (eu só faço a gestão)','O contrato sai só com os dados do cliente e do contratado')}</div>
+  ${c?`<p class="mut" style="margin:8px 0 0">Vale para empreitada, produção, diária e mensalista desta obra. Sem logo e sem o nome da sua empresa. Contratos já assinados não mudam. Como o cliente paga direto, não lance esses pagamentos no seu Financeiro.</p>`:''}${cmp&&c?`<div class="btns" style="margin-top:10px"><button data-act="ctGo" data-obra="${esc(o.id)}">Contratos da mão de obra</button></div>`:''}</div>`}
+// Dados do contratado e do serviço, direto na tela do contrato
+function ctDados(o,Ln){const x=Ln.x,e=Ln.t==='e',m=isMens(Ln),arr=e?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),pre=`obras|${o.id}|mob.${arr}.${j}.`,p=S.prof[x.profId],lig=e&&empLig(o,x),it=x.it||[];
+  const f=(k,l,w='1 1 180px',t='s',ph='')=>`<label style="flex:${w}">${l}${bi(pre+k,x[k],'',t,ph)}</label>`,g=(k,l,w='1 1 180px',t='s',ph='')=>`<label style="flex:${w}">${l}${bi(`prof|${x.profId}|${k}`,p[k],'',t,ph)}</label>`;
+  const L=byName(S.prof).filter(([,q])=>e?q.tipo==='Empreiteiro / subempreiteiro':m?q.tipo==='Mensalista':q.tipo!=='Empreiteiro / subempreiteiro'&&q.tipo!=='Mensalista');
+  const tb=e&&!lig?`<h3 style="font-size:15px;margin:14px 0 6px">Serviços e preços do contrato</h3>${it.length?`<div class="scroll"><table class="sheet"><thead><tr><th class="w-d">Serviço</th><th>Un</th><th class="r">Quantidade</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th><th></th></tr></thead><tbody>${it.map((z,i)=>`<tr><td>${bi(pre+`it.${i}.d`,z.d,'style="min-width:220px" aria-label="Serviço"','s','Ex.: alvenaria de bloco')}</td><td>${bi(pre+`it.${i}.u`,z.u,'style="width:80px" aria-label="Unidade"','s','m²')}</td><td>${bi(pre+`it.${i}.q`,z.q,'style="width:110px;text-align:right" aria-label="Quantidade"')}</td><td>${bi(pre+`it.${i}.p`,z.p,'style="width:120px;text-align:right" aria-label="Preço unitário"')}</td><td class="r" data-live="cit${i}">${f2((+z.q||0)*(+z.p||0))}</td><td><button data-act="ctItRm" data-i="${i}" aria-label="Excluir serviço" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`).join('')}</tbody><tfoot><tr><td colspan="4" class="r"><b>Total</b></td><td class="r" data-live="citT"><b>${f2(it.reduce((a,z)=>a+(+z.q||0)*(+z.p||0),0))}</b></td><td></td></tr></tfoot></table></div>`:''}<div class="btns" style="margin-top:8px"><button data-act="ctItAdd">+ Serviço</button></div>`:lig?'<p class="mut" style="margin:10px 0 0">Os serviços, as quantidades e os preços vêm do orçamento da obra.</p>':'';
+  return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Dados do contratado e valores</h2><button data-act="ctDel">Excluir este contrato</button></div>
+  <div class="row"><label style="flex:1 1 220px">Do cadastro${bsel(pre+'profId',x.profId,[['','Escolher…']].concat(L.map(([i,q])=>[i,q.nome])),`data-fill="${arr}"`)}</label>${f('nome','Nome','2 1 240px','s','Nome completo')}${p?'':'<button data-act="ctPes">Cadastrar esta pessoa</button>'}</div>
+  ${p?`<div class="row" style="margin-top:10px">${e?g('empresa','Empresa (se for pessoa jurídica)','1 1 220px'):''}${g('doc','CPF / CNPJ','0 1 190px')}${g('endereco','Endereço completo','2 1 280px')}${g('tel','Telefone','0 1 160px')}${g('pix','Chave PIX','0 1 190px')}</div>`:'<p class="mut" style="margin:8px 0 0">Digite o nome e clique em Cadastrar esta pessoa para preencher CPF, endereço e PIX.</p>'}
+  <div class="row" style="margin-top:10px">${e?(it.length||lig||x.porServ?'':f('desc','Serviço contratado','2 1 260px')+f('valor','Valor fechado (R$)','0 1 180px','n')):f('funcao','Função','1 1 170px','s','Pedreiro, servente…')+(m?(p?g('salario','Salário por mês (R$)','0 1 180px','n')+g('vt','Vale-transporte por mês (R$)','0 1 210px','n')+g('va','Alimentação por mês (R$)','0 1 200px','n'):''):f('diaria','Diária (R$)','0 1 140px','n')+f('alim','Alimentação/dia (R$)','0 1 170px','n')+f('transp','Transporte/dia (R$)','0 1 170px','n')+f('dias','Dias previstos','0 1 140px','n'))}</div>${tb}</div>`}
+function vCtEq(){const abas=subTabs(ctV,'ctV',[['obra','Contratos da obra'],['mod','Ver modelos de contrato']]);if(ctV==='mod')return abas+vModelos();
+  ensureCur();const o=S.obras[cur];if(!o)return abas+noObra();const L=ctLines(o),sel=`<div class="row"><div style="flex:1 1 260px;max-width:420px"><label>Obra${obraSel('data-sel="obra"')}</label></div></div>`,cl=S.clientes[o.clienteId];
+  const novo=`<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Novo contrato</h2><div class="btns">${[['e','+ Empreitada'],['p','+ Produção'],['d','+ Diarista'],['m','+ Mensalista']].map(([v,t])=>`<button data-act="ctNovo" data-v="${v}">${t}</button>`).join('')}</div>${moOff(o)?'<p class="mut" style="margin:8px 0 0">O contratado também entra na equipe do orçamento desta obra.</p>':''}</div>`;
+  if(!L.length)return abas+sel+moQuem(o)+novo+vCtPrazos()+`<div class="card empty"><p>Nenhum contrato de mão de obra nesta obra ainda.</p><p class="mut">Use os botões de Novo contrato, ou monte a equipe em Orçamento › Mão de obra da obra.</p></div>`;
   if(!L.find(z=>z.key===ctSel))ctSel=L[0].key;const Ln=L.find(z=>z.key===ctSel),x=Ln.x,k=ctOf(x),p=S.prof[x.profId]||{},D=ctDoc(o,Ln),id=o.id,arr=Ln.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),pre=`obras|${id}|mob.${arr}.${j}.ctr.`;
   const fld=(f,l,t='s',w='1 1 180px',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="${esc(pre+f)}" data-bt="s" value="${esc(k[f]||'')}">`:bi(pre+f,k[f],'',t,ph)}</label>`;
-  const falta=[!x.profId&&'escolher a pessoa do cadastro (Equipe › Profissionais) para puxar CPF/CNPJ e endereço',x.profId&&!p.doc&&'CPF/CNPJ no cadastro da pessoa',!EMP().cnpj&&'dados da sua empresa (aba Contrato)',!o.endereco&&'endereço da obra'].filter(Boolean);
-  return vCtPrazos()+`<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="row"><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
-  ${falta.length?`<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Para completar o contrato: ${falta.join('; ')}.</div>`:''}
+  const falta=[!x.profId&&'escolher ou cadastrar a pessoa contratada',x.profId&&!p.doc&&'CPF/CNPJ do contratado',x.profId&&!p.endereco&&'endereço do contratado',D.mens&&!(+p.salario)&&'salário',D.mens&&!k.fim&&'término do contrato',...(D.cli?[!cl&&'vincular o cliente à obra (Obras › Editar)',cl&&!cl.doc&&'CPF/CNPJ do cliente',cl&&!cl.endereco&&'endereço do cliente']:[!EMP().cnpj&&'dados da sua empresa (aba Contrato)']),!o.endereco&&'endereço da obra'].filter(Boolean);
+  return abas+sel+moQuem(o)+novo+vCtPrazos()+`<div class="row"><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
+  <div data-live="ctfalta">${falta.length?`<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Para completar o contrato: ${falta.join('; ')}.</div>`:''}${D.cli&&/\bAGX\b/i.test(ctrTxt(D.P))?'<div class="card" style="border-color:var(--bad);color:var(--bad);font-size:14px;margin-top:12px">O nome AGX aparece em um texto que você digitou (serviço, cláusula adicional ou cadastro). Corrija para o contrato sair só com os dados do cliente.</div>':''}${D.mens&&nDias(k.ini||o.inicio,k.fim)>731?'<div class="card" style="border-color:var(--bad);color:var(--bad);font-size:14px;margin-top:12px">O contrato de mensalista por prazo determinado não pode passar de 2 anos (art. 445 da CLT).</div>':''}</div>
+  ${ctDados(o,Ln)}
   ${vRenova(o,Ln)}
-  <div class="card"><h2 style="font-size:18px;margin-bottom:10px">Condições</h2><div class="row">${fld('ini','Início','date','0 1 170px')}${fld('fim','Término','date','0 1 170px')}${fld('data','Data de assinatura','date','0 1 180px')}${fld('num','Nº do contrato','s','0 1 170px',D.num)}${fld('pag','Forma de pagamento','s','2 1 260px',Ln.t==='e'?'por medição quinzenal dos serviços executados':'semanalmente, às sextas-feiras')}${Ln.t==='e'?fld('ret','Retenção de garantia (%)','n','0 1 190px'):''}</div>
-  <div class="row" style="margin-top:10px">${Ln.t==='e'?`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-b="${esc(pre+'lavor')}" data-bt="c" style="width:20px;height:20px"${k.lavor===false?'':' checked'}> Somente mão de obra (os materiais são da contratante)</label>${fld('inclui','O preço também inclui','s','2 1 300px','Ex.: andaimes e betoneira')}`:`<label style="flex:2 1 400px">Outros serviços que ele vai executar (um por linha)<textarea data-b="${esc(pre+'serv')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.serv||'')}</textarea></label>`}
+  <div class="card"><h2 style="font-size:18px;margin-bottom:10px">Condições</h2><div class="row">${fld('ini','Início','date','0 1 170px')}${fld('fim','Término','date','0 1 170px')}${fld('data','Data de assinatura','date','0 1 180px')}${fld('num','Nº do contrato','s','0 1 170px',D.num)}${fld('pag','Forma de pagamento','s','2 1 260px',D.mens?'até o 5º dia útil do mês seguinte':Ln.t==='e'?'por medição quinzenal dos serviços executados':'semanalmente, às sextas-feiras')}${D.mens?fld('hor','Horário de trabalho','s','2 1 300px','de segunda a quinta, das 7h às 17h, e sexta, das 7h às 16h'):''}${D.cli&&!D.mens?fld('cid','Cidade do foro e da assinatura','s','0 1 220px',ctParte(o,k).foro):''}${Ln.t==='e'?fld('ret','Retenção de garantia (%)','n','0 1 190px'):''}</div>
+  <div class="row" style="margin-top:10px">${Ln.t==='e'?`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-b="${esc(pre+'lavor')}" data-bt="c" style="width:20px;height:20px"${k.lavor===false?'':' checked'}> Somente mão de obra (os materiais são da contratante)</label>${fld('inclui','O preço também inclui','s','2 1 300px','Ex.: andaimes e betoneira')}`:`<label style="flex:2 1 400px">${D.mens?'Tarefas principais (uma por linha)':'Outros serviços que ele vai executar (um por linha)'}<textarea data-b="${esc(pre+'serv')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.serv||'')}</textarea></label>`}
   <label style="flex:2 1 400px">Cláusulas adicionais (uma por linha)<textarea data-b="${esc(pre+'extras')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.extras||'')}</textarea></label></div>
   <div class="btns" style="margin-top:12px"><button class="pri" data-act="ctPdf">Baixar contrato em PDF</button><button data-act="ctCopy">Copiar texto</button></div>
-  <p class="mut" style="margin:8px 0 0">Modelo baseado no Código Civil (${Ln.t==='e'?'subempreitada, arts. 610 a 626':'prestação de serviços, arts. 593 a 609'}) e nas leis de previdência citadas. Escrever no contrato que não há vínculo não basta: na prática, a Justiça do Trabalho olha se houve subordinação, horário controlado e trabalho contínuo. Recomenda-se revisão por advogado antes do primeiro uso.</p></div>
-  ${sigUI('p|'+id+'|'+Ln.key,[['ctte','CONTRATANTE',EMP().rep||EMP().razao,EMP().repCpf||EMP().cnpj],['prest',Ln.t==='e'?'SUBEMPREITEIRO(A)':'PRESTADOR(A)',x.nome||p.nome,p.doc]])}
-  <div class="scroll" style="padding:4px 2px 12px" data-live="ctpaper"><div class="paper" style="min-width:640px;max-width:860px"><div class="ph">${LOGO}</div>${ctrHtml(D.P)}</div></div>`}
+  <p class="mut" style="margin:8px 0 0">${D.mens?'Mensalista é empregado: o modelo segue a CLT, com registro na carteira, FGTS, INSS, férias e 13º. Confira o piso da categoria e o registro no eSocial com o contador. Recomenda-se revisão por advogado antes do primeiro uso.':`Modelo baseado no Código Civil (${Ln.t==='e'?(D.cli?'':'sub')+'empreitada, arts. 610 a 626':'prestação de serviços, arts. 593 a 609'}) e nas leis de previdência citadas. Escrever no contrato que não há vínculo não basta: na prática, a Justiça do Trabalho olha se houve subordinação, horário controlado e trabalho contínuo. Recomenda-se revisão por advogado antes do primeiro uso.`}</p></div>
+  ${sigUI('p|'+id+'|'+Ln.key,ctSigR(o,Ln))}
+  <div class="scroll" style="padding:4px 2px 12px" data-live="ctpaper"><div class="paper" style="min-width:640px;max-width:860px">${D.cli?'':`<div class="ph">${LOGO}</div>`}${ctrHtml(D.P)}</div></div>`}
 Object.assign(NA,{
-  ctPdf(b){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;const D=ctDoc(o,Ln);pPdf(b,D.P,D.num,'Contrato '+D.num+' '+D.nome)},
+  ctPdf(b){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;const D=ctDoc(o,Ln);pPdf(b,D.P,D.num,'Contrato '+D.num+' '+D.nome,D.cli)},
   ctCopy(){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;try{navigator.clipboard.writeText(ctrTxt(ctDoc(o,Ln).P)).then(()=>mark('Texto do contrato copiado'),()=>mark('Não foi possível copiar'))}catch(e){mark('Não foi possível copiar')}},
-  ctGo(b){ctSel=b.dataset.k;if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe'},
+  ctV(b){ctV=b.dataset.v;render();scrollTo(0,0)},
+  moCli(b){const o=S.obras[cur];if(!o)return;o.moCli=b.dataset.v==='1';save('obras',cur);render();mark(o.moCli?'Mão de obra por conta do cliente: os contratos saem em nome dele':'Os contratos saem em nome da sua empresa')},
+  ctNovo(b){const o=S.obras[cur],v=b.dataset.v,m=mobOf(o),id=uid(),e=v==='e'||v==='p';
+    if(e)m.emp.push(v==='p'?{id,nome:'',desc:'',valor:0,porServ:true,tipo:'mo',it:[{id:uid(),d:'',u:'m²',q:null,p:null}]}:{id,nome:'',desc:'',valor:0});
+    else m.eq.push(v==='m'?{id,mens:true,qtd:1,dias:22,diaria:0,alim:0,transp:0,funcao:''}:{id,qtd:1,dias:1,diaria:0,alim:+PAR().alim||0,transp:0,funcao:''});
+    ctSel=(e?'e:':'d:')+id;save('obras',cur);render();const n=app.querySelector(`[data-b="obras|${CSS.escape(o.id)}|mob.${e?'emp':'eq'}.${(e?m.emp:m.eq).length-1}.nome"]`);if(n){n.focus();n.scrollIntoView({block:'center'})}mark('Contrato criado: preencha os dados do contratado')},
+  ctDel(b){confirm2(b,()=>{const o=S.obras[cur],m=mobOf(o),[t,id]=String(ctSel).split(':'),a=t==='e'?'emp':'eq';m[a]=m[a].filter(x=>x.id!==id);ctSel=null;save('obras',cur);render();mark('Contrato excluído')})},
+  ctPes(){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;const x=Ln.x,n=String(x.nome||'').trim();if(!n){mark('Digite o nome da pessoa primeiro');return}
+    const id=uid(),e=Ln.t==='e',m=isMens(Ln);S.prof[id]={id,nome:n,funcao:x.funcao||'',tipo:e?PTIPO[1]:m?PTIPO[2]:PTIPO[0],...(e||m?{}:{diaria:+x.diaria||0,alim:+x.alim||0,transp:+x.transp||0})};x.profId=id;save('prof',id);save('obras',cur);render();app.querySelector(`[data-b="prof|${CSS.escape(id)}|doc"]`)?.focus();mark(n+' no cadastro: preencha CPF e endereço')},
+  ctItAdd(){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;const x=Ln.x;x.it=x.it||[];x.it.push(x.it.length||x.porServ||!(+x.valor)?{id:uid(),d:'',u:'m²',q:null,p:null}:{id:uid(),d:x.desc||'',u:'vb',q:1,p:+x.valor});save('obras',cur);render()},
+  ctItRm(b){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;Ln.x.it.splice(+b.dataset.i,1);save('obras',cur);render()},
+  ctGo(b){ctV='obra';ctSel=b.dataset.k;if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe'},
 });
-app.addEventListener('change',e=>{if(e.target.dataset.ctsel){ctSel=e.target.value;render()}});
+app.addEventListener('change',e=>{if(e.target.dataset.ctsel){ctSel=e.target.value;render()}
+  // salário mudou na tela do contrato: atualiza o custo por dia do mensalista na obra
+  const q=/^prof\|(.+)\|(salario|vt|va)$/.exec(e.target.dataset.b||'');if(q&&S.obras[cur]){const p=S.prof[q[1]];mobOf(S.obras[cur]).eq.forEach(x=>{if(x.profId===q[1]&&isMens({t:'d',x})){x.diaria=r2(cltCalc(p).dia);save('obras',cur)}})}});
 
 
 /* ---------- PRAZO, RENOVAÇÃO E ALERTA DOS CONTRATOS (DIÁRIA, EMPREITADA E PRODUÇÃO) ---------- */
 const sigTem=sg=>!!sg&&Object.values(sg).some(v=>v&&v.img);
 const nDias=(a,b)=>pd2(a)&&pd2(b)?diffD(pd2(a),pd2(b))+1:0;
 const ctPrzTxt=(a,b)=>{const n=nDias(a,b);return 'Este contrato é por prazo determinado'+(n>0?`, de ${n} dia${n>1?'s':''} corridos`:'')+'.'};
-const ctTipo=L=>L.t==='d'?'Diária':L.x.porServ?'Produção':'Empreitada';
+const ctTipo=L=>L.t==='d'?(isMens(L)?'Mensalista':'Diária'):L.x.porServ?'Produção':'Empreitada';
 // Vigência atual: a última renovação ou, sem ela, o término do contrato (ou o prazo da empreitada)
 function ctVig(o,L){const k=L.x.ctr||{},rn=k.ren||[],u=rn[rn.length-1],ini=u?u.de:k.ini||o.inicio||'',fim=u?u.ate:k.fim||L.x.prazo||'';
   const n=nDias(ini,fim),cfg=(S.config.ctAl||{}).dias,av=cfg!=null&&cfg!==''?+cfg:n>0&&n<=15?3:n>0&&n<=30?5:15;
@@ -2197,44 +2284,45 @@ function ctBadge(){const a=document.querySelector('nav a[href="#equipe"]');if(!a
 const ctCor=st=>st==='venc'?'background:var(--bad);color:var(--card)':st==='avisar'?'background:var(--warn);color:var(--card)':st==='ok'?'background:light-dark(#DDF5E8,#0F2E20);color:var(--ok)':'';
 function vCtPrazos(){const T=ctTodos();if(!T.length)return '';
   return `<div class="card" id="ctprz"><div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Prazos e renovações</h2><label class="mut" style="display:flex;gap:8px;align-items:center">Avisar quantos dias antes${bi('config|ctAl|dias',(S.config.ctAl||{}).dias,'style="width:110px" aria-label="Avisar quantos dias antes"','n','automático')}</label></div>
-  <div class="scroll"><table class="sheet"><thead><tr><th>Contratado</th><th>Tipo</th><th>Obra</th><th>Vigência atual</th><th>Situação</th><th class="r">Renovações</th><th></th></tr></thead><tbody>${T.map(({oid,o,L,v})=>`<tr><td><b>${esc(ctNome(L))}</b></td><td>${ctTipo(L)}</td><td>${esc(o.nome)}</td><td style="white-space:nowrap">${v.fim?(dbr(v.ini)||'—')+' a '+dbr(v.fim):'—'}</td><td><span class="chip" style="white-space:nowrap;${ctCor(v.st)}">${v.tx}</span></td><td class="r">${(L.x.ctr?.ren||[]).length||''}</td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ctGo" data-k="${esc(L.key)}" data-obra="${esc(oid)}" style="font-size:13px">Abrir</button>${v.fim&&v.st!=='enc'?`<button data-act="ctRen" data-id="${esc(oid+'|'+L.key+'|15')}" data-n="15" style="font-size:13px;white-space:nowrap"${v.st==='venc'||v.st==='avisar'?' class="pri"':''}>Renovar 15 dias</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table class="sheet"><thead><tr><th>Contratado</th><th>Tipo</th><th>Obra</th><th>Vigência atual</th><th>Situação</th><th class="r">Renovações</th><th></th></tr></thead><tbody>${T.map(({oid,o,L,v})=>`<tr><td><b>${esc(ctNome(L))}</b></td><td>${ctTipo(L)}</td><td>${esc(o.nome)}</td><td style="white-space:nowrap">${v.fim?(dbr(v.ini)||'—')+' a '+dbr(v.fim):'—'}</td><td><span class="chip" style="white-space:nowrap;${ctCor(v.st)}">${v.tx}</span></td><td class="r">${(L.x.ctr?.ren||[]).length||''}</td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ctGo" data-k="${esc(L.key)}" data-obra="${esc(oid)}" style="font-size:13px">Abrir</button>${v.fim&&v.st!=='enc'&&!isMens(L)?`<button data-act="ctRen" data-id="${esc(oid+'|'+L.key+'|15')}" data-n="15" style="font-size:13px;white-space:nowrap"${v.st==='venc'||v.st==='avisar'?' class="pri"':''}>Renovar 15 dias</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>
   <p class="mut" style="margin:8px 0 0">No automático, o aviso aparece 3 dias antes nos contratos de até 15 dias, 5 dias antes nos de até 30 dias e 15 dias antes nos mais longos.</p></div>`}
 let renSel=null;
-function vRenova(o,L){const x=L.x,k=ctOf(x),v=ctVig(o,L),rn=k.ren||[],ref=o.id+'|'+L.key,arr=L.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),base=!!(k.fim||x.prazo),sg=sigTem(k.sig),p=S.prof[x.profId]||{};
+function vRenova(o,L){const x=L.x,k=ctOf(x),v=ctVig(o,L),rn=k.ren||[],mens=isMens(L),ref=o.id+'|'+L.key,arr=L.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),base=!!(k.fim||x.prazo),sg=sigTem(k.sig),p=S.prof[x.profId]||{};
   const bt=(act,n)=>`<button data-act="${act}" data-id="${esc(ref+'|'+n)}" data-n="${n}">${n} dias</button>`;
   const rows=rn.map((r,i)=>{const pre=`obras|${o.id}|mob.${arr}.${j}.ctr.ren.${i}.`,dt=(f,l)=>`<label style="flex:0 1 160px">${l}<input type="date" data-b="${esc(pre+f)}" data-bt="s" value="${esc(r[f]||'')}"></label>`,bad=nDias(r.de,r.ate)<1;
     return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><b>${i+1}ª renovação</b> <span class="mut">${sigTem(r.sig)?'· assinada':'· sem assinatura'}</span><div class="row" style="margin-top:6px">${dt('de','De')}${dt('ate','Até')}${dt('data','Data do termo')}<label style="flex:2 1 300px">O que mudou, se mudou (uma por linha)<textarea data-b="${esc(pre+'alt')}" data-bt="s" rows="2" placeholder="Ex.: a diária passa a ser de R$ 200,00" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(r.alt||'')}</textarea></label></div>${bad?'<p class="neg" style="margin:6px 0 0;font-size:13px">Confira as datas: o término precisa ser depois do início.</p>':''}
     <div class="btns" style="margin-top:8px"><button data-act="renPdf" data-id="${esc(ref+'|'+r.id)}">Termo de renovação (PDF)</button><button data-act="renSig" data-id="${esc(r.id)}">${renSel===r.id?'Fechar assinatura':'Assinar'}</button>${i===rn.length-1?`<button data-act="renDel" data-id="${esc(ref+'|'+r.id)}">Excluir</button>`:''}</div>
-    ${renSel===r.id?`<div style="margin-top:10px">${sigUI('r|'+ref+'|'+r.id,[['ctte','CONTRATANTE',EMP().rep||EMP().razao,EMP().repCpf||EMP().cnpj],['prest',L.t==='e'?'SUBEMPREITEIRO(A)':'PRESTADOR(A)',x.nome||p.nome,p.doc]])}</div>`:''}</div>`}).join('');
+    ${renSel===r.id?`<div style="margin-top:10px">${sigUI('r|'+ref+'|'+r.id,ctSigR(o,L))}</div>`:''}</div>`}).join('');
   return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Prazo do contrato e renovação</h2><span class="chip" style="${ctCor(v.st)}">${v.tx}</span></div>
   <p style="margin:0 0 10px;font-size:14px">${ctTipo(L)}${v.fim?` · vigência atual: <b>${dbr(v.ini)||'—'} a ${dbr(v.fim)}</b>`:' · escolha o tempo de contrato para o ERP avisar a hora de renovar'}</p>
-  ${k.enc?`<button data-act="ctEnc" data-id="${esc(ref)}">Reabrir contrato</button>`:`${rn.length||sg?'':`<p class="mut" style="margin:0 0 6px">Tempo do contrato${k.ini?' a partir de '+dbr(k.ini):' (começa hoje, se o início estiver em branco)'}</p><div class="btns" style="margin-bottom:12px">${[15,30,60,90].map(n=>bt('ctPer',n)).join('')}</div>`}
-  ${base||rn.length?`<p class="mut" style="margin:0 0 6px">Renovar por mais</p><div class="btns">${[15,30,60,90].map(n=>bt('ctRen',n)).join('')}<span style="flex:1"></span><button data-act="ctEnc" data-id="${esc(ref)}">Encerrar contrato</button></div>`:''}`}
+  ${k.enc?`<button data-act="ctEnc" data-id="${esc(ref)}">Reabrir contrato</button>`:`${rn.length||sg?'':`<p class="mut" style="margin:0 0 6px">Tempo do contrato${k.ini?' a partir de '+dbr(k.ini):' (começa hoje, se o início estiver em branco)'}</p><div class="btns" style="margin-bottom:12px">${(mens?[30,90,180,365]:[15,30,60,90]).map(n=>bt('ctPer',n)).join('')}</div>`}
+  ${base||rn.length?`<p class="mut" style="margin:0 0 6px">${mens&&rn.length?'O contrato de mensalista só pode ser prorrogado uma vez (art. 451 da CLT). Se continuar depois do prazo, passa a ser por prazo indeterminado.':'Renovar por mais'}</p><div class="btns">${mens&&rn.length?'':(mens?[30,60,90,180]:[15,30,60,90]).map(n=>bt('ctRen',n)).join('')}<span style="flex:1"></span><button data-act="ctEnc" data-id="${esc(ref)}">Encerrar contrato</button></div>`:''}`}
   ${rows}<p class="mut" style="margin:10px 0 0">A renovação gera um termo aditivo com o novo prazo. O contrato original e as assinaturas dele continuam como estão.</p></div>`}
-function renDoc(o,L,r){const e=EMP(),x=L.x,k=ctOf(x),p=S.prof[x.profId]||{},P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),i=(k.ren||[]).indexOf(r),emp=B(e.razao||'AGX ENGENHARIA').toUpperCase(),d=L.t==='d',rot=d?'PRESTADOR(A)':'SUBEMPREITEIRO(A)',nm=B(!d&&p.empresa||x.nome||p.nome).toUpperCase(),dl0=String(p.doc||'').replace(/\D/g,'').length===14?'CNPJ':'CPF';
+function renDoc(o,L,r){const x=L.x,k=ctOf(x),p=S.prof[x.profId]||{},P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),i=(k.ren||[]).indexOf(r),Z=ctRot(o,L),T=Z.T,mens=isMens(L),d=L.t==='d',rot=Z.b,CT=Z.a,nm=B(!d&&p.empresa||x.nome||p.nome).toUpperCase(),dl0=String(p.doc||'').replace(/\D/g,'').length===14?'CNPJ':'CPF';
   const num=k.num||ctDoc(o,L).num,ant=i>0?k.ren[i-1].ate:k.fim||x.prazo||'',n=nDias(r.de,r.ate);
-  P.push(['t',`${i+1}º TERMO ADITIVO DE RENOVAÇÃO DE PRAZO`]);P.push(['s',`Contrato nº ${num} – ${d?'Prestação de serviços por diária':x.porServ?'Subempreitada por produção':'Subempreitada'}`]);
-  pp(`Pelo presente termo, de um lado ${emp}, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}, doravante denominada CONTRATANTE; e, de outro lado, ${nm}, ${dl0} nº ${B(p.doc)}${p.endereco?', com endereço em '+p.endereco:''}, doravante denominado(a) ${rot}; resolvem renovar o prazo do Contrato nº ${num}, relativo à obra "${B(o.nome)}", situada em ${B(o.endereco)}, nas condições a seguir.`);
+  P.push(['t',mens?'TERMO DE PRORROGAÇÃO DO CONTRATO DE TRABALHO':`${i+1}º TERMO ADITIVO DE RENOVAÇÃO DE PRAZO`]);P.push(['s',`Contrato nº ${num} – ${mens?'Contrato de trabalho por prazo determinado':d?'Prestação de serviços por diária':x.porServ?'Subempreitada por produção':'Subempreitada'}`]);
+  pp(`Pelo presente termo, de um lado ${T.cli?T.q:T.q.replace(', pessoa jurídica de direito privado','')}, doravante denominada ${CT}; e, de outro lado, ${nm}, ${dl0} nº ${B(p.doc)}${p.endereco?', com endereço em '+p.endereco:''}, doravante denominado(a) ${rot}; resolvem renovar o prazo do Contrato nº ${num}, ${T.cli?'para serviços '+T.local.replace('CONTRATANTE',CT):`relativo à obra "${B(o.nome)}", situada em ${B(o.endereco)}`}, nas condições a seguir.`);
   h('CLÁUSULA PRIMEIRA – DA RENOVAÇÃO DO PRAZO');
   pp(`1.1. O prazo do contrato${ant?', com término em '+dbr(ant)+',':''} fica renovado${n>0?` por ${n} dia${n>1?'s':''} corridos`:''}, de ${dbr(r.de)||'____/____/______'} a ${dbr(r.ate)||'____/____/______'}.`);
-  pp('1.2. O prazo poderá ser novamente renovado por outro termo aditivo assinado pelas partes. Sem nova renovação, o contrato se encerra na data acima, pagando-se '+(d?'os dias trabalhados.':'os serviços executados, medidos e aprovados.'));
+  if(mens)pp('1.2. Esta é a única prorrogação permitida (art. 451 da CLT), e a duração total do contrato não passará de 2 (dois) anos (art. 445 da CLT).');
+  else pp('1.2. O prazo poderá ser novamente renovado por outro termo aditivo assinado pelas partes. Sem nova renovação, o contrato se encerra na data acima, pagando-se '+(d?'os dias trabalhados.':'os serviços executados, medidos e aprovados.'));
   h('CLÁUSULA SEGUNDA – DAS CONDIÇÕES');const al=String(r.alt||'').split(/\n+/).map(t=>t.trim()).filter(Boolean);
   if(al.length){pp('2.1. A partir do início da renovação, passam a valer as seguintes alterações:');al.forEach(t=>P.push(['l','• '+t]));pp('2.2. As demais cláusulas do contrato continuam em vigor e ficam ratificadas.')}else pp('2.1. As demais cláusulas do contrato, inclusive preço e forma de pagamento, continuam em vigor e ficam ratificadas.');
-  h('CLÁUSULA TERCEIRA – DA INEXISTÊNCIA DE VÍNCULO TRABALHISTA');
-  pp(`3.1. A renovação do prazo não altera a natureza autônoma e civil da contratação e não gera vínculo trabalhista entre a CONTRATANTE e o(a) ${rot}${d?'':' ou as pessoas por ele(a) contratadas'}.`);
-  P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(r.data||today())}.`]);
-  P.push(['sig',[['CONTRATANTE',emp,'Rep.: '+B(e.rep)],[rot,nm,dl0+' '+B(p.doc)]]]);P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
-  sigAttach(P,r.sig,{CONTRATANTE:'ctte',[rot]:'prest'});return {P,num:num+'-R'+(i+1),nome:ctNome(L)}}
+  if(!mens){h('CLÁUSULA TERCEIRA – DA INEXISTÊNCIA DE VÍNCULO TRABALHISTA');
+  pp(`3.1. A renovação do prazo não altera a natureza autônoma e civil da contratação e não gera vínculo trabalhista entre a CONTRATANTE e o(a) ${rot}${d?'':' ou as pessoas por ele(a) contratadas'}.`)}
+  P.push(['d',`${T.cid}, ${dExt(r.data||today())}.`]);
+  P.push(['sig',[[CT,...T.sig],[rot,nm,dl0+' '+B(p.doc)]]]);P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
+  const Q=T.cli?semSub(P):P;sigAttach(Q,r.sig,{[CT]:'ctte',[rot]:'prest'});return {P:Q,num:num+'-R'+(i+1),nome:ctNome(L),cli:T.cli}}
 const ctRef=id=>{const [oid,key,rid]=String(id).split('|'),o=S.obras[oid],L=o&&ctLines(o).find(z=>z.key===key);return L?{oid,o,L,k:ctOf(L.x),rid}:null};
 Object.assign(NA,{
   ctPrz(){eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe';setTimeout(()=>document.getElementById('ctprz')?.scrollIntoView({block:'start'}),80)},
   ctPer(b){const z=ctRef(b.dataset.id);if(!z)return;const n=+b.dataset.n,k=z.k;k.ini=k.ini||today();k.fim=ds(addD(pd2(k.ini),n-1));save('obras',z.oid);render();mark('Contrato de '+n+' dias: até '+dbr(k.fim))},
-  ctRen(b){const z=ctRef(b.dataset.id);if(!z)return;const n=+b.dataset.n,go=()=>{const v=ctVig(z.o,z.L);if(!pd2(v.fim))return;let de=addD(pd2(v.fim),1);if(diffD(pd2(today()),addD(de,n-1))<0)de=pd2(today());
+  ctRen(b){const z=ctRef(b.dataset.id);if(!z)return;const n=+b.dataset.n,go=()=>{const v=ctVig(z.o,z.L);if(!pd2(v.fim))return;if(isMens(z.L)&&(z.k.ren||[]).length){mark('O contrato de mensalista só pode ser prorrogado uma vez');return}let de=addD(pd2(v.fim),1);if(diffD(pd2(today()),addD(de,n-1))<0)de=pd2(today());
       const r={id:uid(),de:ds(de),ate:ds(addD(de,n-1)),data:today()};z.k.ren=z.k.ren||[];z.k.ren.push(r);save('obras',z.oid);render();mark('Contrato de '+ctNome(z.L)+' renovado até '+dbr(r.ate))};
     confirm2(b,go)},
   renDel(b){confirm2(b,()=>{const z=ctRef(b.dataset.id);if(!z)return;z.k.ren=(z.k.ren||[]).filter(r=>r.id!==z.rid);save('obras',z.oid);render();mark('Renovação excluída')})},
   renSig(b){renSel=renSel===b.dataset.id?null:b.dataset.id;render()},
-  renPdf(b){const z=ctRef(b.dataset.id),r=z&&(z.k.ren||[]).find(q=>q.id===z.rid);if(!r)return;const D=renDoc(z.o,z.L,r);pPdf(b,D.P,D.num,'Termo de renovacao '+D.num+' '+D.nome)},
+  renPdf(b){const z=ctRef(b.dataset.id),r=z&&(z.k.ren||[]).find(q=>q.id===z.rid);if(!r)return;const D=renDoc(z.o,z.L,r);pPdf(b,D.P,D.num,'Termo de renovacao '+D.num+' '+D.nome,D.cli)},
   ctEnc(b){confirm2(b,()=>{const z=ctRef(b.dataset.id);if(!z)return;if(z.k.enc)delete z.k.enc;else z.k.enc=today();save('obras',z.oid);render();mark(z.k.enc?'Contrato encerrado':'Contrato reaberto')})},
 });
 
@@ -2294,14 +2382,23 @@ async function qdPdf(b){const o=S.obras[cur];if(!o)return;if(!dl){mark('Download
   }catch(e){mark(e&&e.code==='declined'?'Download cancelado':'Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
 
 
-/* ---------- EXEMPLOS DE CONTRATO ---------- */
-function ctExemplo(t){const ini=today(),fim=ds(addD(new Date(),60));
-  const o={id:'__ex',nome:'Residência Exemplo',endereco:'Rua das Flores, 100, Pituba, Salvador/BA',bdi:25,imp:0,rows:[{id:'x0',l:1,d:'ALVENARIA E REVESTIMENTO'},{id:'x1',l:3,d:'ALVENARIA DE BLOCOS CERÂMICOS 14 CM',u:'m²',q:120,mat:60,mo:35,moX:true,moBy:'e:ex1'},{id:'x2',l:3,d:'CHAPISCO E REBOCO DE PAREDES',u:'m²',q:240,mat:12,mo:18,moX:true,moBy:'e:ex1'},{id:'x3',l:3,d:'CONTRAPISO EM ARGAMASSA E = 4 CM',u:'m²',q:80,mat:25,mo:15,moX:true,moBy:'d:ex2'}],
-    mob:{on:true,misto:true,emp:[{id:'ex1',nome:'José da Silva',desc:'Alvenaria e reboco',valor:0,porServ:true,prazo:fim,_p:{doc:'000.000.000-00',endereco:'Rua do Exemplo, 50, Salvador/BA',pix:'000.000.000-00',tel:'(71) 90000-0000'},ctr:{ini,fim,ret:5,pag:'por medição quinzenal dos serviços executados'}}],
-      eq:[{id:'ex2',funcao:'Pedreiro',nome:'Carlos Souza',qtd:1,dias:15,diaria:180,alim:30,transp:20,_p:{doc:'111.111.111-11',endereco:'Rua Modelo, 20, Salvador/BA',pix:'111.111.111-11',tel:'(71) 91111-1111'},ctr:{ini,fim:ds(addD(new Date(),14)),pag:'semanalmente, às sextas-feiras'}}]}};
-  o.rows[1].moPu=40;o.rows[2].moPu=15;empSync(o);
-  const L=t==='e'?{key:'e:ex1',t:'e',x:o.mob.emp[0]}:{key:'d:ex2',t:'d',x:o.mob.eq[0]};const D=ctDoc(o,L);D.P.splice(1,1,['s','EXEMPLO – Contrato nº '+D.num+' (dados fictícios)']);return D}
-Object.assign(NA,{ctEx(b){const D=ctExemplo(b.dataset.tp);pPdf(b,D.P,'EXEMPLO',b.dataset.tp==='e'?'Exemplo contrato empreiteiro':'Exemplo contrato diarista')}});
+/* ---------- MODELOS DE CONTRATO (VER NA TELA) ---------- */
+let modT='e',modQ='emp';
+const MODS=[['e','Empreitada'],['p','Produção'],['d','Diarista'],['m','Mensalista'],['r','Renovação de prazo'],['g','Gestão de obra'],['o','Obra completa']];
+function ctModelo(t,cli){const ini=today(),fim=ds(addD(new Date(),60)),CL={nome:'Maria Exemplo de Oliveira',doc:'222.222.222-22',qualif:'brasileira, casada, comerciante',endereco:'Rua Exemplo do Cliente, 30, Salvador/BA',cidade:'Salvador/BA',tel:'(71) 92222-2222'};
+  const o={id:'__ex',_cl:CL,moCli:!!cli,nome:'Residência Exemplo',endereco:'Rua das Flores, 100, Pituba, Salvador/BA',inicio:ini,bdi:25,imp:0,rows:[{id:'x0',l:1,d:'ALVENARIA E REVESTIMENTO'},{id:'x1',l:3,d:'ALVENARIA DE BLOCOS CERÂMICOS 14 CM',u:'m²',q:120,mat:60,mo:35,moX:true,moBy:'e:ex1',moPu:40},{id:'x2',l:3,d:'CHAPISCO E REBOCO DE PAREDES',u:'m²',q:240,mat:12,mo:18,moX:true,moBy:'e:ex1',moPu:15},{id:'x3',l:3,d:'CONTRAPISO EM ARGAMASSA E = 4 CM',u:'m²',q:80,mat:25,mo:15,moX:true,moBy:'d:ex2'}],
+    mob:{on:true,misto:true,emp:[{id:'ex1',nome:'José da Silva',desc:'Alvenaria e reboco',valor:8400,porServ:t!=='e',prazo:fim,_p:{doc:'000.000.000-00',endereco:'Rua do Exemplo, 50, Salvador/BA',pix:'000.000.000-00',tel:'(71) 90000-0000'},ctr:{num:'EXEMPLO',ini,fim,ret:5,pag:'por medição quinzenal dos serviços executados'}}],
+      eq:[{id:'ex2',mens:t==='m',funcao:'Pedreiro',nome:'Carlos Souza',qtd:1,dias:15,diaria:180,alim:30,transp:20,_p:{doc:'111.111.111-11',endereco:'Rua Modelo, 20, Salvador/BA',pix:'111.111.111-11',tel:'(71) 91111-1111',salario:3000,vt:220,va:400},ctr:{num:'EXEMPLO',ini,fim:t==='m'?fim:ds(addD(new Date(),14)),pag:t==='m'?'':'semanalmente, às sextas-feiras'}}]}};
+  let D;if(t==='o'||t==='g'){o.mob={};o.fim=fim;o.rows.forEach(r=>{delete r.moX;delete r.moBy});o.ctr={num:'EXEMPLO'};o.gest={num:'EXEMPLO',ini,meses:6,itens:[{id:'g1',d:'Administração e gestão de obra (compras, contratação e controle de equipe, pagamentos e prestação de contas)',u:'mês',q:6,p:2500},{id:'g2',d:'Acompanhamento técnico de obra (visita técnica com registro em relatório)',u:'visita',q:24,p:250}]};D=t==='o'?ctrDoc(o):gestDoc(o)}
+  else{const L=t==='d'||t==='m'?{key:'d:ex2',t:'d',x:o.mob.eq[0]}:{key:'e:ex1',t:'e',x:o.mob.emp[0]};
+    if(t==='r'){const a=ds(addD(pd2(fim),1)),r={id:'r1',de:a,ate:ds(addD(pd2(a),29)),data:today()};L.x.ctr.ren=[r];D=renDoc(o,L,r)}else D=ctDoc(o,L)}
+  const P=D.P.filter(z=>z[0]!=='reg');P.splice(1,1,['s','MODELO COM DADOS FICTÍCIOS']);return {P,cli:!!D.cli&&t!=='o'&&t!=='g'}}
+function vModelos(){const ob=modT==='g'||modT==='o',c=!ob&&modQ==='cli';let D;try{D=ctModelo(modT,c)}catch(e){console.error(e);return '<div class="card empty"><p>Não foi possível abrir este modelo.</p></div>'}
+  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Modelos de contrato</h2><p class="mut" style="margin:0 0 8px">Escolha o contrato para ler aqui na tela. Os nomes e valores são fictícios.</p>${subTabs(modT,'modT',MODS)}
+  ${ob?'':`<p style="margin:14px 0 6px;font-weight:600">Quem contrata</p>${subTabs(modQ,'modQ',[['emp','Minha empresa'],['cli','O cliente (sem logo e sem o nome da empresa)']])}`}
+  <div class="btns" style="margin-top:14px"><button data-act="modPdf">Baixar este modelo em PDF</button></div></div>
+  <div class="scroll" style="padding:4px 2px 12px"><div class="paper" style="min-width:640px;max-width:860px">${D.cli?'':`<div class="ph">${LOGO}</div>`}${ctrHtml(D.P)}</div></div>`}
+Object.assign(NA,{modT(b){modT=b.dataset.v;render()},modQ(b){modQ=b.dataset.v;render()},modPdf(b){const D=ctModelo(modT,modQ==='cli');pPdf(b,D.P,'MODELO','Modelo contrato '+MODS.find(m=>m[0]===modT)[1]+(D.cli?' cliente':''),D.cli)}});
 
 /* ---------- RELATÓRIOS SEMANAL / MENSAL / DO EMPREITEIRO ---------- */
 let relSel=null;
@@ -2537,8 +2634,8 @@ Object.assign(NA,{
     // recorta o espaço em branco em volta da assinatura
     const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++)if(d[(yy*c.width+xx)*4+3]){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
     const pd=8;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(c.width-1,x1+pd);y1=Math.min(c.height-1,y1+pd);const cv=document.createElement('canvas');cv.width=Math.max(1,x1-x0+1);cv.height=Math.max(1,y1-y0+1);cv.getContext('2d').drawImage(c,x0,y0,cv.width,cv.height,0,0,cv.width,cv.height);
-    const h=H0.h;if(!h.data)h.data=today();if(key.startsWith('p|')&&!sigTem(h.sig))h.m=71;h.sig=h.sig||{};h.sig[r]={img:cv.toDataURL('image/png'),nome,doc,em:new Date().toISOString(),hash:ctrHash(H0.P())};save('obras',H0.oid);render();mark('Assinatura registrada')},
-  sigDel(b){confirm2(b,()=>{const [key,r]=b.dataset.id.split('#'),H0=sigHost(key);if(!H0||!H0.h.sig)return;delete H0.h.sig[r];save('obras',H0.oid);render();mark('Assinatura apagada')})}
+    const h=H0.h;if(!h.data)h.data=today();if(!key.startsWith('g|')){const z=ctRef(key.slice(2));if(z){const por=ctCli(z.o,z.k)?'cli':'agx',reg=isMens(z.L)?'mens':'dia';z.k.por=por;if(z.L.t==='d')z.k.reg=reg}}if(key.startsWith('p|')&&!sigTem(h.sig))h.m=71;h.sig=h.sig||{};h.sig[r]={img:cv.toDataURL('image/png'),nome,doc,em:new Date().toISOString(),hash:ctrHash(H0.P())};save('obras',H0.oid);render();mark('Assinatura registrada')},
+  sigDel(b){confirm2(b,()=>{const [key,r]=b.dataset.id.split('#'),H0=sigHost(key);if(!H0||!H0.h.sig)return;delete H0.h.sig[r];if(!key.startsWith('g|')){const z=ctRef(key.slice(2));if(z&&!ctFix(z.k)){delete z.k.por;delete z.k.reg}}save('obras',H0.oid);render();mark('Assinatura apagada')})}
 });
 
 /* ---------- GESTÃO E ADMINISTRAÇÃO DE OBRA ---------- */
@@ -2577,7 +2674,7 @@ function vGestTab(){const T=S.config.gest.itens,k=kmCusto();
 function vGestServ(o){const g=gestOf(o),id=o.id,G=gestCalc(o),k=gk(g),cl=S.clientes[o.clienteId],T=gTab();
   const tr=g.itens.map((x,j)=>`<tr><td class="num">${j+1}</td><td>${bi(`obras|${id}|gest.itens.${j}.d`,x.d,'aria-label="Serviço"','s')}</td><td>${bsel(`obras|${id}|gest.itens.${j}.u`,x.u||'vb',GU.concat(GU.includes(x.u)||!x.u?[]:[x.u]),'aria-label="Unidade"')}</td><td>${bi(`obras|${id}|gest.itens.${j}.q`,x.q,'style="text-align:right" aria-label="Quantidade"')}</td><td>${bi(`obras|${id}|gest.itens.${j}.p`,x.p,'style="text-align:right" aria-label="Preço unitário"')}</td><td class="r" data-live="gi${j}"><b>${f2(G.it[j])}</b></td><td><button data-act="gRm" data-id="${j}" aria-label="Excluir serviço" title="Excluir">−</button></td></tr>`).join('');
   const fd=(f,l,w='0 1 160px',t='n',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="${esc(`obras|${id}|gest.${f}`)}" data-bt="s" value="${esc(g[f]||'')}">`:bi(`obras|${id}|gest.${f}`,g[f],'',t,ph)}</label>`;
-  return `${!cl?'<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Vincule o cliente a esta obra (Obras › Editar) para o contrato sair com os dados dele.</div>':''}
+  return `${moQuem(o,true)}${!cl?'<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Vincule o cliente a esta obra (Obras › Editar) para o contrato sair com os dados dele.</div>':''}
   <div class="kpis" data-live="gkpi">${K2('Serviços de gestão',R(G.serv))}${G.taxa?K2('Taxa de administração',R(G.taxaV),pc(G.taxa)+' sobre '+R(G.base)):''}${K2('Total do contrato',R(G.tot))}${k.forma==='mensal'&&G.mes?K2('Por mês',R(G.mes),(+g.meses)+' meses'):''}${k.forma==='parcelas'&&G.parc?K2('Por parcela',R(G.parc),(+g.nParc)+' parcelas'):''}</div>
   <div class="card"><h2 style="font-size:18px;margin-bottom:6px">Serviços contratados e preços unitários</h2>
   <p class="mut" style="margin:0 0 8px">Quantidade × preço unitário. Ex.: 6 meses de administração, 24 visitas de acompanhamento, 1.200 km de deslocamento, 180 m² de orçamento.</p>
@@ -2601,7 +2698,7 @@ function vGestCtr(o){const g=gestOf(o),id=o.id,e=EMP(),cl=S.clientes[o.clienteId
   <p class="mut" style="margin:8px 0 0">Modelo de prestação de serviços técnicos (Código Civil, arts. 593 a 609), com ART (Lei 6.496/77) e assinatura eletrônica (Lei 14.063/2020). É um modelo geral: recomenda-se revisão por advogado antes do primeiro uso.</p></div>
   ${sigUI('g|'+id,[['cli','CONTRATANTE',cl.nome,cl.doc],['emp','CONTRATADA',e.rep||e.razao,e.repCpf||e.cnpj]])}
   <div class="scroll" style="padding:4px 2px 12px" data-live="gpaper"><div class="paper" style="min-width:640px;max-width:860px"><div class="ph">${LOGO}</div>${ctrHtml(D.P)}</div></div>`}
-function gestDoc(o){const e=EMP(),cl=S.clientes[o.clienteId]||{},g=gestOf(o),k=gk(g),G=gestCalc(o),P=[],h=t=>P.push(['h',t]),p=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
+function gestDoc(o){const e=EMP(),cl=o._cl||S.clientes[o.clienteId]||{},g=gestOf(o),k=gk(g),G=gestCalc(o),P=[],h=t=>P.push(['h',t]),p=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
   const pj=String(cl.doc||'').replace(/\D/g,'').length===14,emp=B(e.razao||'AGX ENGENHARIA');
   const num0=k.num||('GES-'+String(g.ini||today()).slice(0,4)+'-'+String(o.id).slice(-4).toUpperCase());
   const qCli=pj?`${B(cl.nome).toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(cl.doc)}, com sede em ${B(cl.endereco||cl.cidade)}${cl.qualif?', '+cl.qualif:''}`
@@ -2966,7 +3063,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 71 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 72 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},

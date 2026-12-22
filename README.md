@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 71): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 72): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -78,3 +78,11 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Tempo de contrato e renovação** (Equipe › Contratos): 15, 30, 60 ou 90 dias para diária, empreitada e produção. A renovação gera termo aditivo em PDF, com assinatura eletrônica; o contrato original não muda.
 - **Alerta de renovação** no Painel, no Dashboard, na Equipe e no menu, para contratos vencidos ou perto de vencer.
 - **Contrato do diarista** com cláusula de inexistência de vínculo trabalhista mais completa. Contratos já assinados mantêm o texto original.
+
+## Novidades da versão 72
+
+- **Mão de obra por conta do cliente** (Equipe › Contratos, Gestão de obra e Orçamento › Mão de obra): escolha *O cliente (eu só faço a gestão)* e os contratos de empreitada, produção, diária e mensalista, e as renovações, saem só com os dados do cliente e do contratado, sem logo e sem o nome da empresa. Nas obras de gestão, já vem marcado.
+- **Novo contrato** direto em Equipe › Contratos, sem precisar montar o orçamento: dados da pessoa, serviços, quantidades e preços na mesma tela.
+- **Contrato de mensalista** (CLT, prazo determinado), no lugar do contrato por diária que saía antes para mensalistas.
+- **Modelos de contrato na tela** (Equipe › Contratos › Ver modelos de contrato).
+- Contratos já assinados mantêm o texto original.
