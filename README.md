@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 72): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 73): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -86,3 +86,10 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Contrato de mensalista** (CLT, prazo determinado), no lugar do contrato por diária que saía antes para mensalistas.
 - **Modelos de contrato na tela** (Equipe › Contratos › Ver modelos de contrato).
 - Contratos já assinados mantêm o texto original.
+
+## Novidades da versão 73
+
+- **Gestão de obra** com duas opções: *Gestão para cliente* (o dono da obra contrata você) e *Gestão para terceiros* (outra empresa executa a obra e contrata você). Nas duas, você coloca os seus serviços e preços.
+- **Obras em nome de outra empresa**: cadastre a construtora ou o empreiteiro (dados e logo). Orçamento, cronograma, físico-financeiro, medição, relatórios, materiais, BDI, recibos e contratos (obra, mão de obra e material) saem com o nome e a logo dela. A proposta e o contrato de gestão continuam no nome da AGX.
+- **Contrato de fornecimento de material** (Equipe › Contratos › Materiais), com os materiais do orçamento ou da lista do fornecedor.
+- **PDF do Físico-financeiro** e **PDF da lista de materiais**.
