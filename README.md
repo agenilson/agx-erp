@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 70): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 71): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -71,3 +71,10 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Levantamento de quantitativos de material** na aba Orçamento: por etapa, com insumo, quantidade, perda e embalagem (sacos, rolos, barras); soma por etapa e resumo geral; pode ser gerado pelo orçamento; PDF e Excel.
 - **Como contratar cada serviço** (versão 70): dentro da composição, escolha *Pela composição*, *Diária*, *Empreitada (valor fechado)* ou *Produção (R$ por m², m³, m…)*.
 - **Preço da embalagem no levantamento** (versão 70): informe, por exemplo, R$ 42,00 o saco de cimento; o total é a quantidade de sacos a comprar × o preço. Vale para rolos, barras, latas etc.
+
+## Novidades da versão 71
+
+- **Quadro de 30 dias** (Equipe › Quadro de 30 dias): lista dos diaristas por obra, com presença, meia diária ou falta em cada dia, totais, PDF e ligação direta com o fechamento e o pagamento.
+- **Tempo de contrato e renovação** (Equipe › Contratos): 15, 30, 60 ou 90 dias para diária, empreitada e produção. A renovação gera termo aditivo em PDF, com assinatura eletrônica; o contrato original não muda.
+- **Alerta de renovação** no Painel, no Dashboard, na Equipe e no menu, para contratos vencidos ou perto de vencer.
+- **Contrato do diarista** com cláusula de inexistência de vínculo trabalhista mais completa. Contratos já assinados mantêm o texto original.

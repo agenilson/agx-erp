@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 70</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 71</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1339,8 +1339,9 @@ const ptTot=x=>x.tipo==='adiant'||x.tipo==='pag'?-(+x.valor||0):x.tipo==='falta'
 const ptIn=x=>(!pIni||x.data>=pIni)&&(!pFim||x.data<=pFim)&&(!pObra||x.obraId===pObra)&&(!pProf||x.profId===pProf);
 function vEq(){
   const l=byName(S.prof),e=edit.prof?S.prof[edit.prof]:null,ob=byName(S.obras);
-  const head=`<div class="top"><h1>Equipe</h1>${subTabs(eqV,'eqView',[['prof','Profissionais'],['ponto','Diárias e presença'],['fech','Fechamento e pagamentos'],['res','Resumo por obra'],['emp','Empreitadas e diaristas nas obras'],['ctr','Contratos']])}</div>`;
+  const head=`<div class="top"><h1>Equipe</h1>${subTabs(eqV,'eqView',[['prof','Profissionais'],['quad','Quadro de 30 dias'],['ponto','Diárias e presença'],['fech','Fechamento e pagamentos'],['res','Resumo por obra'],['emp','Empreitadas e diaristas nas obras'],['ctr','Contratos']])}</div>`+(eqV==='ctr'?'':ctAviso());
   const filt=`<div class="card"><div class="row"><label style="flex:0 1 170px">De<input type="date" data-pf="ini" value="${esc(pIni)}"></label><label style="flex:0 1 170px">Até<input type="date" data-pf="fim" value="${esc(pFim)}"></label><label>Obra<select data-pf="obra"><option value="">Todas</option>${ob.map(([id,o])=>`<option value="${esc(id)}"${id===pObra?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label><label>Profissional<select data-pf="prof"><option value="">Todos</option>${l.map(([id,p])=>`<option value="${esc(id)}"${id===pProf?' selected':''}>${esc(p.nome)}</option>`).join('')}</select></label></div></div>`;
+  if(eqV==='quad')return head+vQuad();
   if(eqV==='emp')return head+vEmp();
   if(eqV==='ctr')return head+vCtEq();
   if(eqV==='res')return head+filt+profResumo();
@@ -1795,7 +1796,7 @@ function vPainel(){const ob=byName(S.obras),hj=today();let cart=0,ex=0,gs=0,la=0
   caixa+=(+((S.config.bancos||{}).caixaIni)||0)+bancos().reduce((a,b)=>a+(+b.saldoIni||0),0);
   const dpag=fechData().reduce((a,g)=>a+Math.max(0,g.sal),0),emp=empList().reduce((a,x)=>a+Math.max(0,x.sal),0),prop=Object.values(S.proj).filter(p=>(p.status||'Proposta')==='Proposta'),A=fornAlertas(),na=A.venc.length+A.aum.length+A.velho.length;
   const pIni0=pIni,pFim0=pFim;
-  return `<div class="top"><h1>Painel</h1><p class="mut" style="margin:0">Situação geral da empresa em ${dbr(hj)}</p></div>
+  return `<div class="top"><h1>Painel</h1><p class="mut" style="margin:0">Situação geral da empresa em ${dbr(hj)}</p></div>${ctAviso()}
   <div class="kpis">${K2('Carteira de obras (venda)',R(cart),ob.length+' obras')}${K2('Executado',R(ex),cart?P(ex/cart)+' da carteira':'')}${K2('Custo realizado',R(gs),cp?P(gs/cp)+' do custo previsto':'')}${K2('Lucro apropriado',R(la),'',la<0?'neg':'pos')}</div>
   <div class="kpis">${K2('Saldo em caixa e bancos',R(caixa),'',caixa<0?'neg':'pos')}${K2('A receber',R(ar))}${K2('A pagar',R(ap),venc?venc+' conta'+(venc>1?'s':'')+' vencida'+(venc>1?'s':''):'',ap?'neg':'')}${K2('Diaristas a pagar',R(dpag),'período '+dbr(pIni0)+' a '+dbr(pFim0))}${K2('Saldo de empreitadas',R(emp))}${K2('Propostas de projeto em aberto',prop.length,R(prop.reduce((a,p)=>a+projCalc(p).preco,0)))}${K2('Alertas de compras',na,'',na?'neg':'')}</div>
   <div class="card"><h2 style="font-size:18px;margin-bottom:8px">Engenharia de custos por obra</h2><div class="scroll"><table class="sheet"><thead><tr><th>Obra</th><th class="r">Venda</th><th class="r">Custo previsto</th><th class="r">Custo realizado</th><th class="r">Saldo de custo</th><th>Execução financeira</th><th class="r">Margem prevista</th><th>Situação</th></tr></thead><tbody>${linhas||'<tr><td colspan="8" class="empty">Cadastre uma obra para começar.</td></tr>'}</tbody></table></div>
@@ -2010,7 +2011,7 @@ function vDash(){if(dOb&&!S.obras[dOb])dOb='';const hj=today(),ob=byName(S.obras
   const pj={};Object.values(S.proj).forEach(p=>{const s=p.status||'Proposta',z=pj[s]||(pj[s]={n:0,v:0});z.n++;z.v+=projCalc(p).preco});
   const dpag=fechData().reduce((a,g)=>a+Math.max(0,g.sal),0),emp=empList().filter(x=>!dOb||x.oid===dOb).reduce((a,x)=>a+Math.max(0,x.sal),0),dias=fechData().reduce((a,g)=>a+g.dias,0),A=fornAlertas();
   const K=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`;
-  return `<div class="top"><h1>Dashboard${dOb?' · '+esc(S.obras[dOb].nome):''}</h1><div class="row" style="flex:0 1 640px"><label style="flex:1 1 240px">Obra<select data-dash="obra"><option value="">Todas as obras</option>${byName(S.obras).map(([id,o])=>`<option value="${esc(id)}"${id===dOb?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label><label>Ano<select data-dash="ano">${anos.map(a=>`<option${a===dAno?' selected':''}>${a}</option>`).join('')}</select></label><label>Mês<select data-dash="mes"><option value="">Ano todo</option>${MN.map((m,i)=>`<option value="${i+1}"${+dMes===i+1?' selected':''}>${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][i]}</option>`).join('')}</select></label></div></div>
+  return `<div class="top"><h1>Dashboard${dOb?' · '+esc(S.obras[dOb].nome):''}</h1><div class="row" style="flex:0 1 640px"><label style="flex:1 1 240px">Obra<select data-dash="obra"><option value="">Todas as obras</option>${byName(S.obras).map(([id,o])=>`<option value="${esc(id)}"${id===dOb?' selected':''}>${esc(o.nome)}</option>`).join('')}</select></label><label>Ano<select data-dash="ano">${anos.map(a=>`<option${a===dAno?' selected':''}>${a}</option>`).join('')}</select></label><label>Mês<select data-dash="mes"><option value="">Ano todo</option>${MN.map((m,i)=>`<option value="${i+1}"${+dMes===i+1?' selected':''}>${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][i]}</option>`).join('')}</select></label></div></div>${ctAviso(dOb)}
   <div class="kpis">${K(dOb?'Valor da obra (venda)':'Carteira de obras',R(cart),ob.length+' obra'+(ob.length===1?'':'s')+' · '+Object.entries(st).map(([a,n])=>n+' '+a.toLowerCase()).join(', '))}${K('Executado',R(ex),cart?P(ex/cart)+' da carteira':'')}${K('Custo realizado',R(gs),cp?P(gs/cp)+' do custo previsto':'')}${K('Lucro apropriado',R(la),'',la<0?'neg':'pos')}${K('Lucro previsto',R(cart-cp),cart?'Margem bruta '+P((cart-cp)/cart):'')}</div>
   <div class="kpis">${K(dOb?'Saldo da obra (recebido − pago)':'Saldo em caixa e bancos',R(caixa),'',caixa<0?'neg':'')}${K('Receitas em '+PER,R(TR))}${K('Despesas em '+PER,R(TD))}${K('Resultado em '+PER,R(TR-TD),'',TR-TD<0?'neg':'pos')}${K('A receber',R(ar))}${K('A pagar',R(ap),nV?nV+' conta'+(nV>1?'s':'')+' vencida'+(nV>1?'s':''):'',nV?'neg':'')}</div>
   <div class="dg">
@@ -2075,7 +2076,7 @@ Object.assign(NA,{
 let ctSel=null;
 function ctLines(o){const m=o.mob||{};return [...(m.emp||[]).filter(x=>x.id).map(x=>({key:'e:'+x.id,t:'e',x,nome:(x.porServ?'Produção – ':'Empreiteiro – ')+(x.nome||S.prof[x.profId]?.nome||'sem nome')})),...(m.eq||[]).filter(x=>x.id).map(x=>({key:'d:'+x.id,t:'d',x,nome:'Diarista – '+(x.nome||S.prof[x.profId]?.nome||x.funcao||'sem nome')}))]}
 const ctOf=x=>{x.ctr=x.ctr||{};return x.ctr};
-function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
+function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},cli=S.clientes[o.clienteId]||{},c=calc(o),P=[],nv=k.m===71||!sigTem(k.sig),h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),l=t=>P.push(['l',t]);
   const emp=B(e.razao||'AGX ENGENHARIA'),nome=x.nome||p.nome||'',pj=String(p.doc||'').replace(/\D/g,'').length===14;
   const qEmp=`${emp.toUpperCase()}, pessoa jurídica de direito privado, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}`;
   const ini=k.ini||o.inicio||'',fim=k.fim||x.prazo||o.fim||'',num=k.num||((L.t==='e'?'EMP-':'DIA-')+String(ini||today()).slice(0,4)+'-'+String(x.id).slice(-4).toUpperCase());
@@ -2097,12 +2098,14 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
     pp(`3.${ret?3:2}. Os pagamentos serão feitos por transferência bancária ou PIX${p.pix?' (chave '+p.pix+')':''}, mediante recibo ou nota fiscal. A CONTRATANTE fará as retenções de tributos e contribuições previstas em lei, quando cabíveis, inclusive a retenção previdenciária de que trata o art. 31 da Lei nº 8.212/1991 e o ISS do município da obra.`);
     h('CLÁUSULA QUARTA – DO PRAZO');
     pp(ini||fim?`4.1. Os serviços terão início em ${dbr(ini)||'______'} e deverão estar concluídos até ${dbr(fim)||'______'}, prorrogando-se o prazo por chuvas, falta de materiais a cargo da CONTRATANTE ou alterações solicitadas por ela, mediante registro no diário de obra.`:'4.1. Os serviços terão início em ____/____/______ e deverão estar concluídos até ____/____/______.');
+    if(nv)pp('4.2. '+ctPrzTxt(ini,fim)+' Havendo serviços a concluir, o prazo poderá ser renovado por igual período ou por outro que as partes combinarem, mediante termo aditivo assinado por ambas, sem o qual o contrato se encerra na data prevista, com a medição final dos serviços executados.');
     h('CLÁUSULA QUINTA – DAS OBRIGAÇÕES DO(A) SUBEMPREITEIRO(A)');
     ['a) executar os serviços com boa técnica, seguindo projetos, especificações e normas técnicas, e refazer às suas expensas o que for executado em desacordo;','b) dirigir e fiscalizar sua própria equipe, que trabalhará sob sua exclusiva subordinação e responsabilidade;','c) arcar com salários, encargos trabalhistas, previdenciários, fiscais e securitários do seu pessoal, e apresentar à CONTRATANTE, quando solicitado, os comprovantes de recolhimento;','d) cumprir as normas de segurança e saúde no trabalho, em especial a NR-18 e a NR-6, fornecendo e exigindo o uso de EPI por sua equipe;','e) zelar pelos materiais recebidos e pela limpeza e organização da sua área de trabalho;','f) responder por danos causados à CONTRATANTE ou a terceiros por culpa sua ou de sua equipe.'].forEach(l);
     h('CLÁUSULA SEXTA – DAS OBRIGAÇÕES DA CONTRATANTE');
     ['a) efetuar os pagamentos nos prazos combinados;','b) fornecer os materiais necessários, nos prazos, quando a empreitada for somente de mão de obra;','c) dar acesso à obra e informações técnicas necessárias à execução;','d) conferir e aprovar as medições em até 3 (três) dias úteis.'].forEach(l);
     h('CLÁUSULA SÉTIMA – DA INEXISTÊNCIA DE VÍNCULO EMPREGATÍCIO');
     pp('7.1. O(A) SUBEMPREITEIRO(A) executa os serviços com autonomia técnica e administrativa, por sua conta e risco, sem subordinação, exclusividade ou controle de jornada pela CONTRATANTE. Não há vínculo empregatício entre a CONTRATANTE e o(a) SUBEMPREITEIRO(A) ou as pessoas por ele(a) contratadas, que são de sua exclusiva responsabilidade.');
+    if(nv)pp('7.2. A renovação do prazo ou a celebração de novos contratos entre as partes não altera a natureza civil desta contratação nem gera, por si só, vínculo trabalhista.');
     h('CLÁUSULA OITAVA – DA RESCISÃO');
     pp('8.1. O contrato poderá ser rescindido por descumprimento de qualquer cláusula não sanado em 5 (cinco) dias após aviso escrito, ou por acordo entre as partes. Na rescisão, será feita medição final e pagos os serviços executados e aprovados até a data.');
     if(k.extras&&k.extras.trim()){h('CLÁUSULA NONA – DISPOSIÇÕES ADICIONAIS');k.extras.trim().split(/\n+/).forEach((t,j)=>pp(`9.${j+1}. ${t.trim()}`))}
@@ -2127,9 +2130,12 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
     pp(`2.${al||tr?4:3}. O pagamento será feito ${k.pag||'semanalmente'}, por PIX${p.pix?' (chave '+p.pix+')':''} ou transferência, mediante recibo. Adiantamentos eventuais serão descontados no pagamento seguinte. A CONTRATANTE reterá e recolherá a contribuição previdenciária do(a) PRESTADOR(A) como contribuinte individual (art. 4º da Lei nº 10.666/2003) e recolherá a contribuição a seu cargo (art. 22, III, da Lei nº 8.212/1991).`);
     h('CLÁUSULA TERCEIRA – DO PRAZO');
     pp(ini||fim?`3.1. Os serviços serão prestados de ${dbr(ini)||'______'} a ${dbr(fim)||'______'}, podendo o prazo ser alterado por acordo entre as partes.`:'3.1. Os serviços serão prestados no período de ____/____/______ a ____/____/______.');
-    h('CLÁUSULA QUARTA – DA AUTONOMIA E DA INEXISTÊNCIA DE VÍNCULO EMPREGATÍCIO');
+    if(nv)pp('3.2. '+ctPrzTxt(ini,fim)+' O prazo poderá ser renovado por igual período ou por outro que as partes combinarem, mediante termo aditivo assinado por ambas. Sem renovação, o contrato se encerra na data prevista, pagando-se os dias trabalhados.');
+    h(nv?'CLÁUSULA QUARTA – DA AUTONOMIA E DA INEXISTÊNCIA DE VÍNCULO TRABALHISTA':'CLÁUSULA QUARTA – DA AUTONOMIA E DA INEXISTÊNCIA DE VÍNCULO EMPREGATÍCIO');
     pp('4.1. Os serviços são prestados de forma autônoma e eventual, por tarefa e período determinados, sem exclusividade. O(A) PRESTADOR(A) pode prestar serviços a terceiros e organizar a execução do seu trabalho.');
     pp('4.2. As partes declaram que este contrato não gera vínculo empregatício, não se aplicando a ele a Consolidação das Leis do Trabalho, por não estarem presentes os requisitos da relação de emprego.');
+    if(nv){pp('4.3. Por se tratar de prestação de serviços autônomos, de natureza civil, a remuneração corresponde somente às diárias dos dias trabalhados e às ajudas previstas na cláusula segunda, não sendo devidas verbas próprias da relação de emprego, como férias, décimo terceiro salário, FGTS e aviso prévio.');
+      pp('4.4. O registro dos dias trabalhados serve apenas para apurar o valor a pagar e não representa controle de jornada. O(A) PRESTADOR(A) pode recusar dias de serviço, sem punição. A renovação do prazo não altera a natureza autônoma e civil deste contrato.')}
     h('CLÁUSULA QUINTA – DA SEGURANÇA DO TRABALHO');
     pp('5.1. O(A) PRESTADOR(A) cumprirá as normas de segurança da obra, em especial a NR-18, e usará os equipamentos de proteção individual (NR-6) fornecidos pela CONTRATANTE durante a permanência na obra.');
     h('CLÁUSULA SEXTA – DAS OBRIGAÇÕES');
@@ -2146,12 +2152,13 @@ function ctDoc(o,L){const e=EMP(),x=L.x,k=ctOf(x),p=x._p||S.prof[x.profId]||{},c
   sigAttach(P,k.sig,L.t==='e'?{CONTRATANTE:'ctte','SUBEMPREITEIRO(A)':'prest'}:{CONTRATANTE:'ctte','PRESTADOR(A)':'prest'});
   return {P,num,nome}}
 function vCtEq(){ensureCur();const o=S.obras[cur];if(!o)return noObra();const L=ctLines(o);
-  if(!L.length)return `<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="card empty"><p>Nenhum empreiteiro ou diarista no orçamento desta obra.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra, ou dentro da composição do serviço.</p></div>`;
+  if(!L.length)return vCtPrazos()+`<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="card empty"><p>Nenhum empreiteiro ou diarista no orçamento desta obra.</p><p class="mut">Cadastre em Orçamento › Mão de obra da obra, ou dentro da composição do serviço.</p></div>`;
   if(!L.find(z=>z.key===ctSel))ctSel=L[0].key;const Ln=L.find(z=>z.key===ctSel),x=Ln.x,k=ctOf(x),p=S.prof[x.profId]||{},D=ctDoc(o,Ln),id=o.id,arr=Ln.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),pre=`obras|${id}|mob.${arr}.${j}.ctr.`;
   const fld=(f,l,t='s',w='1 1 180px',ph='')=>`<label style="flex:${w}">${l}${t==='date'?`<input type="date" data-b="${esc(pre+f)}" data-bt="s" value="${esc(k[f]||'')}">`:bi(pre+f,k[f],'',t,ph)}</label>`;
   const falta=[!x.profId&&'escolher a pessoa do cadastro (Equipe › Profissionais) para puxar CPF/CNPJ e endereço',x.profId&&!p.doc&&'CPF/CNPJ no cadastro da pessoa',!EMP().cnpj&&'dados da sua empresa (aba Contrato)',!o.endereco&&'endereço da obra'].filter(Boolean);
-  return `<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="row"><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
+  return vCtPrazos()+`<div class="btns"><button data-act="ctEx" data-tp="e">Ver exemplo: contrato do empreiteiro (PDF)</button><button data-act="ctEx" data-tp="d">Ver exemplo: contrato do diarista (PDF)</button></div><div class="row"><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div><label style="flex:1 1 300px">Contratado<select data-ctsel="1">${L.map(z=>`<option value="${esc(z.key)}"${z.key===ctSel?' selected':''}>${esc(z.nome)}</option>`).join('')}</select></label></div>
   ${falta.length?`<div class="card" style="border-color:var(--warn);color:var(--warn);font-size:14px">Para completar o contrato: ${falta.join('; ')}.</div>`:''}
+  ${vRenova(o,Ln)}
   <div class="card"><h2 style="font-size:18px;margin-bottom:10px">Condições</h2><div class="row">${fld('ini','Início','date','0 1 170px')}${fld('fim','Término','date','0 1 170px')}${fld('data','Data de assinatura','date','0 1 180px')}${fld('num','Nº do contrato','s','0 1 170px',D.num)}${fld('pag','Forma de pagamento','s','2 1 260px',Ln.t==='e'?'por medição quinzenal dos serviços executados':'semanalmente, às sextas-feiras')}${Ln.t==='e'?fld('ret','Retenção de garantia (%)','n','0 1 190px'):''}</div>
   <div class="row" style="margin-top:10px">${Ln.t==='e'?`<label style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-b="${esc(pre+'lavor')}" data-bt="c" style="width:20px;height:20px"${k.lavor===false?'':' checked'}> Somente mão de obra (os materiais são da contratante)</label>${fld('inclui','O preço também inclui','s','2 1 300px','Ex.: andaimes e betoneira')}`:`<label style="flex:2 1 400px">Outros serviços que ele vai executar (um por linha)<textarea data-b="${esc(pre+'serv')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.serv||'')}</textarea></label>`}
   <label style="flex:2 1 400px">Cláusulas adicionais (uma por linha)<textarea data-b="${esc(pre+'extras')}" data-bt="s" rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(k.extras||'')}</textarea></label></div>
@@ -2167,11 +2174,131 @@ Object.assign(NA,{
 app.addEventListener('change',e=>{if(e.target.dataset.ctsel){ctSel=e.target.value;render()}});
 
 
+/* ---------- PRAZO, RENOVAÇÃO E ALERTA DOS CONTRATOS (DIÁRIA, EMPREITADA E PRODUÇÃO) ---------- */
+const sigTem=sg=>!!sg&&Object.values(sg).some(v=>v&&v.img);
+const nDias=(a,b)=>pd2(a)&&pd2(b)?diffD(pd2(a),pd2(b))+1:0;
+const ctPrzTxt=(a,b)=>{const n=nDias(a,b);return 'Este contrato é por prazo determinado'+(n>0?`, de ${n} dia${n>1?'s':''} corridos`:'')+'.'};
+const ctTipo=L=>L.t==='d'?'Diária':L.x.porServ?'Produção':'Empreitada';
+// Vigência atual: a última renovação ou, sem ela, o término do contrato (ou o prazo da empreitada)
+function ctVig(o,L){const k=L.x.ctr||{},rn=k.ren||[],u=rn[rn.length-1],ini=u?u.de:k.ini||o.inicio||'',fim=u?u.ate:k.fim||L.x.prazo||'';
+  const n=nDias(ini,fim),cfg=(S.config.ctAl||{}).dias,av=cfg!=null&&cfg!==''?+cfg:n>0&&n<=15?3:n>0&&n<=30?5:15;
+  if(k.enc)return {ini,fim,av,st:'enc',tx:'Encerrado em '+dbr(k.enc)};
+  if(!pd2(fim))return {ini,fim:'',av,st:'sem',tx:'Sem prazo definido'};
+  const d=diffD(pd2(today()),pd2(fim));
+  return {ini,fim,av,d,n:rn.length,st:d<0?'venc':d<=av?'avisar':'ok',tx:d<0?`Vencido há ${-d} dia${d<-1?'s':''}`:d===0?'Vence hoje':d===1?'Vence amanhã':`Faltam ${d} dias`}}
+function ctTodos(ob){const L=[];for(const[oid,o]of byName(S.obras)){if((ob&&oid!==ob)||/Conclu|Cancel/i.test(stOf(o)))continue;for(const z of ctLines(o))L.push({oid,o,L:z,v:ctVig(o,z)})}
+  const w={venc:0,avisar:1,ok:2,sem:3,enc:4};return L.sort((a,b)=>w[a.v.st]-w[b.v.st]||String(a.v.fim).localeCompare(String(b.v.fim)))}
+const ctAlertas=ob=>ctTodos(ob).filter(z=>z.v.st==='venc'||z.v.st==='avisar');
+const ctNome=L=>L.x.nome||S.prof[L.x.profId]?.nome||L.x.funcao||'sem nome';
+function ctAviso(ob){const A=ctAlertas(ob);if(!A.length)return '';const vc=A.filter(z=>z.v.st==='venc').length;
+  return `<div class="card" role="alert" style="border:2px solid var(--${vc?'bad':'warn'})"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between"><b style="color:var(--${vc?'bad':'warn'})">Contratos para renovar: ${A.length}</b><button data-act="ctPrz">Ver todos os prazos</button></div>
+  ${A.slice(0,5).map(z=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-top:8px"><span style="font-size:14px"><b>${esc(ctNome(z.L))}</b> · ${ctTipo(z.L)} · ${esc(z.o.nome)} · até ${dbr(z.v.fim)} · <b class="${z.v.st==='venc'?'neg':''}">${z.v.tx}</b></span><button data-act="ctGo" data-k="${esc(z.L.key)}" data-obra="${esc(z.oid)}" style="font-size:13px">Abrir e renovar</button></div>`).join('')}${A.length>5?`<p class="mut" style="margin:8px 0 0">e mais ${A.length-5}.</p>`:''}</div>`}
+function ctBadge(){const a=document.querySelector('nav a[href="#equipe"]');if(!a)return;const n=ctAlertas().length;a.innerHTML='Equipe'+(n?` <span title="${n} contrato(s) para renovar" style="display:inline-block;min-width:20px;text-align:center;font-size:12px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--bad);color:var(--card)">${n}</span>`:'')}
+const ctCor=st=>st==='venc'?'background:var(--bad);color:var(--card)':st==='avisar'?'background:var(--warn);color:var(--card)':st==='ok'?'background:light-dark(#DDF5E8,#0F2E20);color:var(--ok)':'';
+function vCtPrazos(){const T=ctTodos();if(!T.length)return '';
+  return `<div class="card" id="ctprz"><div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Prazos e renovações</h2><label class="mut" style="display:flex;gap:8px;align-items:center">Avisar quantos dias antes${bi('config|ctAl|dias',(S.config.ctAl||{}).dias,'style="width:110px" aria-label="Avisar quantos dias antes"','n','automático')}</label></div>
+  <div class="scroll"><table class="sheet"><thead><tr><th>Contratado</th><th>Tipo</th><th>Obra</th><th>Vigência atual</th><th>Situação</th><th class="r">Renovações</th><th></th></tr></thead><tbody>${T.map(({oid,o,L,v})=>`<tr><td><b>${esc(ctNome(L))}</b></td><td>${ctTipo(L)}</td><td>${esc(o.nome)}</td><td style="white-space:nowrap">${v.fim?(dbr(v.ini)||'—')+' a '+dbr(v.fim):'—'}</td><td><span class="chip" style="white-space:nowrap;${ctCor(v.st)}">${v.tx}</span></td><td class="r">${(L.x.ctr?.ren||[]).length||''}</td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ctGo" data-k="${esc(L.key)}" data-obra="${esc(oid)}" style="font-size:13px">Abrir</button>${v.fim&&v.st!=='enc'?`<button data-act="ctRen" data-id="${esc(oid+'|'+L.key+'|15')}" data-n="15" style="font-size:13px;white-space:nowrap"${v.st==='venc'||v.st==='avisar'?' class="pri"':''}>Renovar 15 dias</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>
+  <p class="mut" style="margin:8px 0 0">No automático, o aviso aparece 3 dias antes nos contratos de até 15 dias, 5 dias antes nos de até 30 dias e 15 dias antes nos mais longos.</p></div>`}
+let renSel=null;
+function vRenova(o,L){const x=L.x,k=ctOf(x),v=ctVig(o,L),rn=k.ren||[],ref=o.id+'|'+L.key,arr=L.t==='e'?'emp':'eq',j=(o.mob[arr]||[]).indexOf(x),base=!!(k.fim||x.prazo),sg=sigTem(k.sig),p=S.prof[x.profId]||{};
+  const bt=(act,n)=>`<button data-act="${act}" data-id="${esc(ref+'|'+n)}" data-n="${n}">${n} dias</button>`;
+  const rows=rn.map((r,i)=>{const pre=`obras|${o.id}|mob.${arr}.${j}.ctr.ren.${i}.`,dt=(f,l)=>`<label style="flex:0 1 160px">${l}<input type="date" data-b="${esc(pre+f)}" data-bt="s" value="${esc(r[f]||'')}"></label>`,bad=nDias(r.de,r.ate)<1;
+    return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><b>${i+1}ª renovação</b> <span class="mut">${sigTem(r.sig)?'· assinada':'· sem assinatura'}</span><div class="row" style="margin-top:6px">${dt('de','De')}${dt('ate','Até')}${dt('data','Data do termo')}<label style="flex:2 1 300px">O que mudou, se mudou (uma por linha)<textarea data-b="${esc(pre+'alt')}" data-bt="s" rows="2" placeholder="Ex.: a diária passa a ser de R$ 200,00" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;background:var(--card)">${esc(r.alt||'')}</textarea></label></div>${bad?'<p class="neg" style="margin:6px 0 0;font-size:13px">Confira as datas: o término precisa ser depois do início.</p>':''}
+    <div class="btns" style="margin-top:8px"><button data-act="renPdf" data-id="${esc(ref+'|'+r.id)}">Termo de renovação (PDF)</button><button data-act="renSig" data-id="${esc(r.id)}">${renSel===r.id?'Fechar assinatura':'Assinar'}</button>${i===rn.length-1?`<button data-act="renDel" data-id="${esc(ref+'|'+r.id)}">Excluir</button>`:''}</div>
+    ${renSel===r.id?`<div style="margin-top:10px">${sigUI('r|'+ref+'|'+r.id,[['ctte','CONTRATANTE',EMP().rep||EMP().razao,EMP().repCpf||EMP().cnpj],['prest',L.t==='e'?'SUBEMPREITEIRO(A)':'PRESTADOR(A)',x.nome||p.nome,p.doc]])}</div>`:''}</div>`}).join('');
+  return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="font-size:18px">Prazo do contrato e renovação</h2><span class="chip" style="${ctCor(v.st)}">${v.tx}</span></div>
+  <p style="margin:0 0 10px;font-size:14px">${ctTipo(L)}${v.fim?` · vigência atual: <b>${dbr(v.ini)||'—'} a ${dbr(v.fim)}</b>`:' · escolha o tempo de contrato para o ERP avisar a hora de renovar'}</p>
+  ${k.enc?`<button data-act="ctEnc" data-id="${esc(ref)}">Reabrir contrato</button>`:`${rn.length||sg?'':`<p class="mut" style="margin:0 0 6px">Tempo do contrato${k.ini?' a partir de '+dbr(k.ini):' (começa hoje, se o início estiver em branco)'}</p><div class="btns" style="margin-bottom:12px">${[15,30,60,90].map(n=>bt('ctPer',n)).join('')}</div>`}
+  ${base||rn.length?`<p class="mut" style="margin:0 0 6px">Renovar por mais</p><div class="btns">${[15,30,60,90].map(n=>bt('ctRen',n)).join('')}<span style="flex:1"></span><button data-act="ctEnc" data-id="${esc(ref)}">Encerrar contrato</button></div>`:''}`}
+  ${rows}<p class="mut" style="margin:10px 0 0">A renovação gera um termo aditivo com o novo prazo. O contrato original e as assinaturas dele continuam como estão.</p></div>`}
+function renDoc(o,L,r){const e=EMP(),x=L.x,k=ctOf(x),p=S.prof[x.profId]||{},P=[],h=t=>P.push(['h',t]),pp=t=>P.push(['p',t]),i=(k.ren||[]).indexOf(r),emp=B(e.razao||'AGX ENGENHARIA').toUpperCase(),d=L.t==='d',rot=d?'PRESTADOR(A)':'SUBEMPREITEIRO(A)',nm=B(!d&&p.empresa||x.nome||p.nome).toUpperCase(),dl0=String(p.doc||'').replace(/\D/g,'').length===14?'CNPJ':'CPF';
+  const num=k.num||ctDoc(o,L).num,ant=i>0?k.ren[i-1].ate:k.fim||x.prazo||'',n=nDias(r.de,r.ate);
+  P.push(['t',`${i+1}º TERMO ADITIVO DE RENOVAÇÃO DE PRAZO`]);P.push(['s',`Contrato nº ${num} – ${d?'Prestação de serviços por diária':x.porServ?'Subempreitada por produção':'Subempreitada'}`]);
+  pp(`Pelo presente termo, de um lado ${emp}, inscrita no CNPJ sob o nº ${B(e.cnpj)}, com sede em ${B(e.endereco)}, neste ato representada por ${B(e.rep)}, CPF nº ${B(e.repCpf)}, doravante denominada CONTRATANTE; e, de outro lado, ${nm}, ${dl0} nº ${B(p.doc)}${p.endereco?', com endereço em '+p.endereco:''}, doravante denominado(a) ${rot}; resolvem renovar o prazo do Contrato nº ${num}, relativo à obra "${B(o.nome)}", situada em ${B(o.endereco)}, nas condições a seguir.`);
+  h('CLÁUSULA PRIMEIRA – DA RENOVAÇÃO DO PRAZO');
+  pp(`1.1. O prazo do contrato${ant?', com término em '+dbr(ant)+',':''} fica renovado${n>0?` por ${n} dia${n>1?'s':''} corridos`:''}, de ${dbr(r.de)||'____/____/______'} a ${dbr(r.ate)||'____/____/______'}.`);
+  pp('1.2. O prazo poderá ser novamente renovado por outro termo aditivo assinado pelas partes. Sem nova renovação, o contrato se encerra na data acima, pagando-se '+(d?'os dias trabalhados.':'os serviços executados, medidos e aprovados.'));
+  h('CLÁUSULA SEGUNDA – DAS CONDIÇÕES');const al=String(r.alt||'').split(/\n+/).map(t=>t.trim()).filter(Boolean);
+  if(al.length){pp('2.1. A partir do início da renovação, passam a valer as seguintes alterações:');al.forEach(t=>P.push(['l','• '+t]));pp('2.2. As demais cláusulas do contrato continuam em vigor e ficam ratificadas.')}else pp('2.1. As demais cláusulas do contrato, inclusive preço e forma de pagamento, continuam em vigor e ficam ratificadas.');
+  h('CLÁUSULA TERCEIRA – DA INEXISTÊNCIA DE VÍNCULO TRABALHISTA');
+  pp(`3.1. A renovação do prazo não altera a natureza autônoma e civil da contratação e não gera vínculo trabalhista entre a CONTRATANTE e o(a) ${rot}${d?'':' ou as pessoas por ele(a) contratadas'}.`);
+  P.push(['d',`${(e.cidade||'Salvador/BA').replace(/\/.*$/,'')}, ${dExt(r.data||today())}.`]);
+  P.push(['sig',[['CONTRATANTE',emp,'Rep.: '+B(e.rep)],[rot,nm,dl0+' '+B(p.doc)]]]);P.push(['sig',[['TESTEMUNHA 1','Nome:','CPF:'],['TESTEMUNHA 2','Nome:','CPF:']]]);
+  sigAttach(P,r.sig,{CONTRATANTE:'ctte',[rot]:'prest'});return {P,num:num+'-R'+(i+1),nome:ctNome(L)}}
+const ctRef=id=>{const [oid,key,rid]=String(id).split('|'),o=S.obras[oid],L=o&&ctLines(o).find(z=>z.key===key);return L?{oid,o,L,k:ctOf(L.x),rid}:null};
+Object.assign(NA,{
+  ctPrz(){eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe';setTimeout(()=>document.getElementById('ctprz')?.scrollIntoView({block:'start'}),80)},
+  ctPer(b){const z=ctRef(b.dataset.id);if(!z)return;const n=+b.dataset.n,k=z.k;k.ini=k.ini||today();k.fim=ds(addD(pd2(k.ini),n-1));save('obras',z.oid);render();mark('Contrato de '+n+' dias: até '+dbr(k.fim))},
+  ctRen(b){const z=ctRef(b.dataset.id);if(!z)return;const n=+b.dataset.n,go=()=>{const v=ctVig(z.o,z.L);if(!pd2(v.fim))return;let de=addD(pd2(v.fim),1);if(diffD(pd2(today()),addD(de,n-1))<0)de=pd2(today());
+      const r={id:uid(),de:ds(de),ate:ds(addD(de,n-1)),data:today()};z.k.ren=z.k.ren||[];z.k.ren.push(r);save('obras',z.oid);render();mark('Contrato de '+ctNome(z.L)+' renovado até '+dbr(r.ate))};
+    confirm2(b,go)},
+  renDel(b){confirm2(b,()=>{const z=ctRef(b.dataset.id);if(!z)return;z.k.ren=(z.k.ren||[]).filter(r=>r.id!==z.rid);save('obras',z.oid);render();mark('Renovação excluída')})},
+  renSig(b){renSel=renSel===b.dataset.id?null:b.dataset.id;render()},
+  renPdf(b){const z=ctRef(b.dataset.id),r=z&&(z.k.ren||[]).find(q=>q.id===z.rid);if(!r)return;const D=renDoc(z.o,z.L,r);pPdf(b,D.P,D.num,'Termo de renovacao '+D.num+' '+D.nome)},
+  ctEnc(b){confirm2(b,()=>{const z=ctRef(b.dataset.id);if(!z)return;if(z.k.enc)delete z.k.enc;else z.k.enc=today();save('obras',z.oid);render();mark(z.k.enc?'Contrato encerrado':'Contrato reaberto')})},
+});
+
+/* ---------- QUADRO DE DIARISTAS (30 DIAS) ---------- */
+let qdIni=mIni(),qdN=30;
+const qdDias=()=>{const a=pd2(qdIni)||pd2(mIni());return Array.from({length:qdN},(_,i)=>ds(addD(a,i)))};
+function qdData(o){const D=qdDias(),a=D[0],z=D[D.length-1],ix={},out={},tem=new Set();
+  for(const x of Object.values(S.ponto)){if(!(x.tipo==='dia'||x.tipo==='meio'||x.tipo==='falta')||x.data<a||x.data>z)continue;const t=x.obraId===o.id?ix:out;(t[x.profId+'|'+x.data]=t[x.profId+'|'+x.data]||[]).push(x);if(t===ix)tem.add(x.profId)}
+  ((o.mob||{}).eq||[]).forEach(x=>x.profId&&tem.add(x.profId));
+  const L=byName(S.prof).filter(([id,p])=>p.tipo==='Diarista'||!p.tipo||tem.has(id)).map(([id,p])=>{const g={id,p,cel:{},P:0,M:0,F:0,dias:0,v:0};
+    D.forEach(d=>{const X=ix[id+'|'+d]||[],U=out[id+'|'+d]||[];let c='';if(X.length){const q=X.reduce((s,x)=>s+(x.tipo==='falta'?0:+x.dias||0),0);c=q===0?'F':q===.5?'M':q===1?'P':qf3(q);if(c==='F')g.F++;else if(c==='M')g.M++;else g.P++;g.dias+=q;g.v+=X.reduce((s,x)=>s+ptTot(x),0)}
+      g.cel[d]={c,n:X.length,X,uq:U.reduce((s,x)=>s+(x.tipo==='falta'?0:+x.dias||0),0),uo:U.map(x=>S.obras[x.obraId]?.nome||'outra obra').join(', ')}});return g});
+  return {D,L}}
+const QDC={P:['light-dark(#D3F2E0,#12402A)','var(--ok)','Presença'],M:['light-dark(#FFEBC7,#4A3508)','var(--warn)','Meia diária'],F:['light-dark(#FFDAD6,#4C1713)','var(--bad)','Falta']},DSM=['D','S','T','Q','Q','S','S'];
+function vQuad(){ensureCur();const o=S.obras[cur];if(!o)return noObra();const {D,L}=qdData(o),hj=today(),T=L.reduce((a,g)=>{for(const k of ['P','M','F','dias','v'])a[k]+=g[k];return a},{P:0,M:0,F:0,dias:0,v:0});
+  const vg={};ctLines(o).forEach(z=>{if(z.t==='d'&&z.x.profId)vg[z.x.profId]=ctVig(o,z)});
+  const wk=d=>pd2(d).getDay(),st='position:sticky;left:0;z-index:1;background:var(--card);min-width:170px;max-width:230px',leg0=k=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><b style="display:inline-block;width:26px;text-align:center;border-radius:6px;background:${QDC[k][0]};color:${QDC[k][1]}">${k}</b>${QDC[k][2]}</span>`;
+  const top=`<div class="card"><div class="row"><label style="flex:1 1 240px">Obra${obraSel('data-sel="obra"')}</label><label style="flex:0 1 170px">Começa em<input type="date" data-qd="ini" value="${esc(D[0])}"></label><label style="flex:0 1 130px">Período<select data-qd="n">${[15,30,31].map(n=>`<option value="${n}"${n===qdN?' selected':''}>${n} dias</option>`).join('')}</select></label><button data-act="qdMv" data-d="-1" title="Período anterior">◀ Anterior</button><button data-act="qdMv" data-d="1" title="Próximo período">Próximo ▶</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:12px">${['P','M','F'].map(leg0).join('')}<span class="mut">Clique no dia para trocar: P, M, F e vazio. Clique no número do dia para marcar presença em quem está vazio.</span></div></div>`;
+  if(!L.length)return top+`<div class="card empty"><p>Nenhum diarista cadastrado.</p><button class="pri" data-act="qdNovo">Cadastrar diarista</button></div>`;
+  const hd=D.map(d=>`<th style="padding:2px;text-align:center;${wk(d)===0?'color:var(--bad);':''}"><button data-act="qdDia" data-id="${d}" aria-label="Marcar presença para todos em ${dbr(d)}" title="${dbr(d)}: marcar presença em quem está vazio"${d>hj?' disabled':''} style="min-height:38px;width:34px;padding:0;font-size:12px;line-height:1.15;color:inherit;${d===hj?'border:2px solid var(--blue);':''}">${d.slice(8)}<br>${DSM[wk(d)]}</button></th>`).join('');
+  const tr=L.map(g=>{const v=vg[g.id];return `<tr><td style="${st}"><b>${esc(g.p.nome)}</b><div class="mut" style="font-size:12px">${esc(g.p.funcao||'')} · ${+g.p.diaria?R(+g.p.diaria):'<span class="neg">sem valor de diária</span>'}</div>${v&&v.fim?`<div style="font-size:12px" class="${v.st==='venc'?'neg':'mut'}">Contrato até ${dbr(v.fim)}</div>`:''}</td>${D.map(d=>{const c=g.cel[d],q=QDC[c.c]||(c.c?QDC.P:null),ot=!c.c&&c.uo;return `<td style="padding:2px;text-align:center"><button data-act="qdCel" data-p="${esc(g.id)}" data-d="${d}" aria-label="${esc(g.p.nome)}, ${dbr(d)}: ${c.c?QDC[c.c]?.[2]||c.c+' diárias':'vazio'}" title="${ot?'Lançado em '+esc(c.uo):dbr(d)}"${d>hj?' disabled':''} style="min-height:34px;width:34px;padding:0;font-weight:700;border-radius:7px;${q?`background:${q[0]};color:${q[1]};border-color:transparent`:d>hj?'opacity:.35':wk(d)===0?'background:var(--bg)':''}">${c.c||(ot?'•':'')}</button></td>`}).join('')}<td class="r">${g.P||''}</td><td class="r">${g.M||''}</td><td class="r ${g.F?'neg':''}">${g.F||''}</td><td class="r"><b>${qf3(g.dias)}</b></td><td class="r"><b>${f2(g.v)}</b></td></tr>`}).join('');
+  return top+`<div class="kpis">${K2('Presenças',T.P)}${K2('Meias diárias',T.M)}${K2('Faltas',T.F,'',T.F?'neg':'')}${K2('Total de diárias',qf3(T.dias))}${K2('Valor no período',R(T.v),'diária + alimentação + transporte')}</div>
+  <div class="card"><div class="btns" style="margin-bottom:10px"><button class="pri" data-act="qdPdf">Quadro em PDF</button><button data-act="qdNovo">+ Diarista</button><button data-act="qdPag">Fechamento e pagamento deste período</button></div>
+  <div class="scroll"><table class="sheet" style="width:auto"><thead><tr><th style="${st}">Diarista</th>${hd}<th class="r">P</th><th class="r">M</th><th class="r">F</th><th class="r">Diárias</th><th class="r">Total (R$)</th></tr></thead><tbody>${tr}</tbody></table></div>
+  <p class="mut" style="margin:8px 0 0">O valor vem do cadastro do diarista. A meia diária paga metade da diária, da alimentação e do transporte; a falta não paga. Tudo o que for marcado aqui já aparece no fechamento. O ponto (•) mostra que a pessoa foi lançada em outra obra nesse dia.</p></div>`}
+// Grava o dia: P, M, F ou vazio
+function qdPut(o,pid,d,v,X){const p=S.prof[pid]||{},x=X[0];if(!v){if(x)del('ponto',x.id);return}
+  const y=x||{id:uid(),data:d,obraId:o.id,profId:pid,nome:p.nome,obs:''},nw=!x||x.tipo==='falta';
+  if(v==='F'){y.tipo='falta';for(const k of ['dias','diaria','alim','transp'])delete y[k]}
+  else{y.tipo='dia';y.dias=v==='M'?.5:1;if(nw){y.diaria=+p.diaria||0;y.alim=+p.alim||0;y.transp=+p.transp||0}}
+  S.ponto[y.id]=y;save('ponto',y.id)}
+Object.assign(NA,{
+  qdMv(b){const a=pd2(qdIni)||pd2(mIni());qdIni=ds(addD(a,qdN*(+b.dataset.d)));render()},
+  qdNovo(){eqV='prof';showForm.prof=true;edit.prof=null;render();scrollTo(0,0)},
+  qdPag(){const D=qdDias();pIni=D[0];pFim=D[D.length-1];pObra=cur;pProf='';eqV='fech';render()},
+  qdCel(b){const o=S.obras[cur],{p,d}=b.dataset;if(!o||d>today())return;const g=qdData(o).L.find(z=>z.id===p),c=g&&g.cel[d];if(!c)return;
+    if(c.n>1||(c.c&&!QDC[c.c])){mark('Este dia tem mais de um lançamento: ajuste em Diárias e presença');return}if(c.X[0]&&c.X[0].pago){mark('Este dia já foi pago e não pode ser trocado aqui');return}
+    const seq=['','P','M','F'].filter(v=>v==='P'?c.uq===0:v==='M'?c.uq<=.5:true);if(!c.c&&c.uq>=1){mark(g.p.nome+' já tem diária inteira neste dia em '+c.uo);return}
+    const v=seq[(seq.indexOf(c.c)+1)%seq.length];qdPut(o,p,d,v,c.X);render();app.querySelector(`[data-act="qdCel"][data-p="${CSS.escape(p)}"][data-d="${d}"]`)?.focus({preventScroll:true})},
+  qdDia(b){const d=b.dataset.id,o=S.obras[cur];if(!o||d>today())return;const k='qd'+d;if(!twice[k]){twice[k]=1;b.textContent='Todos?';b.style.fontSize='10px';setTimeout(()=>{if(twice[k]){delete twice[k];if(b.isConnected)render()}},3000);return}delete twice[k];
+    let n=0;qdData(o).L.forEach(g=>{const c=g.cel[d];if(!c.n&&!c.uo){qdPut(o,g.id,d,'P',[]);n++}});render();mark(n?n+' presença'+(n>1?'s':'')+' em '+dbr(d):'Ninguém vazio em '+dbr(d))},
+  qdPdf(b){qdPdf(b)},
+});
+app.addEventListener('change',e=>{const k=e.target.dataset.qd;if(!k)return;if(k==='ini'){if(!pd2(e.target.value))return;qdIni=e.target.value}else qdN=+e.target.value;render()});
+async function qdPdf(b){const o=S.obras[cur];if(!o)return;if(!dl){mark('Download indisponível nesta visualização');return}const t=b.textContent;b.textContent='Gerando…';
+  try{await jsPdfReady();const {D,L}=qdData(o),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,per=dbr(D[0])+' a '+dbr(D[D.length-1]);
+    const y=pdfHead(doc,W,'QUADRO DE DIÁRIAS','Período: '+per,[['OBRA: ',String(o.nome||'').toUpperCase()],['EMITIDO EM: ',dbr(today())]]),n=D.length,rr={halign:'right'},cs={0:{cellWidth:269-n*5.3-3*7-12-20,halign:'left'}};
+    D.forEach((_,i)=>cs[i+1]={cellWidth:5.3});[7,7,7,12,20].forEach((w,i)=>cs[n+1+i]={cellWidth:w,...rr});const T=L.reduce((a,g)=>{for(const k of ['P','M','F','dias','v'])a[k]+=g[k];return a},{P:0,M:0,F:0,dias:0,v:0});
+    const body=L.map(g=>[String(g.p.nome||'').toUpperCase()+(g.p.funcao?'\n'+g.p.funcao:''),...D.map(d=>g.cel[d].c),g.P||'',g.M||'',g.F||'',qf3(g.dias),f2(g.v)]);
+    body.push([{content:'TOTAL',colSpan:n+1,styles:{fontStyle:'bold',halign:'right'}},...[T.P,T.M,T.F,qf3(T.dias),f2(T.v)].map(v=>({content:String(v),styles:{fontStyle:'bold',...rr}}))]);
+    const C={P:[[211,242,224],[13,122,72]],M:[[255,235,199],[154,91,0]],F:[[255,218,214],[180,35,24]]};
+    doc.autoTable({startY:y,head:[['DIARISTA',...D.map(d=>d.slice(8)+'\n'+DSM[pd2(d).getDay()]),'P','M','F','DIÁRIAS','TOTAL (R$)']],body,theme:'grid',margin:{left:14,right:14,bottom:14},styles:{font:'helvetica',fontSize:7,cellPadding:{top:1.4,bottom:1.4,left:.6,right:.6},halign:'center',valign:'middle',lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:[10,26,58],textColor:255,fontSize:6,halign:'center'},columnStyles:cs,
+      didParseCell:z=>{const c=z.section==='body'&&z.column.index>0&&z.column.index<=n&&C[z.cell.raw];if(c){z.cell.styles.fillColor=c[0];z.cell.styles.textColor=c[1];z.cell.styles.fontStyle='bold'}},didDrawPage:pdfFoot(doc,W,H)});
+    let f=doc.lastAutoTable.finalY+6;if(f>H-14){doc.addPage();f=20}doc.setFontSize(8);doc.setTextColor(0);doc.text('P = presença (1 diária)     M = meia diária     F = falta (sem pagamento)',14,f);
+    await dl.save({filename:fname('Quadro de diarias '+o.nome+' '+D[0]+' a '+D[n-1])+'.pdf',data:doc.output('blob')});mark('Quadro pronto');
+  }catch(e){mark(e&&e.code==='declined'?'Download cancelado':'Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
+
+
 /* ---------- EXEMPLOS DE CONTRATO ---------- */
 function ctExemplo(t){const ini=today(),fim=ds(addD(new Date(),60));
   const o={id:'__ex',nome:'Residência Exemplo',endereco:'Rua das Flores, 100, Pituba, Salvador/BA',bdi:25,imp:0,rows:[{id:'x0',l:1,d:'ALVENARIA E REVESTIMENTO'},{id:'x1',l:3,d:'ALVENARIA DE BLOCOS CERÂMICOS 14 CM',u:'m²',q:120,mat:60,mo:35,moX:true,moBy:'e:ex1'},{id:'x2',l:3,d:'CHAPISCO E REBOCO DE PAREDES',u:'m²',q:240,mat:12,mo:18,moX:true,moBy:'e:ex1'},{id:'x3',l:3,d:'CONTRAPISO EM ARGAMASSA E = 4 CM',u:'m²',q:80,mat:25,mo:15,moX:true,moBy:'d:ex2'}],
     mob:{on:true,misto:true,emp:[{id:'ex1',nome:'José da Silva',desc:'Alvenaria e reboco',valor:0,porServ:true,prazo:fim,_p:{doc:'000.000.000-00',endereco:'Rua do Exemplo, 50, Salvador/BA',pix:'000.000.000-00',tel:'(71) 90000-0000'},ctr:{ini,fim,ret:5,pag:'por medição quinzenal dos serviços executados'}}],
-      eq:[{id:'ex2',funcao:'Pedreiro',nome:'Carlos Souza',qtd:1,dias:15,diaria:180,alim:30,transp:20,_p:{doc:'111.111.111-11',endereco:'Rua Modelo, 20, Salvador/BA',pix:'111.111.111-11',tel:'(71) 91111-1111'},ctr:{ini,fim:ds(addD(new Date(),21)),pag:'semanalmente, às sextas-feiras'}}]}};
+      eq:[{id:'ex2',funcao:'Pedreiro',nome:'Carlos Souza',qtd:1,dias:15,diaria:180,alim:30,transp:20,_p:{doc:'111.111.111-11',endereco:'Rua Modelo, 20, Salvador/BA',pix:'111.111.111-11',tel:'(71) 91111-1111'},ctr:{ini,fim:ds(addD(new Date(),14)),pag:'semanalmente, às sextas-feiras'}}]}};
   o.rows[1].moPu=40;o.rows[2].moPu=15;empSync(o);
   const L=t==='e'?{key:'e:ex1',t:'e',x:o.mob.emp[0]}:{key:'d:ex2',t:'d',x:o.mob.eq[0]};const D=ctDoc(o,L);D.P.splice(1,1,['s','EXEMPLO – Contrato nº '+D.num+' (dados fictícios)']);return D}
 Object.assign(NA,{ctEx(b){const D=ctExemplo(b.dataset.tp);pPdf(b,D.P,'EXEMPLO',b.dataset.tp==='e'?'Exemplo contrato empreiteiro':'Exemplo contrato diarista')}});
@@ -2376,6 +2503,7 @@ const dhm=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('pt-BR
 // Onde fica guardada a assinatura: g|obra (contrato de gestão) ou p|obra|e:id (contrato do profissional)
 function sigHost(key){const [t,oid,...rest]=String(key).split('|'),o=S.obras[oid];if(!o)return null;
   if(t==='g')return {h:gestOf(o),oid,P:()=>gestDoc(o).P};
+  if(t==='r'){const L=ctLines(o).find(z=>z.key===rest[0]),r=L&&(ctOf(L.x).ren||[]).find(z=>z.id===rest[1]);return r?{h:r,oid,P:()=>renDoc(o,L,r).P}:null}
   const Ln=ctLines(o).find(z=>z.key===rest.join('|'));return Ln?{h:ctOf(Ln.x),oid,P:()=>ctDoc(o,Ln).P}:null}
 // Assinaturas no fim do contrato: imagem da assinatura + registro com data, hora e código de verificação
 function sigAttach(P,sg,roles){const H=ctrHash(P),reg=[];
@@ -2409,7 +2537,7 @@ Object.assign(NA,{
     // recorta o espaço em branco em volta da assinatura
     const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;for(let yy=0;yy<c.height;yy++)for(let xx=0;xx<c.width;xx++)if(d[(yy*c.width+xx)*4+3]){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}
     const pd=8;x0=Math.max(0,x0-pd);y0=Math.max(0,y0-pd);x1=Math.min(c.width-1,x1+pd);y1=Math.min(c.height-1,y1+pd);const cv=document.createElement('canvas');cv.width=Math.max(1,x1-x0+1);cv.height=Math.max(1,y1-y0+1);cv.getContext('2d').drawImage(c,x0,y0,cv.width,cv.height,0,0,cv.width,cv.height);
-    const h=H0.h;if(!h.data)h.data=today();h.sig=h.sig||{};h.sig[r]={img:cv.toDataURL('image/png'),nome,doc,em:new Date().toISOString(),hash:ctrHash(H0.P())};save('obras',H0.oid);render();mark('Assinatura registrada')},
+    const h=H0.h;if(!h.data)h.data=today();if(key.startsWith('p|')&&!sigTem(h.sig))h.m=71;h.sig=h.sig||{};h.sig[r]={img:cv.toDataURL('image/png'),nome,doc,em:new Date().toISOString(),hash:ctrHash(H0.P())};save('obras',H0.oid);render();mark('Assinatura registrada')},
   sigDel(b){confirm2(b,()=>{const [key,r]=b.dataset.id.split('#'),H0=sigHost(key);if(!H0||!H0.h.sig)return;delete H0.h.sig[r];save('obras',H0.oid);render();mark('Assinatura apagada')})}
 });
 
@@ -2646,7 +2774,7 @@ const V={arquivo:vArq,gestao:vGest,obras:vObras,clientes:vClientes,orcamento:vOr
 function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'painel';if(nt!==tab){preview=false;pickRow=null}tab=nt;
-  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));app.classList.toggle('wide',tab==='orcamento'||tab==='contabil'||tab==='dashboard');
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));ctBadge();app.classList.toggle('wide',tab==='orcamento'||(tab==='equipe'&&eqV==='quad')||tab==='contabil'||tab==='dashboard');
   const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();if(tab==='medicao')patchMed();
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -2838,7 +2966,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 70 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 71 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
