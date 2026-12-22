@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 74): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 75): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -99,3 +99,8 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Equipe › Contracheques e recibos:** contracheque de cada profissional no período, com dias, diárias, alimentação, transporte, extras, adiantamentos e líquido a receber, e o recibo no fim para assinar. Sai em PDF, individual ou de todos de uma vez, em 1 ou 2 vias.
 - **Produção:** nova forma de contratação no cadastro e novo lançamento de produção (serviço, quantidade, unidade e valor por unidade). As medições de produção da obra também entram no contracheque.
 - **Fechamento e folha de pagamento:** coluna de produção.
+
+## Novidades da versão 75
+
+- **Gestão de obra:** ao abrir, escolha quem executa a obra e paga a equipe: *Minha empresa (AGX)*, *Gestão para cliente* ou *Gestão para terceiros*. Contracheques, recibos e contratos da equipe saem no nome escolhido (com a logo, no caso da empresa terceira).
+- **Contracheques:** quem trabalhou para pagadores diferentes no período recebe um contracheque separado de cada um.

@@ -49,7 +49,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 74</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 75</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1752,9 +1752,9 @@ let ccSel=null,ccV2=true;
 const isEmpP=p=>p.tipo==='Empreiteiro / subempreiteiro'||p.tipo==='Produção';
 const ccPid=x=>x.profId&&S.prof[x.profId]?x.profId:(Object.entries(S.prof).find(([,p])=>x.nome&&norm(p.nome)===norm(x.nome))||[])[0]||'';
 // Junta, por pessoa, tudo do período: dias, extras, produção lançada, medições de produção e o que já foi pago
-function ccData(){const G={},get=(id,nome)=>{const k=id||'n:'+norm(nome),p=S.prof[id]||{};return G[k]||(G[k]={id:k,nome:p.nome||nome||'—',p,dias:0,vd:0,al:0,tr:0,ex:0,vp:0,ret:0,pago:0,faltas:0,D:[],R:[],Q:[],obras:new Set()})};
+function ccData(){const G={},get=(id,nome,oid)=>{const m=pagador(S.obras[oid]),pid=id||'n:'+norm(nome),k=pid+'@'+(m?norm(m.nome)+'|'+(m.doc||''):''),p=S.prof[id]||{};return G[k]||(G[k]={id:k,pid,mk:m,nome:p.nome||nome||'—',p,dias:0,vd:0,al:0,tr:0,ex:0,vp:0,ret:0,pago:0,faltas:0,D:[],R:[],Q:[],obras:new Set()})};
   const inD=d=>(!pIni||d>=pIni)&&(!pFim||d<=pFim);
-  for(const x of Object.values(S.ponto)){if(!ptIn(x))continue;const g=get(x.profId,x.nome),ob=S.obras[x.obraId]?.nome||'—',v=+x.valor||0;if(x.obraId)g.obras.add(x.obraId);
+  for(const x of Object.values(S.ponto)){if(!ptIn(x))continue;const g=get(x.profId,x.nome,x.obraId),ob=S.obras[x.obraId]?.nome||'—',v=+x.valor||0;if(x.obraId)g.obras.add(x.obraId);
     if(x.tipo==='adiant'||x.tipo==='pag'){g.pago+=v;g.Q.push({data:x.data,d:(x.tipo==='pag'?'Pagamento'+(x.forma?' ('+x.forma+')':''):'Adiantamento')+(x.obs?' – '+x.obs:''),v});continue}
     if(x.tipo==='falta'){g.faltas++;g.D.push({data:x.data,ob,t:'Falta'+(x.obs?' – '+x.obs:''),falta:1,v:0});continue}
     if(x.tipo==='prod'){const t=ptTot(x);g.vp+=t;g.R.push({data:x.data,ob,d:(x.d||'Produção')+(x.obs?' – '+x.obs:''),u:x.u||'',q:+x.q||0,pu:+x.p||0,v:t})}
@@ -1763,14 +1763,14 @@ function ccData(){const G={},get=(id,nome)=>{const k=id||'n:'+norm(nome),p=S.pro
     if(x.pago){g.pago+=ptTot(x);g.Q.push({data:x.data,d:'Pago',v:ptTot(x)})}}
   for(const[oid,o]of Object.entries(S.obras)){if(pObra&&oid!==pObra)continue;
     ((o.mob||{}).emp||[]).filter(x=>x.id&&x.porServ).forEach(x=>{const pid=ccPid(x);if(pProf&&pid!==pProf)return;const M=(o.medEmp||{})[x.id]||[],nome=x.nome||S.prof[pid]?.nome||'Produção',ref=oid+':'+x.id,lk=new Set(M.map(m=>m.lancId).filter(Boolean));
-      M.forEach(m=>{const dt=m.data||m.fim||'';if(!inD(dt))return;const C=meCalc(o,x.id,m),vm=r2(C.vm);if(!vm)return;const g=get(pid,nome);g.obras.add(oid);g.vp+=vm;g.ret+=r2(vm-r2(C.liq));
+      M.forEach(m=>{const dt=m.data||m.fim||'';if(!inD(dt))return;const C=meCalc(o,x.id,m),vm=r2(C.vm);if(!vm)return;const g=get(pid,nome,oid);g.obras.add(oid);g.vp+=vm;g.ret+=r2(vm-r2(C.liq));
         C.it.filter(s=>s.qm).forEach(s=>g.R.push({data:dt,ob:o.nome,d:s.d+' (medição nº '+C.num+')',u:s.u,q:s.qm,pu:s.pu,v:s.vm}));
         const l=m.lancId&&S.lanc[m.lancId];if(l&&isPago(l)){g.pago+=+l.valor||0;g.Q.push({data:l.data,d:'Pagamento da medição nº '+C.num,v:+l.valor||0})}});
-      Object.values(S.lanc).filter(l=>l.empRef===ref&&!lk.has(l.id)&&isPago(l)&&inD(l.data)).forEach(l=>{const g=get(pid,nome);g.obras.add(oid);g.pago+=+l.valor||0;g.Q.push({data:l.data,d:'Pagamento'+(l.desc?' – '+l.desc:''),v:+l.valor||0})})})}
+      Object.values(S.lanc).filter(l=>l.empRef===ref&&!lk.has(l.id)&&isPago(l)&&inD(l.data)).forEach(l=>{const g=get(pid,nome,oid);g.obras.add(oid);g.pago+=+l.valor||0;g.Q.push({data:l.data,d:'Pagamento'+(l.desc?' – '+l.desc:''),v:+l.valor||0})})})}
   const by=(a,b)=>String(a.data).localeCompare(String(b.data));
   return Object.values(G).map(g=>{for(const k of ['D','R','Q'])g[k].sort(by);for(const k of ['vd','al','tr','ex','vp','ret','pago'])g[k]=r2(g[k]);g.bruto=r2(g.vd+g.al+g.tr+g.ex+g.vp);g.tot=r2(g.bruto-g.ret);g.sal=r2(g.tot-g.pago);return g}).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'))}
 // Conteúdo único, usado na tela e no PDF
-function ccModel(g){const p=g.p,pg=pagDe(pObra?[pObra]:g.obras),mk=pg.mk,e=EMP(),dia=g.dias||g.D.length,pr=g.R.length,emp=String((mk||{}).nome||e.razao||'AGX ENGENHARIA').toUpperCase(),edoc=mk?mk.doc:e.cnpj,per=(dbr(pIni)||'—')+' a '+(dbr(pFim)||'—');
+function ccModel(g){const p=g.p,mk=g.mk,e=EMP(),dia=g.dias||g.D.length,pr=g.R.length,emp=String((mk||{}).nome||e.razao||'AGX ENGENHARIA').toUpperCase(),edoc=mk?mk.doc:e.cnpj,per=(dbr(pIni)||'—')+' a '+(dbr(pFim)||'—');
   const tp=dia&&pr?'DIÁRIAS E PRODUÇÃO':pr?'PRODUÇÃO':'DIÁRIAS',T=[],ob=[...g.obras].map(i=>S.obras[i]?.nome).filter(Boolean);
   if(g.D.length)T.push({h:'DIÁRIAS DO PERÍODO',head:['DATA','OBRA','LANÇAMENTO','DIAS','DIÁRIA','ALIMENTAÇÃO','TRANSPORTE','TOTAL (R$)'],r:[3,4,5,6,7],w:[20,0,38,12,20,24,22,24],body:g.D.map(x=>[dbr(x.data),x.ob,x.t,x.n!=null?qf3(x.n):'',x.n!=null?f2(x.a):'',x.n!=null?f2(x.b):'',x.n!=null?f2(x.c):'',x.falta?'—':f2(x.v)]),foot:['TOTAL','','',qf3(g.dias),f2(g.vd),f2(g.al),f2(g.tr),f2(g.vd+g.al+g.tr+g.ex)]});
   if(pr)T.push({h:'PRODUÇÃO DO PERÍODO',head:['DATA','OBRA','SERVIÇO EXECUTADO','UN','QUANT.','VALOR UNIT.','TOTAL (R$)'],r:[4,5,6],w:[20,36,0,12,20,24,26],body:g.R.map(x=>[dbr(x.data),x.ob,x.d,x.u,qf3(x.q),f2(x.pu),f2(x.v)]),foot:['TOTAL','','','','','',f2(g.vp)]});
@@ -1780,7 +1780,7 @@ function ccModel(g){const p=g.p,pg=pagDe(pObra?[pObra]:g.obras),mk=pg.mk,e=EMP()
   const res=it.map(([a,v])=>[a,R(v)]);res.push(['TOTAL BRUTO',R(g.bruto),1]);if(g.ret)res.push(['Retenção da medição','- '+R(g.ret)]);if(g.pago)res.push(['Adiantamentos e pagamentos já feitos','- '+R(g.pago)]);res.push([g.sal<0?'RECEBIDO A MAIS (PRÓXIMO ACERTO)':'LÍQUIDO A RECEBER',R(Math.abs(g.sal)),1]);
   const pq=g.pago<=0?'':g.sal>0?` Desse total, ${R(g.pago)} já foram recebidos em adiantamentos e pagamentos anteriores, e ${R(g.sal)} (${extenso(g.sal)}) são recebidos nesta data.`:g.sal<0?` O valor já foi pago por completo, com ${R(-g.sal)} a mais, que ficam para o próximo acerto.`:' O valor já foi pago por completo, conforme os pagamentos listados acima.';
   const rec=g.tot>0?`Recebi de ${emp}${edoc?', CPF/CNPJ '+edoc:''}, o valor total de ${R(g.tot)} (${extenso(g.tot)}), referente a ${tp.toLowerCase()} de ${per}, conforme os itens abaixo.${pq}`:'';
-  return {g,mk,mix:pg.mix,emp,tp,rit:it.map(([a,v])=>g.ret&&a==='Produção'?['Produção (já sem a retenção de '+R(g.ret)+')',r2(v-g.ret)]:[a,v]),title:'CONTRACHEQUE – '+tp,per,meta:[['NOME: ',String(g.nome).toUpperCase()],['FUNÇÃO: ',p.funcao||'—'],['CPF/CNPJ: ',p.doc||'—'],['PIX: ',p.pix||'—'],['OBRA: ',ob.join(', ')||'—'],['EMITIDO EM: ',dbr(today())]],T,res,rec,it,cid:String(e.cidade||'').trim()}}
+  return {g,mk,emp,tp,rit:it.map(([a,v])=>g.ret&&a==='Produção'?['Produção (já sem a retenção de '+R(g.ret)+')',r2(v-g.ret)]:[a,v]),title:'CONTRACHEQUE – '+tp,per,meta:[['NOME: ',String(g.nome).toUpperCase()],['FUNÇÃO: ',p.funcao||'—'],['CPF/CNPJ: ',p.doc||'—'],['PIX: ',p.pix||'—'],['OBRA: ',ob.join(', ')||'—'],['EMITIDO EM: ',dbr(today())]],T,res,rec,it,cid:String((mk?mk.cidade:e.cidade)||'').trim()}}
 function ccHtml(m){const g=m.g,box='display:inline-block;width:13px;height:13px;border:1.2px solid #000;vertical-align:-2px;margin-right:6px';
   const tb=t=>`<h3 style="font-size:12px;margin:16px 0 4px;color:#0A1A3A">${t.h}</h3><table style="width:100%"><thead><tr>${t.head.map((h,i)=>`<th${t.r.includes(i)?' class="r"':''}>${h}</th>`).join('')}</tr></thead><tbody>${t.body.map(r=>`<tr>${r.map((c,i)=>`<td${t.r.includes(i)?' class="r"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}<tr class="p2">${t.foot.map((c,i)=>`<td${t.r.includes(i)?' class="r"':''}>${esc(c)}</td>`).join('')}</tr></tbody></table>`;
   return `<div class="scroll"><div class="paper"><div class="ph">${logoHtml(m.mk)}<div style="margin-left:auto;text-align:right"><b style="font-size:16px">${m.title}</b><div style="font-size:12px">Período: ${m.per}</div></div></div>
@@ -1802,19 +1802,21 @@ function ccDraw(doc,m,via,pm){const W=210,H=297,g=m.g,NV=[10,26,58];let y=pdfHea
   y=y0+h-11;[[19,g.nome,'CPF/CNPJ '+(g.p.doc||'____________________')],[W/2+6,m.emp,'Responsável pelo pagamento']].forEach(([x,a,b])=>{const w=W/2-25;doc.line(x,y,x+w,y);doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(doc.splitTextToSize(String(a).toUpperCase(),w)[0],x+w/2,y+4,{align:'center'});doc.setFont('helvetica','normal');doc.text(b,x+w/2,y+8,{align:'center'})});y=y0+h+4}
 async function ccPdf(b,L){if(!dl){mark('Download indisponível nesta visualização');return}if(!L.length){mark('Nenhum lançamento no período');return}const t=b.textContent;b.textContent='Gerando…';
   try{await jsPdfReady();const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),pm={},M=L.map(ccModel);let n=0;
-    M.forEach(m=>(ccV2?['1ª via: empresa','2ª via: profissional']:['']).forEach(v=>{if(n++)doc.addPage();ccDraw(doc,m,v,pm)}));
+    M.forEach(m=>(ccV2?['1ª via: contratante','2ª via: profissional']:['']).forEach(v=>{if(n++)doc.addPage();ccDraw(doc,m,v,pm)}));
     const N=doc.internal.getNumberOfPages();for(let i=1;i<=N;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(120);doc.text(((pm[i]||{}).nome||'AGX Engenharia')+' · página '+i+' de '+N,105,291,{align:'center'})}
-    await dl.save({filename:fname((L.length>1?'Contracheques ':'Contracheque '+L[0].nome+' ')+pIni+' a '+pFim)+'.pdf',data:doc.output('blob')});mark(M.some(m=>m.mix)?'PDF pronto. Há obras de contratantes diferentes: filtre por obra para sair no nome certo':'Contracheque pronto');
+    await dl.save({filename:fname((L.length>1?'Contracheques ':'Contracheque '+L[0].nome+' ')+pIni+' a '+pFim)+'.pdf',data:doc.output('blob')});mark(L.length>1?'Contracheques prontos':'Contracheque pronto');
   }catch(e){mark(e&&e.code==='declined'?'Download cancelado':'Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
-function vCc(){const L=ccData(),s=L.find(g=>g.id===ccSel)||(L.length===1?L[0]:null),c=v=>v?f2(v):'—',T=k=>L.reduce((a,g)=>a+g[k],0);
-  const tr=L.map(g=>`<tr${s===g?' style="background:var(--bg)"':''}><td><b>${esc(g.nome)}</b><div class="mut" style="font-size:12px">${[esc(g.p.funcao||''),g.dias?qf3(g.dias)+' diária'+(g.dias>1?'s':''):'',g.p.doc?'':'<span class="neg">sem CPF no cadastro</span>'].filter(Boolean).join(' · ')}</div></td><td class="r">${c(g.vd)}</td><td class="r">${c(g.al)}</td><td class="r">${c(g.tr)}</td><td class="r">${c(g.ex)}</td><td class="r">${c(g.vp)}</td><td class="r"><b>${f2(g.bruto)}</b></td><td class="r">${c(g.pago+g.ret)}</td><td class="r ${g.sal>0?'neg':''}"><b>${f2(g.sal)}</b></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ccVer" data-id="${esc(g.id)}" style="font-size:13px">Ver</button><button class="pri" data-act="ccPdf" data-id="${esc(g.id)}" style="font-size:13px;white-space:nowrap">Baixar PDF</button></div></td></tr>`).join('');
-  return `<div class="card"><div class="btns" style="margin-bottom:10px;align-items:center"><button class="pri" data-act="ccAll"${L.length?'':' disabled'}>Todos em um só PDF</button><label style="flex-direction:row;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)"><input type="checkbox" data-cc2="1"${ccV2?' checked':''} style="width:20px;height:20px"> Imprimir 2 vias (empresa e profissional)</label></div>
+function vCc(){const L=ccData(),s=L.find(g=>g.id===ccSel)||L.find(g=>g.pid===ccSel)||(L.length===1?L[0]:null),c=v=>v?f2(v):'—',T=k=>L.reduce((a,g)=>a+g[k],0);
+  const tr=L.map(g=>`<tr${s===g?' style="background:var(--bg)"':''}><td><b>${esc(g.nome)}</b><div class="mut" style="font-size:12px">${[esc(g.p.funcao||''),g.dias?qf3(g.dias)+' diária'+(g.dias>1?'s':''):'',g.p.doc?'':'<span class="neg">sem CPF no cadastro</span>'].filter(Boolean).join(' · ')}<br>Em nome de ${esc(g.mk?g.mk.nome:EMP().razao||'AGX Engenharia')}</div></td><td class="r">${c(g.vd)}</td><td class="r">${c(g.al)}</td><td class="r">${c(g.tr)}</td><td class="r">${c(g.ex)}</td><td class="r">${c(g.vp)}</td><td class="r"><b>${f2(g.bruto)}</b></td><td class="r">${c(g.pago+g.ret)}</td><td class="r ${g.sal>0?'neg':''}"><b>${f2(g.sal)}</b></td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="ccVer" data-id="${esc(g.id)}" style="font-size:13px">Ver</button><button class="pri" data-act="ccPdf" data-id="${esc(g.id)}" style="font-size:13px;white-space:nowrap">Baixar PDF</button></div></td></tr>`).join('');
+  return `<div class="card"><div class="btns" style="margin-bottom:10px;align-items:center"><button class="pri" data-act="ccAll"${L.length?'':' disabled'}>Todos em um só PDF</button><label style="flex-direction:row;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)"><input type="checkbox" data-cc2="1"${ccV2?' checked':''} style="width:20px;height:20px"> Imprimir 2 vias (contratante e profissional)</label></div>
   <div class="scroll"><table class="sheet"><thead><tr><th>Profissional</th><th class="r">Diárias</th><th class="r">Alimentação</th><th class="r">Transporte</th><th class="r">Extras</th><th class="r">Produção</th><th class="r">Total bruto</th><th class="r">Já pago / retido</th><th class="r">A receber</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="10" class="empty">Nenhum lançamento no período. Lance os dias ou a produção em Diárias, presença e produção.</td></tr>'}</tbody>${L.length>1?`<tfoot><tr><td><b>TOTAL</b></td>${['vd','al','tr','ex','vp','bruto'].map(k=>`<td class="r"><b>${f2(T(k))}</b></td>`).join('')}<td class="r"><b>${f2(T('pago')+T('ret'))}</b></td><td class="r"><b>${f2(T('sal'))}</b></td><td></td></tr></tfoot>`:''}</table></div>
-  <p class="mut" style="margin:8px 0 0">Entram os lançamentos com data no período escolhido acima, inclusive pagamentos e adiantamentos, e as medições de produção da obra. Colha a assinatura só na hora do pagamento.</p></div>${s?ccHtml(ccModel(s)):''}`}
+  <p class="mut" style="margin:8px 0 0">Entram os lançamentos com data no período escolhido acima, inclusive pagamentos e adiantamentos, e as medições de produção da obra. Colha a assinatura só na hora do pagamento.</p>
+  <p class="mut" style="margin:6px 0 0">O nome de quem paga (sua empresa, terceiros ou cliente) vem da opção escolhida em Gestão de obra. Quem trabalhou para pagadores diferentes recebe um contracheque de cada um.</p>${pObra?`<div class="btns" style="margin-top:10px"><button data-act="ccQuem">Trocar quem paga nesta obra</button></div>`:''}</div>${s?ccHtml(ccModel(s)):''}`}
 const ccUse=(id,v)=>{ccSel=id;eqV='cc';if(location.hash==='#equipe')render();else location.hash='#equipe';if(v)scrollTo(0,0)};
 Object.assign(NA,{
   ccVer(b){ccSel=ccSel===b.dataset.id?null:b.dataset.id;render();if(ccSel)app.querySelector('.paper')?.scrollIntoView({block:'start',behavior:'smooth'})},
-  ccPdf(b){ccPdf(b,ccData().filter(g=>g.id===b.dataset.id))},ccAll(b){ccPdf(b,ccData().filter(g=>g.bruto>0))},
+  ccPdf(b){ccPdf(b,ccData().filter(g=>g.id===b.dataset.id||g.pid===b.dataset.id))},ccAll(b){ccPdf(b,ccData().filter(g=>g.bruto>0))},
+  ccObra(b){pObra=b.dataset.id;pProf='';ccUse(null,1)},ccQuem(){cur=pObra;ls.set('agx-obra',cur);location.hash='#gestao';scrollTo(0,0)},
   ccGo(b){pProf=b.dataset.id;pObra='';ccUse(pProf,1)},
   ccMed(){const o=S.obras[cur],x=((o.mob||{}).emp||[]).find(z=>z.id===meSel),m=meList(o,meSel).find(z=>z.id===meMed);if(!x||!m)return;if(!m.data){mark('Informe a data da medição');return}pIni=pFim=m.data;pObra=cur;pProf=ccPid(x);ccUse(pProf||'n:'+norm(x.nome||'Produção'),1)},
 });
@@ -2729,8 +2731,10 @@ Object.assign(NA,{
   editCliG(b){showForm.cli=true;edit.cli=b.dataset.id;location.hash='#clientes';render();scrollTo(0,0)},
   gObra(b){newEmp=b.dataset.id;showForm.obra=true;edit.obra=null;location.hash='#obras';render();scrollTo(0,0)},
   gTer(b){const o=S.obras[cur],v=b.dataset.v;if(!o){NA.gNova({dataset:{v:v==='1'?'parc':'gestao'}});return}
-    if(v==='1'){if(temTer(o))return;o.gTer=true;const P=parcs();if(!P.length)mark('Cadastre a empresa que executa a obra')}else{if(!temTer(o))return;delete o.gTer;o.empId=''}
-    o.tipo='gestao';save('obras',cur);render()},
+    if(v===gModo(o))return;
+    if(v==='1'){o.gTer=true;o.moCli=false;if(!o.empId&&o.empAnt&&S.clientes[o.empAnt])o.empId=o.empAnt;if(!parcs().length)mark('Cadastre a empresa que executa a obra')}
+    else{if(o.empId)o.empAnt=o.empId;delete o.gTer;o.empId='';o.moCli=v==='0'}
+    if(v!=='2')o.tipo='gestao';save('obras',cur);render()},
   logoRm(b){const f=b.closest('form');f.elements.logo.value='';f.querySelector('#logoV').innerHTML=''},
   logoAdd(b){b.closest('form').querySelector('#logoF').click()},
   arqSalvar(b){arqSave(b,false)},arqSalvarComo(b){arqSave(b,true)},
@@ -2823,17 +2827,24 @@ let gV='serv',newTp='';
 const parcs=()=>byName(S.clientes).filter(([id,c])=>c.tipoCt==='parc'||Object.values(S.obras).some(o=>o.empId===id));
 const temTer=o=>!!(o&&(o.empId||o.gTer));
 // Gestão para cliente (dono da obra) ou para terceiros (outra empresa que executa a obra)
-function gQuem(o){const t=temTer(o),bt=(v,ic,h,d)=>`<button data-act="gTer" data-v="${v}"${o?` aria-pressed="${(v==='1')===t}"`:''}${o&&(v==='1')===t?' class="pri"':''} style="flex:1 1 280px;min-height:68px;height:auto;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;white-space:normal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 28px">${ICO[ic]}</svg><span><b>${h}</b><br><small style="font-weight:400">${d}</small></span></button>`,mk=marca(o);
-  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Para quem é a gestão${o?' desta obra':''}?</h2><div class="btns">${bt('0','cli','Gestão para cliente','O dono da obra contrata você')}${bt('1','emp','Gestão para terceiros','Outra empresa executa a obra e contrata você')}</div>
+const gModo=o=>!o?'':temTer(o)?'1':moCli(o)?'0':'2';
+function gQuem(o){const t=temTer(o),md=gModo(o),bt=(v,ic,h,d)=>`<button data-act="gTer" data-v="${v}"${o?` aria-pressed="${v===md}"`:''}${v===md?' class="pri"':''} style="flex:1 1 240px;min-height:68px;height:auto;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;white-space:normal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 28px">${ICO[ic]}</svg><span><b>${h}</b><br><small style="font-weight:400">${d}</small></span></button>`,mk=marca(o);
+  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">${o?'Quem executa esta obra e paga a equipe?':'Para quem é a gestão?'}</h2><div class="btns">${o?bt('2','emp','Minha empresa ('+esc(EMP().fantasia||'AGX')+')','A sua empresa executa a obra e paga a equipe'):''}${bt('0','cli','Gestão para cliente','O dono da obra contrata você')}${bt('1','emp','Gestão para terceiros','Outra empresa executa a obra e contrata você')}</div>
   ${o&&t?`<div class="row" style="margin-top:12px"><label style="flex:1 1 300px">Empresa que executa a obra<select data-gemp="1"><option value="">Escolha a empresa…</option>${parcs().map(([id,c])=>`<option value="${esc(id)}"${o.empId===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label><button data-act="gNova" data-v="parc">+ Cadastrar empresa</button>${mk?`<button data-act="editCliG" data-id="${esc(o.empId)}">Dados e logo da empresa</button>`:''}</div>${mk?mkAviso(o):''}`:''}
+  ${o?gNome(o):''}
   <div class="btns" style="margin-top:12px"><button data-act="gNova" data-v="gestao">+ Nova gestão para cliente</button><button data-act="gNova" data-v="parc">+ Nova gestão para terceiros</button>${mk?`<button data-act="gObra" data-id="${esc(o.empId)}">+ Outra obra desta empresa</button>`:''}</div></div>`}
+// Em nome de quem saem os papéis da equipe, conforme a opção escolhida
+function gNome(o){if(temTer(o)&&!marca(o))return '<p style="margin:12px 0 0;color:var(--warn);font-size:14px">Escolha a empresa acima para os contracheques, recibos e contratos saírem em nome dela.</p>';
+  if(moCli(o)&&!S.clientes[o.clienteId])return '<p style="margin:12px 0 0;color:var(--warn);font-size:14px">Vincule o cliente a esta obra (Obras › Editar) para os contracheques e recibos saírem em nome dele.</p>';
+  const m=pagador(o),n=m?m.nome:EMP().razao||'AGX ENGENHARIA',d=m?m.doc:EMP().cnpj;
+  return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px"><p style="margin:0 0 8px;font-size:14px">Contracheques, recibos e contratos da equipe desta obra saem em nome de <b>${esc(n)}</b>${d?' ('+esc(d)+')':', <span class="neg">sem CPF/CNPJ no cadastro</span>'}.</p><div class="btns"><button class="pri" data-act="ccObra" data-id="${esc(o.id)}">Contracheques e recibos</button><button data-act="ctGo" data-obra="${esc(o.id)}">Contratos da equipe</button></div></div>`}
 const mkAviso=o=>{const m=marca(o);return m?`<p style="margin:10px 0 0;font-size:14px">Orçamento, cronograma, físico-financeiro, medição, relatórios, materiais e contratos desta obra saem em nome de <b>${esc(m.nome)}</b>${m.logo?', com a logo dela':' (sem logo: coloque a logo no cadastro da empresa)'}. A proposta e o contrato de gestão continuam no nome da sua empresa.</p>`:''};
 const MKF=[['creaEmp','Registro da empresa no CREA'],['rep','Representante legal'],['repCpf','CPF do representante'],['rt','Responsável técnico'],['titulo','Título profissional'],['crea','Nº CREA do responsável'],['foro','Foro (comarca)'],['pix','Chave PIX']];
 function mkForm(m){const f=(k,l,w='1 1 200px')=>`<label style="flex:${w}">${l}${bi(`clientes|${m.id}|${k}`,m[k],'','s')}</label>`;
   return `<details class="card"${m.doc&&m.rt&&m.crea&&m.rep&&m.endereco?'':' open'}><summary style="cursor:pointer;font-weight:600">Dados de ${esc(m.nome)} (empresa que executa a obra)</summary><div class="row" style="margin-top:12px">${f('doc','CNPJ / CPF')}${f('endereco','Endereço da sede','2 1 300px')}${f('cidade','Cidade/UF')}</div><div class="row" style="margin-top:10px">${MKF.map(([k,l])=>f(k,l)).join('')}</div><div class="btns" style="margin-top:10px"><button data-act="editCliG" data-id="${esc(m.id)}">Trocar o nome ou a logo</button></div></details>`}
 function vGest(){ensureCur();const o=S.obras[cur];if(!S.config.gest)S.config.gest={id:'gest',itens:gTab()};
   const head=`<div class="top"><h1>Gestão de obra</h1>${o?`<div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div>`:''}</div>
-  <p class="mut" style="margin:-6px 0 0">Você faz só a gestão e cobra pelos seus serviços (acompanhamento, fiscalização, orçamento, cronograma, planejamento, deslocamento…). Quem contrata você paga diretamente os materiais e a mão de obra.</p>
+  <p class="mut" style="margin:-6px 0 0">${gModo(o)==='2'?'Escolha abaixo quem executa a obra e paga a equipe. ':''}Na gestão, você cobra pelos seus serviços (acompanhamento, fiscalização, orçamento, cronograma, planejamento, deslocamento…). Quem contrata você paga diretamente os materiais e a mão de obra.</p>
   ${gQuem(o)}
   ${subTabs(gV,'gV',[['serv','Serviços e preços da obra'],['ctr','Contrato e assinatura'],['tab','Tabela de preços unitários']])}`;
   if(gV==='tab')return head+vGestTab();if(!o)return head;return head+(gV==='ctr'?vGestCtr(o):vGestServ(o))}
@@ -3238,7 +3249,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 74 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 75 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
