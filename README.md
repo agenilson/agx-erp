@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 73): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 74): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -93,3 +93,9 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Obras em nome de outra empresa**: cadastre a construtora ou o empreiteiro (dados e logo). Orçamento, cronograma, físico-financeiro, medição, relatórios, materiais, BDI, recibos e contratos (obra, mão de obra e material) saem com o nome e a logo dela. A proposta e o contrato de gestão continuam no nome da AGX.
 - **Contrato de fornecimento de material** (Equipe › Contratos › Materiais), com os materiais do orçamento ou da lista do fornecedor.
 - **PDF do Físico-financeiro** e **PDF da lista de materiais**.
+
+## Novidades da versão 74
+
+- **Equipe › Contracheques e recibos:** contracheque de cada profissional no período, com dias, diárias, alimentação, transporte, extras, adiantamentos e líquido a receber, e o recibo no fim para assinar. Sai em PDF, individual ou de todos de uma vez, em 1 ou 2 vias.
+- **Produção:** nova forma de contratação no cadastro e novo lançamento de produção (serviço, quantidade, unidade e valor por unidade). As medições de produção da obra também entram no contracheque.
+- **Fechamento e folha de pagamento:** coluna de produção.
