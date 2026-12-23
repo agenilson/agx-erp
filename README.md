@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 79): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 80): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -129,3 +129,11 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 79
 
 - **Almoxarifado › Materiais:** coluna **Aditivo**. Quando o enviado à obra passa do previsto, a diferença entra sozinha como aditivo, com o valor em reais. Também dá para digitar o aditivo antes de enviar e escrever o motivo (em Editar). O documento **Aditivo de material (PDF)** lista tudo para aprovação e assinatura. O aditivo de material é um controle do almoxarifado e não altera o orçamento.
+
+## Novidades da versão 80
+
+- **Composições › Minhas composições** (aba nova): monte composições próprias no formato do SINAPI, com insumos, mão de obra, equipamentos e composições auxiliares, cada um com o seu coeficiente.
+  - O código é gerado sozinho, em sequência: `AGX-0001`, `AGX-0002`… Código de composição excluída não é reaproveitado.
+  - **Criar insumo próprio**, para o que não existe nas bases (`AGX-I0001`, `AGX-I0002`…).
+  - **Usar como modelo:** copia uma composição do SINAPI, SEINFRA ou ORSE para ajustar e salvar com o seu código.
+  - As composições próprias aparecem na busca do Orçamento e entram na lista de materiais, no almoxarifado e nas impressões. Elas sincronizam entre os aparelhos e vão junto no arquivo .agx da obra.

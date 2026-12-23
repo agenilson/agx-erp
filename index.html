@@ -56,7 +56,7 @@ body[data-amb=ter] #amb{--ac:#B45309}body[data-amb=cli] #amb{--ac:#0D7A48}
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 79</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 80</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <div id="amb" role="group" aria-label="Escolher o sistema"></div>
@@ -156,7 +156,7 @@ tr.l1 .ac button{background:var(--card);color:var(--ink);border-color:var(--line
 .gb{position:absolute;top:7px;height:16px;border-radius:5px;background:var(--blue);color:#fff;font-size:10px;line-height:16px;text-align:center;overflow:hidden;z-index:1;font-weight:600}
 .gb.b1{background:light-dark(#0A1A3A,#6A9DFF);top:9px;height:12px;border-radius:2px}.gb.b2{background:var(--subink);opacity:.75;top:9px;height:12px}
 main.wide{max-width:1680px}
-.orc{table-layout:fixed;min-width:900px}
+.orc{table-layout:fixed;min-width:1190px}
 .orc>tbody>tr>td{padding:3px 3px}
 .orc>tbody>tr>td>input,.orc>tbody>tr>td>select{min-width:0!important;padding:0 6px;font-size:14px}
 .orc>tbody>tr>td>input[data-f=d]{min-width:0!important}
@@ -181,7 +181,7 @@ const ST=['Em orçamento','Em andamento','Paralisada','Cancelada','Concluída'];
 const stOf=o=>o.status==='Pausada'?'Paralisada':(o.status||ST[0]);
 const STC={'Em orçamento':'','Em andamento':'','Paralisada':'background:light-dark(#FFF1D6,#3A2A08);color:var(--warn)','Cancelada':'background:light-dark(#FDE4E1,#3B1512);color:var(--bad)','Concluída':'background:light-dark(#DDF5E8,#0F2E20);color:var(--ok)'};
 const CAT=['Material','Mão de obra','Equipamento','Serviços de terceiros','Deslocamento / visitas','Administrativo','Impostos','Medição / recebimento','Projetos / serviços técnicos','Outros'];
-const S={obras:{},clientes:{},lanc:{},precos:{},config:{},forn:{},prof:{},ponto:{},proj:{},vis:{},rel:{},fotos:{}};
+const S={obras:{},clientes:{},lanc:{},precos:{},config:{},forn:{},prof:{},ponto:{},proj:{},vis:{},rel:{},fotos:{},comps:{}};
 const dirty=new Set(),timers={},busy={},ver={},lastW={},lastT={};
 const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 let db=null,dl=null,preview=false,comBdi=true,sepMo=true,loaded=false,cur=null,tab='obras',edit={obra:null,cli:null},showForm={obra:false,cli:false},finObra='';
@@ -368,7 +368,7 @@ function vOrc(){
   <div class="card"><div class="row" style="margin-bottom:12px"><label style="flex:0 0 auto">BDI (%)<input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Desconto ao cliente (%)<input data-of="desc" inputmode="decimal" value="${esc(inp(o.desc))}" placeholder="0" style="width:110px;text-align:right"></label><span class="mut" style="font-size:13px;align-self:center">BDI calculado na aba <a href="#bdi" class="lk">Formação do BDI</a></span></div>
   <p style="margin:0 0 6px;font-size:14px;font-weight:600">${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p>
   <div style="position:relative;margin-bottom:12px"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar composição por código ou descrição para adicionar" aria-label="Buscar composição" style="height:46px"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div>
-  <div class="scroll"><table class="sheet orc"><colgroup><col style="width:52px"><col style="width:266px"><col style="width:96px"><col style="width:78px"><col><col style="width:78px"><col style="width:72px">${ad?'<col style="width:84px"><col style="width:84px"><col style="width:78px">':''}<col style="width:100px"><col style="width:100px"><col style="width:110px"></colgroup><tbody>${tr||`<tr><td colspan="${ad?13:10}" class="empty">Comece adicionando um título.</td></tr>`}</tbody>${rows.length?`<tfoot><tr class="l1"><td colspan="${ad?10:7}" style="text-align:right;padding:10px;font-weight:700">TOTAL DO ORÇAMENTO</td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MATERIAL</small><span id="ttm">${f2(c.cMat)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MÃO DE OBRA</small><span id="tto">${f2(c.cMo)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">TOTAL</small><span id="ttt">${f2(c.custo)}</span></td></tr></tfoot>`:''}</table></div>${orcEmp(o)}
+  <div class="scroll"><table class="sheet orc"${ad?' style="min-width:1430px"':''}><colgroup><col style="width:52px"><col style="width:266px"><col style="width:96px"><col style="width:94px"><col><col style="width:78px"><col style="width:72px">${ad?'<col style="width:84px"><col style="width:84px"><col style="width:78px">':''}<col style="width:100px"><col style="width:100px"><col style="width:110px"></colgroup><tbody>${tr||`<tr><td colspan="${ad?13:10}" class="empty">Comece adicionando um título.</td></tr>`}</tbody>${rows.length?`<tfoot><tr class="l1"><td colspan="${ad?10:7}" style="text-align:right;padding:10px;font-weight:700">TOTAL DO ORÇAMENTO</td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MATERIAL</small><span id="ttm">${f2(c.cMat)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MÃO DE OBRA</small><span id="tto">${f2(c.cMo)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">TOTAL</small><span id="ttt">${f2(c.custo)}</span></td></tr></tfoot>`:''}</table></div>${orcEmp(o)}
   <div class="otot" id="orcTot">${orcTot(c)}</div>
   <div class="btns" style="margin-top:12px"><button data-act="add" data-l="1">+ Título</button><button data-act="add" data-l="2">+ Subtítulo</button><button data-act="add" data-l="3">+ Item</button>${rows.some(r=>r.comp)?'<button data-act="refreshComp">Atualizar preços das composições</button>':''}${adV?'':`<button data-act="adTog">${ad?'Ocultar aditivo e supressão':'Aditivo e supressão'}</button>`}</div>
   ${ad?'<p class="mut" style="margin:8px 0 0">Qtd = quantidade contratada. Aditivo soma e supressão subtrai; os totais, a medição, os materiais e o físico-financeiro usam a Qtd final. O contrato continua com a quantidade contratada.</p>':''}
@@ -620,7 +620,7 @@ function matData(o){
     let add=(key,cod,d,u,qq,p,tp)=>{const x=its[key]||(its[key]={key,cod,d,u,q:0,p,tp});x.q+=qq;const y=cons[key]||(cons[key]={key,cod,d,u,q:0,p,tp,sv:new Set()});y.q+=qq;y.sv.add(c.n[i])};
     let src='';
     const add0=add;if(matRow(o,r))return;if(moRow(o,r))add=(key,cod,d,u,qq,p,tp)=>{if(tp!=='mo')add0(key,cod,d,u,qq,p,tp)};
-    if(code&&COMP.c[code]){explode(code,q,add);src='SINAPI '+code}
+    if(code&&COMP.c[code]){explode(code,q,add);src=baseOf(code)+' '+code.replace(/^ORSE /,'')}
     else if((r.ins||[]).length){r.ins.forEach((x,j)=>add('o'+i+'-'+j,'',String(x.d||'').toUpperCase()||'INSUMO SEM DESCRIÇÃO',x.u||'',q*(+x.k||0),+x.p||0,x.t==='mo'?'mo':'mat'));src='Insumos próprios'}
     else{add('s'+i,r.cod||'',String(r.d||'').toUpperCase(),r.u||'',q,puO(o,r),'sv');src='Sem composição (valor da linha)'}
     serv.push({i,n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.u,q,src,its:Object.values(its)})});
@@ -1052,18 +1052,19 @@ function cost(code,st=new Set()){
   if(!v[3].length&&+v[2]>0){r.mat=+v[2];r.tot=r.mat;memo[code]=r;return r}st.add(code);for(const[t,c,k]of v[3]){const u=unitCost(t,c,st);r.mat+=k*u.mat;r.mo+=k*u.mo;r.eq+=k*u.eq;r.miss+=u.miss}st.delete(code);
   r.tot=r.mat+r.mo+r.eq;memo[code]=r;return r;
 }
-function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:baseOf(code),cod:code.replace(/^ORSE /,''),d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code}}
+function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:baseOf(code),cod:code.replace(/^ORSE /,''),d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code,...(v[6]?{cpId:v[6]}:{})}}
 function needComp(){if(COMP)return true;loadComp().then(()=>soft(),()=>{const e=document.getElementById('cprog');if(e)e.textContent='Não foi possível carregar as composições. Recarregue a página.'});return false}
 
 function vComp(){
-  const head=`<div class="top"><h1>Composições</h1><div class="btns"><button data-act="cmode" data-m="comp"${cmode==='comp'?' class="pri"':''}>Composições</button><button data-act="cmode" data-m="ins"${cmode==='ins'?' class="pri"':''}>Meus preços de insumos</button><button data-act="cmode" data-m="bases"${cmode==='bases'?' class="pri"':''}>Bases e atualização (SINAPI, SEINFRA, ORSE)</button></div></div>`;
+  const head=`<div class="top"><h1>Composições</h1><div class="btns"><button data-act="cmode" data-m="comp"${cmode==='comp'?' class="pri"':''}>Composições</button><button data-act="cmode" data-m="minhas"${cmode==='minhas'?' class="pri"':''}>Minhas composições</button><button data-act="cmode" data-m="ins"${cmode==='ins'?' class="pri"':''}>Meus preços de insumos</button><button data-act="cmode" data-m="bases"${cmode==='bases'?' class="pri"':''}>Bases e atualização (SINAPI, SEINFRA, ORSE)</button></div></div>`;
   if(!needComp())return head+`<div class="card empty" id="cprog">Carregando composições…</div>`;
   const nP=Object.keys(S.precos).filter(k=>k[0]==='i').length,nI=Object.keys(COMP.i).length;
   if(cmode==='bases')return head+vBases();
+  if(cmode==='minhas')return head+vMinhas();
   if(cmode==='ins')return head+`<p class="mut" style="margin:-6px 0 0">Você definiu o preço de ${nP.toLocaleString('pt-BR')} de ${nI.toLocaleString('pt-BR')} insumos. Sem preço seu, vale o preço da base (${esc(baseTxt())}). O seu preço substitui o da base em todas as composições que usam o insumo. Apague o seu preço para voltar ao nacional.</p>
    <input data-cs="ins" value="${esc(iq)}" placeholder="Buscar insumo por código ou nome" aria-label="Buscar insumo" style="height:48px">
    <div class="card" style="padding:8px 12px"><div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Un</th><th class="w-p r">Preço da base (R$)</th><th class="w-p r">Meu preço (R$)</th></tr></thead><tbody id="ires">${insRows()}</tbody></table></div></div>`;
-  return head+`<p class="mut" style="margin:-6px 0 0">${Object.keys(COMP.c).length.toLocaleString('pt-BR')} composições (SINAPI, SEINFRA e ORSE). Bases: ${esc(baseTxt())}. Para atualizar pela tabela nova, use <b>Bases e atualização</b>. Digite o seu preço onde quiser e o custo do serviço é recalculado pelos coeficientes.</p>
+  return head+`<p class="mut" style="margin:-6px 0 0">${Object.keys(COMP.c).length.toLocaleString('pt-BR')} composições (SINAPI, SEINFRA, ORSE e as suas). Bases: ${esc(baseTxt())}. Para atualizar pela tabela nova, use <b>Bases e atualização</b>. Digite o seu preço onde quiser e o custo do serviço é recalculado pelos coeficientes.</p>
    <input data-cs="comp" value="${esc(cq)}" placeholder="Buscar composição por código ou descrição" aria-label="Buscar composição" style="height:48px">
    <div id="cres" class="card" style="padding:0;overflow:hidden${cq.trim()?'':';display:none'}">${compRes(cq)}</div>
    <div id="cdet">${csel?compDet(csel):`<div class="card empty">Pesquise e escolha uma composição para ver os itens e calcular o preço.</div>`}</div>`;
@@ -1079,7 +1080,8 @@ function compDet(code){
   const tr=v[3].map(([t,c,k],j)=>{const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([code])),p=PR((t===1?'i':'c')+c),kd=t===1?KNM[insKind(c)]:({mo:'Mão de obra',eq:'Equipamento',mat:'Composição'})[kindC(c)];
     return `<tr><td><span class="chip">${t===1?'Insumo':'Composição'}</span><div class="mut" style="font-size:11px;margin-top:2px">${kd}</div></td><td class="num">${t===0?`<button class="lk" data-act="openComp" data-id="${esc(c)}">${esc(c)}</button>`:esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${k.toLocaleString('pt-BR',{maximumFractionDigits:7})}</td>
     <td><input data-pk="${t===1?'i':'c'}${esc(c)}" inputmode="decimal" style="text-align:right" value="${esc(inp(p))}" placeholder="${esc(f2(u.tot))}" aria-label="Meu preço" data-ph="${t===0?esc(c):''}"></td><td class="r" data-ct="${j}">${f2(k*u.tot)}</td></tr>`}).join('');
-  return `<div class="card"><p class="mut" style="margin:0 0 4px">${esc(code)} · ${esc(COMP.k[v[2]])}</p><h2 style="font-size:19px;line-height:1.3;font-family:Arial,Helvetica,sans-serif">${esc(v[0])}</h2><p class="mut" style="margin:4px 0 12px">Unidade: ${esc(v[1])}</p>
+  return `<div class="card"><p class="mut" style="margin:0 0 4px">${esc(code)} · ${esc(v[4]?v[4]+(v[5]?' · '+v[5]:''):COMP.k[v[2]])}</p><h2 style="font-size:19px;line-height:1.3;font-family:Arial,Helvetica,sans-serif">${esc(v[0])}</h2><p class="mut" style="margin:4px 0 12px">Unidade: ${esc(v[1])}${v[6]&&S.comps[v[6]]&&S.comps[v[6]].obs?' · '+esc(S.comps[v[6]].obs):''}</p>
+  <div class="btns" style="margin-bottom:12px">${v[6]?`<button data-act="cpEd" data-id="${esc(v[6])}">Editar</button>`:''}<button data-act="cpDup" data-id="${esc(code)}">${v[6]?'Duplicar':'Usar como modelo para a minha composição'}</button></div>
   <div class="scroll"><table class="sheet"><thead><tr><th>Tipo</th><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Coeficiente</th><th class="w-p r">Meu preço (R$)</th><th class="w-t r">Total (R$)</th></tr></thead><tbody>${tr}</tbody></table></div>
   <p class="mut" style="margin:8px 0 0">O valor em cinza é o preço médio nacional (nos insumos) ou o custo calculado (nas composições auxiliares). Digite um preço para usar o seu no lugar; apague para voltar ao nacional.</p>
   <div class="sum" id="csum">${compSum(code)}</div>
@@ -1410,7 +1412,7 @@ Object.assign(NA,{
   fOpen(b){fOpen=fOpen===b.dataset.id?null:b.dataset.id;render()},
   fItAdd(b){const f=S.forn[b.dataset.id];f.itens=f.itens||[];f.itens.push({id:uid(),d:'',u:'un',p:0,cod:'',data:today()});save('forn',f.id);render();const x=app.querySelector(`[data-b="forn|${CSS.escape(f.id)}|itens.${f.itens.length-1}.d"]`);if(x)x.focus()},
   fItRm(b){const f=S.forn[b.dataset.id];f.itens.splice(+b.dataset.j,1);save('forn',f.id);render()},
-  fUse(b){const k='i'+b.dataset.cod;S.precos[k]={id:k,v:+b.dataset.v};save('precos',k);memo={};render();mark('Preço do insumo '+b.dataset.cod+' atualizado para '+R(+b.dataset.v))},
+  fUse(b){const k='i'+b.dataset.cod;if(!cpPreco(b.dataset.cod,+b.dataset.v)){S.precos[k]={id:k,v:+b.dataset.v};save('precos',k)}memo={};render();mark('Preço do insumo '+b.dataset.cod+' atualizado para '+R(+b.dataset.v))},
 });
 
 /* ---------- EQUIPE E DIÁRIAS ---------- */
@@ -2739,7 +2741,7 @@ function b64dec(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.le
 function arqPack(o){const id=o.id,f=col=>Object.values(S[col]||{}).filter(x=>x&&x.obraId===id),m=o.mob||{},pid=new Set([...(m.eq||[]),...(m.emp||[])].map(x=>x.profId).filter(Boolean));
   f('ponto').forEach(x=>x.profId&&pid.add(x.profId));((o.alm||{}).ret||[]).forEach(x=>x.profId&&pid.add(x.profId));const prof={};pid.forEach(k=>{if(S.prof[k])prof[k]=S.prof[k]});
   const lanc=f('lanc'),fid=new Set([...lanc,...(o.ctMat||[]),...((o.alm||{}).nf||[])].map(x=>x.fornId).filter(Boolean)),forn={};fid.forEach(k=>{if(S.forn[k])forn[k]=S.forn[k]});
-  return {app:'AGX-ERP',v:1,salvoEm:today(),obra:o,cliente:S.clientes[o.clienteId]||null,empresa:o.empId&&S.clientes[o.empId]||null,prof,forn,lanc,ponto:f('ponto'),vis:f('vis'),rel:f('rel'),fotos:f('fotos')}}
+  return {app:'AGX-ERP',v:1,salvoEm:today(),obra:o,cliente:S.clientes[o.clienteId]||null,empresa:o.empId&&S.clientes[o.empId]||null,prof,forn,lanc,ponto:f('ponto'),vis:f('vis'),rel:f('rel'),fotos:f('fotos'),comps:cpPack(o,S.comps)}}
 async function arqPdf(o){await jsPdfReady();const P=arqPack(o),c=calc(o),cli=S.clientes[o.clienteId]||{},doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,rr={halign:'right'},HS={fillColor:[255,255,255],textColor:[10,26,58],lineWidth:{bottom:.5},lineColor:[10,26,58]},ST={font:'helvetica',fontSize:8,cellPadding:1.4,lineColor:[212,216,223],lineWidth:.2,textColor:0};
   let y=pdfHead(doc,W,'ARQUIVO DA OBRA','Salvo em '+dbr(today())+' · ERP AGX',[['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['SITUAÇÃO: ',stOf(o)+' · avanço físico '+P2(c.fis)]]);
   let sn=0;const sec=t=>{t=(++sn)+'. '+t;if(y>H-40){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(10,26,58);doc.text(t,14,y+4);doc.setTextColor(0);y+=7};
@@ -2784,7 +2786,7 @@ function arqImport(J,copia){let P=JSON.parse(JSON.stringify(J));delete P._h;P=am
   else{for(const col of ['lanc','ponto','vis','rel','fotos'])for(const[k,x]of Object.entries(S[col]||{}))if(x&&x.obraId===oid)del(col,k)}
   const id=P.obra.id;S.obras[id]=P.obra;save('obras',id);
   for(const c of [P.cliente,P.empresa])if(c&&c.id&&!S.clientes[c.id]){S.clientes[c.id]=c;save('clientes',c.id)}
-  for(const col of ['prof','forn'])for(const[k,x]of Object.entries(P[col]||{}))if(!S[col][k]){S[col][k]=x;save(col,k)}
+  for(const col of ['prof','forn','comps'])for(const[k,x]of Object.entries(P[col]||{}))if(!S[col][k]){S[col][k]=x;save(col,k)}cpReg();
   for(const col of ['lanc','ponto','vis','rel','fotos'])(P[col]||[]).forEach(x=>{if(x&&x.id){S[col]=S[col]||{};S[col][x.id]=x;save(col,x.id)}});
   return id}
 Object.assign(NA,{
@@ -3043,7 +3045,7 @@ function lvEmb(d,u){d=norm(d);u=String(u||'').toLowerCase();
   if(u==='m'){if(/^(fio|cabo)\b/.test(d))return [100,'rolo 100 m'];if(/^tubo\b.*pvc/.test(d))return [6,'barra 6 m']}
   return [null,'']}
 const lvU=u=>UM[u]||String(u||'').toLowerCase();
-function lvSearch(q){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!COMP)return[];if(!insN)insN=Object.entries(COMP.i).map(([k,v])=>[k,norm(k+' '+v[0])]);
+function lvSearch(q){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!COMP)return[];if(!insN)insN=insIdx();
   const ex=q.trim(),out=[];if(COMP.i[ex])out.push(ex);for(const[k,s]of insN){if(k!==ex&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=30)break}}return out}
 function lvRes(j){const q=lvQ[j]||'';if(!q.trim())return '';if(!COMP)return '<p class="mut" style="margin:0;padding:12px">Carregando insumos…</p>';const l=lvSearch(q);
   return (l.length?l.map(c=>{const v=COMP.i[c],p=PR('i'+c)??NP(c);return `<button class="ri" data-act="lvAdd" data-j="${j}" data-c="${esc(c)}"><b>${esc(c)}</b> ${esc(v[0])} <span class="mut">(${esc(lvU(v[1]))}${p!=null?' · '+R(p):''})</span></button>`}).join(''):'<p class="mut" style="margin:0;padding:12px">Nenhum insumo encontrado. Use "+ Insumo digitado".</p>')}
@@ -3387,8 +3389,8 @@ const A={
   bdiSet(b){comBdi=b.dataset.v==='1';render()},ver(b){preview=true;prevMode=b&&b.dataset.m||'';if(b&&b.dataset.bdi)comBdi=b.dataset.bdi==='1';render();scrollTo(0,0)},voltar(){preview=false;render()},crVer(){preview=true;render();scrollTo(0,0)},crPdf(b){crPdf(b)},pdf(b){pdf(b)},
   backup(b){backup(b)},
   cmode(b){cmode=b.dataset.m;render()},
-  openComp(b){csel=b.dataset.id;if(tab!=='composicoes'){location.hash='#composicoes';return}render();document.getElementById('cdet')?.scrollIntoView({block:'start'})},
-  compToOrc(b){const o=S.obras[cur];if(!o){mark('Cadastre uma obra primeiro');return}o.rows=o.rows||[];o.rows.push(rowFromComp(b.dataset.id,num(document.getElementById('cqty')?.value)||1));save('obras',cur);mark('Adicionado ao orçamento de '+o.nome);const t=b.textContent;b.textContent='Adicionado ✓';setTimeout(()=>{if(b.isConnected)b.textContent=t},2000)},
+  openComp(b){csel=b.dataset.id;if(cmode!=='minhas'||tab!=='composicoes'||!(COMP&&COMP.c[csel]&&COMP.c[csel][6]))cmode='comp';if(tab!=='composicoes'){location.hash='#composicoes';return}render();document.getElementById('cdet')?.scrollIntoView({block:'start'})},
+  compToOrc(b){ensureCur();const o=S.obras[cur];if(!o){mark('Cadastre uma obra primeiro');return}o.rows=o.rows||[];o.rows.push(rowFromComp(b.dataset.id,num(document.getElementById('cqty')?.value)||1));save('obras',cur);mark('Adicionado ao orçamento de '+o.nome);const t=b.textContent;b.textContent='Adicionado ✓';setTimeout(()=>{if(b.isConnected)b.textContent=t},2000)},
   compAdd(b){const o=S.obras[cur];o.rows=o.rows||[];let i;
     if(pickRow!=null&&o.rows[pickRow]){const old=o.rows[pickRow],nr=rowFromComp(b.dataset.id,old.q||1);o.rows[pickRow]={...nr,id:old.id,prev:old.prev||0,real:old.real||0};i=pickRow}
     else{let at=o.rows.length;for(let k=o.rows.length-1;k>=0;k--){if(o.rows[k].l<3){at=k+1;while(at<o.rows.length&&o.rows[at].l==3)at++;break}}o.rows.splice(at,0,rowFromComp(b.dataset.id,1));i=at}
@@ -3432,7 +3434,7 @@ app.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.mq!=null||el.dataset.mp!=null){medInput(el);return}
   if(el.dataset.mo==='ent'){const o=S.obras[cur];o.medEnt=el.value.trim()===''?null:num(el.value);save('obras',cur);patchMed();return}
-  if(el.dataset.pk){const k=el.dataset.pk,v=el.value.trim();if(v===''){if(S.precos[k])del('precos',k)}else{S.precos[k]={id:k,v:num(v)};save('precos',k)}patchComp();if(tab==='orcamento')patchOrcComp();return}
+  if(el.dataset.pk){const k=el.dataset.pk,v=el.value.trim();if(k[0]==='i'&&cpPreco(k.slice(1),v===''?null:num(v))){}else if(v===''){if(S.precos[k])del('precos',k)}else{S.precos[k]={id:k,v:num(v)};save('precos',k)}patchComp();if(tab==='orcamento')patchOrcComp();return}
   if(el.dataset.ri!=null){const i=+el.dataset.ri,r=S.obras[cur].rows[i],x=r&&r.ins&&r.ins[+el.dataset.j];if(!x)return;const g=el.dataset.g;
     if(g==='k'||g==='p')x[g]=num(el.value);else if(g==='d'){const p=el.selectionStart,v=el.value.toUpperCase();if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(_){}}x.d=v}else x[g]=el.value;
     ownApply(i);return}
@@ -3549,7 +3551,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 79 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 80 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -3569,6 +3571,100 @@ function startLocal(){standalone=true;loadLocal();V.config=vConfig;
     let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||busyField())return;reloaded=true;location.reload()})}
   return localDb()}
 
+/* ---------- MINHAS COMPOSIÇÕES E MEUS INSUMOS (mesmo formato do SINAPI) ---------- */
+// S.comps[id]: composição {id,cod,n,d,u,g,obs,it:[{t,c,k,id}],criado} ou insumo próprio {id,tp:'ins',cod,n,d,u,k,p,criado}
+let cpD=null,cpQ='',cpT='ins',cpI=null;
+try{cpD=JSON.parse(ls.get('agx-cpd')||'null')}catch(e){}
+const CPB='Próprio',cpKeep=()=>ls.set('agx-cpd',cpD?JSON.stringify(cpD):'');
+const cpAll=ins=>Object.values(S.comps).filter(x=>x&&x.cod&&(x.tp==='ins')===!!ins).sort((a,b)=>(+b.n||0)-(+a.n||0));
+const cpBy=(cod,ins)=>Object.values(S.comps).find(x=>x&&x.cod===cod&&(x.tp==='ins')===!!ins)||null;
+const cpUn=u=>UM[u]||String(u||'un').toLowerCase();
+// Próximo número da sequência; o contador evita repetir o código de uma composição excluída
+function cpNext(ins){const q=S.config.compSeq||{},f=ins?'i':'c';return Math.max(+q[f]||0,...cpAll(ins).map(x=>+x.n||0))+1}
+const cpCod=(n,ins)=>(ins?'AGX-I':'AGX-')+String(n).padStart(4,'0');
+function cpNum(ins){const n=cpNext(ins),f=ins?'i':'c';S.config.compSeq={...(S.config.compSeq||{}),id:'compSeq',[f]:n};save('config','compSeq');return n}
+let cpKC=[],cpKI=[];
+function cpReg(){if(!COMP)return false;
+  // dois aparelhos sem internet podem gerar o mesmo código: o mais antigo fica, o outro ganha um sufixo
+  const usado=new Set();Object.values(S.comps).filter(x=>x&&x.cod).sort((a,b)=>(+a.criado||0)-(+b.criado||0)||String(a.id).localeCompare(String(b.id))).forEach(x=>{let c=x.cod,i=2;while(usado.has(c))c=x.cod+'-'+i++;usado.add(c);if(c!==x.cod){x.cod=c;save('comps',x.id)}});
+  Object.values(S.comps).forEach(x=>{let ch=false;(x.it||[]).forEach(y=>{const z=y.id&&S.comps[y.id];if(z&&z.cod!==y.c){y.c=z.cod;ch=true}});if(ch)save('comps',x.id)});
+  for(const[id,o]of Object.entries(S.obras)){let ch=false;(o.rows||[]).forEach(r=>{const z=r.cpId&&r.comp&&S.comps[r.cpId];if(z&&z.cod!==r.comp){r.comp=r.cod=z.cod;ch=true}});if(ch)save('obras',id)}
+  cpKC.forEach(k=>delete COMP.c[k]);cpKI.forEach(k=>delete COMP.i[k]);
+  const I=cpAll(1),C=cpAll();cpKI=I.map(x=>x.cod);cpKC=C.map(x=>x.cod);
+  I.forEach(x=>COMP.i[x.cod]=[String(x.d||'').toUpperCase(),x.u||'un',x.p??null,x.k||'mat']);
+  C.forEach(x=>COMP.c[x.cod]=[String(x.d||'').toUpperCase(),x.u||'un',0,(x.it||[]).map(y=>[+y.t,y.c,+y.k||0]),CPB,x.g||'',x.id]);
+  compN=C.map(x=>[x.cod,norm(x.cod+' '+x.d+' proprio propria minha')]).concat((compN||[]).filter(([k])=>COMP.c[k]&&!COMP.c[k][6]));insN=null;memo={};return true}
+const insIdx=()=>{const f=k=>[k,norm(k+' '+COMP.i[k][0])],own=new Set(cpKI);return cpKI.map(f).concat(Object.keys(COMP.i).filter(k=>!own.has(k)).map(f))};
+// Preço de insumo próprio: grava no próprio insumo
+function cpPreco(cod,v){const x=cpBy(cod,1);if(!x)return false;x.p=v;save('comps',x.id);if(S.precos['i'+cod])del('precos','i'+cod);cpReg();return true}
+function cpSum(it){const r={mat:0,mo:0,eq:0,tot:0,miss:0};for(const y of it){const u=unitCost(+y.t,y.c,new Set()),k=+y.k||0;r.mat+=k*u.mat;r.mo+=k*u.mo;r.eq+=k*u.eq;r.miss+=u.miss}r.tot=r.mat+r.mo+r.eq;return r}
+function cpTem(c,alvo,st=new Set()){if(c===alvo)return true;const v=COMP.c[c];if(!v||st.has(c))return false;st.add(c);return v[3].some(([t,d])=>t===0&&cpTem(d,alvo,st))}
+// Onde a composição (ou o insumo) está sendo usada: obras dos três sistemas e outras composições
+function cpUso(x){const L=[];if(x.tp!=='ins')for(const o of [...Object.values(S.obras),...Object.values(FORA.obras||{})])if(o&&(o.rows||[]).some(r=>r.cpId===x.id||r.comp===x.cod))L.push('obra '+(o.nome||'sem nome'));
+  for(const y of cpAll())if(y.id!==x.id&&(y.it||[]).some(z=>z.c===x.cod))L.push('composição '+y.cod);return L}
+// Composições próprias usadas na obra, para irem junto no arquivo .agx
+function cpPack(o,all){const out={},by=c=>Object.entries(all||{}).find(([,x])=>x&&!x._del&&x.cod===c),add=c=>{const e=by(c);if(!e||out[e[0]])return;const {_t,...x}=e[1];out[e[0]]={...x,id:e[0]};(x.it||[]).forEach(y=>add(y.c))};(o.rows||[]).forEach(r=>r.comp&&add(r.comp));return out}
+const cpUs=v=>`${(U.includes(v)||!v?U:U.concat([v])).map(u=>`<option${u===(v||'un')?' selected':''}>${esc(u)}</option>`).join('')}`;
+const cpKs=v=>[['mat','Material'],['mo','Mão de obra'],['eq','Equipamento']].map(([k,t])=>`<option value="${k}"${k===(v||'mat')?' selected':''}>${t}</option>`).join('');
+function cpTot(){const s=cpSum(cpD.it);return `<div><span>Material</span><b>${R(s.mat)}</b></div><div><span>Mão de obra</span><b>${R(s.mo)}</b></div><div><span>Equipamento</span><b>${R(s.eq)}</b></div><div><span>Custo por ${esc(cpD.u||'un')}</span><b style="font-size:18px">${R(s.tot)}</b></div>${s.miss?'<div style="grid-column:1/-1;border:0"><span class="neg" style="font-size:13px">Há insumos sem preço. Digite o preço para o custo ficar completo.</span></div>':''}`}
+function cpRes(){if(!cpQ.trim())return '';if(cpT==='comp')return compRes(cpQ,'cpAddC');const l=lvSearch(cpQ);
+  return l.map(c=>{const v=COMP.i[c],p=PR('i'+c)??NP(c);return `<button class="ri" data-act="cpAddI" data-id="${esc(c)}"><b>${esc(c)}</b> <span class="chip" style="font-size:11px;padding:1px 6px">${KNM[insKind(c)]}</span> ${esc(v[0])} <span class="mut">(${esc(v[1])}${p!=null?' · '+R(p):' · sem preço'})</span></button>`}).join('')||'<p class="mut" style="margin:0;padding:12px">Nenhum insumo encontrado. Use <b>+ Criar insumo próprio</b>.</p>'}
+function vMinhas(){
+  if(cpD)return cpEdit();
+  const C=cpAll(),I=cpAll(1),v=csel&&COMP.c[csel];
+  return `<p class="mut" style="margin:-6px 0 0">Monte as suas composições com insumos, mão de obra e composições auxiliares, no mesmo formato do SINAPI. O código é gerado em sequência ao salvar, e a composição passa a aparecer na busca do Orçamento.</p>
+  <div class="btns"><button class="pri" data-act="cpNova">+ Nova composição</button></div>
+  <div class="card" style="padding:8px 12px">${C.length?`<div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Itens</th><th class="w-t r">Custo unitário (R$)</th><th></th></tr></thead><tbody>${C.map(x=>`<tr><td class="num"><button class="lk" data-act="openComp" data-id="${esc(x.cod)}">${esc(x.cod)}</button></td><td class="dsc">${esc(x.d)}</td><td>${esc(x.u)}</td><td class="r">${(x.it||[]).length}</td><td class="r"><b>${f2(cost(x.cod).tot)}</b>${cost(x.cod).miss?'<div class="neg" style="font-size:11px">insumo sem preço</div>':''}</td><td><div class="btns" style="flex-wrap:nowrap"><button data-act="cpEd" data-id="${esc(x.id)}">Editar</button><button data-act="cpDup" data-id="${esc(x.cod)}">Duplicar</button><button data-act="cpDel" data-id="${esc(x.id)}">Excluir</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty" style="margin:0">Você ainda não criou nenhuma composição. Comece do zero em <b>+ Nova composição</b>, ou abra uma do SINAPI e toque em <b>Usar como modelo</b>.</p>'}</div>
+  <div id="cdet">${v&&v[6]?compDet(csel):''}</div>
+  ${I.length?`<div class="card" style="padding:12px"><h2 style="font-size:18px;margin-bottom:6px">Meus insumos próprios</h2><p class="mut" style="margin:0 0 8px">Mudar o preço aqui recalcula todas as composições que usam o insumo.</p><div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th style="min-width:110px">Un</th><th style="min-width:140px">Tipo</th><th class="w-p r">Preço (R$)</th><th></th></tr></thead><tbody>${I.map(x=>{const p='comps|'+x.id+'|';return `<tr><td class="num">${esc(x.cod)}</td><td>${bi(p+'d',x.d,'style="min-width:220px;text-transform:uppercase" aria-label="Insumo"','s')}</td><td>${bsel(p+'u',x.u,U.includes(x.u)?U:U.concat([x.u]),'aria-label="Unidade"')}</td><td>${bsel(p+'k',x.k,[['mat','Material'],['mo','Mão de obra'],['eq','Equipamento']],'aria-label="Tipo"')}</td><td>${bi(p+'p',x.p,'aria-label="Preço"')}</td><td><button data-act="cpDel" data-id="${esc(x.id)}">Excluir</button></td></tr>`}).join('')}</tbody></table></div></div>`:''}`}
+function cpEdit(){const D=cpD,x=D.id&&S.comps[D.id];
+  const tr=D.it.map((y,j)=>{const t=+y.t,nm=t===1?COMP.i[y.c]:COMP.c[y.c],own=t===1&&cpKI.includes(y.c),u=unitCost(t,y.c,new Set()),pk=(t===1?'i':'c')+y.c,kd=t===1?KNM[insKind(y.c)]:({mo:'Mão de obra',eq:'Equipamento',mat:'Auxiliar'})[kindC(y.c)];
+    return `<tr><td><span class="chip">${t===1?'Insumo':'Composição'}</span><div class="mut" style="font-size:11px;margin-top:2px">${kd}</div></td><td class="num">${esc(y.c)}</td><td class="dsc">${nm?esc(nm[0]):'<span class="neg">Não encontrado na base</span>'}</td><td>${esc(nm?nm[1]:'')}</td><td><input data-cp="k" data-j="${j}" inputmode="decimal" style="text-align:right;min-width:90px" value="${esc(inp(y.k))}" placeholder="0" aria-label="Coeficiente"></td><td><input data-pk="${esc(pk)}" inputmode="decimal" style="text-align:right;min-width:90px" value="${esc(inp(own?NP(y.c):PR(pk)))}" placeholder="${esc(u.miss&&!u.tot?'sem preço':f2(u.tot))}" aria-label="Preço"></td><td class="r" data-cpt="${j}">${f2((+y.k||0)*u.tot)}</td><td><button data-act="cpRm" data-j="${j}" aria-label="Retirar item" style="min-height:34px;width:34px;padding:0">−</button></td></tr>`}).join('');
+  return `<div class="card"><div class="top" style="margin-bottom:10px"><h2 style="font-size:19px">${x?'Editar '+esc(x.cod):'Nova composição'}</h2><span class="chip">Código ${x?esc(x.cod):cpCod(cpNext())+' (automático)'}</span></div>
+  <div class="row"><label style="flex:3 1 320px">Descrição do serviço<input data-cp="d" value="${esc(D.d)}" style="text-transform:uppercase" placeholder="Ex.: ALVENARIA DE BLOCO CERÂMICO 9X19X19, E=9 CM"></label><label style="flex:0 1 130px">Unidade<select data-cp="u">${cpUs(D.u)}</select></label><label style="flex:1 1 200px">Grupo (opcional)<input data-cp="g" value="${esc(D.g)}" list="cpgr" placeholder="Ex.: Alvenaria de Vedação"></label></div><datalist id="cpgr">${COMP.k.map(k=>`<option value="${esc(k)}">`).join('')}</datalist>
+  <p style="margin:16px 0 6px;font-weight:600;font-size:14px">Adicionar itens</p>
+  <div class="btns" style="margin-bottom:8px"><button data-act="cpT" data-v="ins"${cpT==='ins'?' class="pri"':''}>Insumos</button><button data-act="cpT" data-v="comp"${cpT==='comp'?' class="pri"':''}>Mão de obra e composições auxiliares</button><button data-act="cpINovo">+ Criar insumo próprio</button></div>
+  ${cpI?`<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px"><div class="row"><label style="flex:3 1 260px">Nome do insumo<input data-cpi="d" value="${esc(cpI.d)}" style="text-transform:uppercase"></label><label style="flex:0 1 120px">Unidade<select data-cpi="u">${cpUs(cpI.u)}</select></label><label style="flex:0 1 160px">Tipo<select data-cpi="k">${cpKs(cpI.k)}</select></label><label style="flex:0 1 130px">Preço (R$)<input data-cpi="p" inputmode="decimal" style="text-align:right" value="${esc(cpI.p)}"></label></div><div class="btns" style="margin-top:10px"><button class="pri" data-act="cpISalvar">Salvar insumo e adicionar</button><button data-act="cpICan">Cancelar</button></div></div>`:''}
+  <div style="position:relative;margin-bottom:12px"><input data-cp="q" value="${esc(cpQ)}" placeholder="${cpT==='ins'?'Buscar insumo por código ou nome (ex.: cimento)':'Buscar por código ou nome (ex.: pedreiro com encargos, argamassa)'}" aria-label="Buscar item" style="height:46px"><div id="cpres" class="drop">${cpRes()}</div></div>
+  <div class="scroll"><table class="sheet"><thead><tr><th>Tipo</th><th>Código</th><th class="w-d">Descrição</th><th>Un</th><th class="r">Coeficiente</th><th class="w-p r">Preço (R$)</th><th class="w-t r">Total (R$)</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="8" class="empty">Busque um insumo ou uma composição acima para adicionar.</td></tr>'}</tbody></table></div>
+  <p class="mut" style="margin:8px 0 0">Coeficiente é quanto se gasta do item para fazer 1 ${esc(D.u||'un')} do serviço. O preço em cinza é o da base; o preço que você digitar vale para todas as composições que usam o item.</p>
+  <div class="sum" id="cpsum">${cpTot()}</div>
+  <label style="display:block;margin-top:12px">Observações (opcional)<input data-cp="obs" value="${esc(D.obs)}" placeholder="Ex.: produtividade medida na obra, critério de medição"></label>
+  <div class="btns" style="margin-top:14px"><button class="pri" data-act="cpSalvar">${x?'Salvar alterações':'Salvar composição'}</button><button data-act="cpCan" data-id="can">Cancelar</button></div></div>`}
+function cpPatch(){if(!cpD||!COMP)return;cpD.it.forEach((y,j)=>{const e=app.querySelector(`[data-cpt="${j}"]`);if(e)e.textContent=f2((+y.k||0)*unitCost(+y.t,y.c,new Set()).tot)});const s=document.getElementById('cpsum');if(s)s.innerHTML=cpTot()}
+function cpAdd(t,c){if(cpD.it.some(y=>+y.t===t&&y.c===c)){mark('Este item já está na composição');return}
+  const own=t===1?cpBy(c,1):cpBy(c);if(t===0&&cpD.id&&S.comps[cpD.id]&&cpTem(c,S.comps[cpD.id].cod)){mark('Não dá: '+c+' já usa esta composição');return}
+  cpD.it.push({t,c,k:null,...(own?{id:own.id}:{})});cpQ='';cpKeep();render();const e=app.querySelector(`[data-cp="k"][data-j="${cpD.it.length-1}"]`);if(e)e.focus()}
+function cpAbrir(d){cpD=d;cpQ='';cpT='ins';cpI=null;cpKeep();cmode='minhas';if(tab!=='composicoes')location.hash='#composicoes';else render();scrollTo(0,0)}
+Object.assign(A,{
+  cpNova(){cpAbrir({d:'',u:'m²',g:'',obs:'',it:[]});app.querySelector('[data-cp="d"]')?.focus()},
+  cpEd(b){const x=S.comps[b.dataset.id];if(x)cpAbrir({id:x.id,d:x.d||'',u:x.u||'un',g:x.g||'',obs:x.obs||'',it:JSON.parse(JSON.stringify(x.it||[]))})},
+  cpDup(b){const c=b.dataset.id,v=COMP.c[c];if(!v)return;const go=()=>{cpAbrir({d:v[0]+(v[6]?' (CÓPIA)':''),u:cpUn(v[1]),g:v[4]?v[5]||'':COMP.k[v[2]]||'',obs:'Baseada em '+baseOf(c)+' '+c,it:v[3].map(([t,k,q])=>{const o=t===1?cpBy(k,1):cpBy(k);return {t,c:k,k:q,...(o?{id:o.id}:{})}})});mark('Modelo copiado: ajuste e salve para gerar o seu código')};
+    if(cpD)confirm2(b,go);else go()},
+  cpT(b){cpT=b.dataset.v;render();app.querySelector('[data-cp="q"]')?.focus()},
+  cpAddI(b){cpAdd(1,b.dataset.id)},cpAddC(b){cpAdd(0,b.dataset.id)},
+  cpRm(b){cpD.it.splice(+b.dataset.j,1);cpKeep();render()},
+  cpINovo(){cpI={d:cpT==='ins'?cpQ.toUpperCase():'',u:'un',k:'mat',p:''};cpQ='';render();app.querySelector('[data-cpi="d"]')?.focus()},cpICan(){cpI=null;render()},
+  cpISalvar(){const d=String(cpI.d||'').trim().toUpperCase();if(!d){mark('Escreva o nome do insumo');return}if(cpAll(1).some(x=>norm(x.d)===norm(d)&&x.u===cpI.u)){mark('Você já tem esse insumo: use a busca');return}
+    const n=cpNum(1),id=uid(),p=String(cpI.p).trim();S.comps[id]={id,tp:'ins',cod:cpCod(n,1),n,d,u:cpI.u,k:cpI.k,p:p===''?null:num(p),criado:Date.now()};save('comps',id);cpReg();cpI=null;cpAdd(1,S.comps[id].cod);mark('Insumo '+S.comps[id].cod+' criado')},
+  cpSalvar(){const D=cpD,d=String(D.d||'').trim().toUpperCase(),foc=s=>app.querySelector(s)?.focus();if(!d){mark('Escreva a descrição do serviço');foc('[data-cp="d"]');return}if(!D.it.length){mark('Adicione pelo menos um item');foc('[data-cp="q"]');return}
+    const z=D.it.findIndex(y=>!(+y.k>0));if(z>=0){mark('Informe o coeficiente do item '+D.it[z].c);foc(`[data-cp="k"][data-j="${z}"]`);return}
+    const old=D.id&&S.comps[D.id],n=old?old.n:cpNum(),id=old?old.id:uid(),x=S.comps[id]={...(old||{id,n,cod:cpCod(n),criado:Date.now()}),d,u:D.u||'un',g:String(D.g||'').trim(),obs:String(D.obs||'').trim(),it:D.it.map(y=>({...y,k:+y.k}))};
+    save('comps',id);cpReg();cpD=null;cpI=null;cpQ='';cpKeep();csel=x.cod;render();scrollTo(0,0);mark('Composição '+x.cod+' salva'+(old&&cpUso(x).length?'. No orçamento, use "Atualizar preços das composições"':''))},
+  cpCan(b){const go=()=>{cpD=null;cpI=null;cpQ='';cpKeep();render()};if(cpD.d||cpD.it.length)confirm2(b,go);else go()},
+  cpDel(b){const x=S.comps[b.dataset.id];if(!x)return;const u=cpUso(x);if(u.length){mark('Não dá para excluir: '+x.cod+' está em uso em '+u.slice(0,3).join(', ')+(u.length>3?' e mais '+(u.length-3):''));return}
+    confirm2(b,()=>{if(csel===x.cod)csel=null;for(const p of ['i','c'])if(S.precos[p+x.cod])del('precos',p+x.cod);del('comps',x.id);cpReg();render();mark(x.cod+' excluído')})}
+});
+app.addEventListener('input',e=>{const el=e.target,d=el.dataset;
+  if(d.cpi&&cpI){cpI[d.cpi]=el.value;return}
+  if(d.pk){cpPatch();return}
+  if(d.b&&d.b.startsWith('comps|')){cpReg();return}
+  if(!d.cp||!cpD)return;
+  if(d.cp==='q'){cpQ=el.value;const r=document.getElementById('cpres');if(r)r.innerHTML=cpRes();return}
+  if(d.cp==='k'){const y=cpD.it[+d.j];if(y)y.k=el.value.trim()===''?null:num(el.value)}else cpD[d.cp]=el.value;
+  cpKeep();if(d.cp==='k')cpPatch()});
+app.addEventListener('change',e=>{const d=e.target.dataset;if(d.cp==='u')render();else if(d.b&&d.b.startsWith('comps|')){cpReg();soft()}});
+
 /* ---------- BASES DE PREÇOS: SINAPI, SEINFRA, ORSE (embutidas + atualização por planilha Excel) ---------- */
 const BASES_EMB=[['SEINFRA','bases/seinfra.json']],BASE_PFX={SINAPI:'',SEINFRA:'',ORSE:'ORSE '};
 const baseOf=k=>(COMP&&COMP.c[k]&&COMP.c[k][4])||(String(k).startsWith('ORSE ')?'ORSE':'SINAPI');
@@ -3587,7 +3683,7 @@ function baseMerge(U){if(!U)return;for(const[k,v]of Object.entries(U.i||{}))COMP
 async function basesLoad(){
   for(const[b,url]of BASES_EMB){try{const r=await fetch(url);if(r.ok){const U=await r.json();baseMerge({...U,upd:false})}}catch(e){console.error(e)}}
   for(const b of ['SINAPI','SEINFRA','ORSE']){try{const U=await kvGet('base-'+b);if(U)baseMerge({...U,upd:true})}catch(e){}}
-  compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={}}
+  compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={};cpReg()}
 const baseTxt=()=>Object.entries(BINFO).map(([b,x])=>x.lbl||b).join(' · ');
 
 // ---- leitura das planilhas
@@ -3672,7 +3768,7 @@ Object.assign(A,{
     if(opt.uf)ls.set('agx-uf',opt.uf);bBusy='Atualizando…';render();await new Promise(r=>setTimeout(r,30));
     try{const U=basesBuild(bFiles,opt);if(!U.nIns&&!U.nComp){bBusy='';mark('Não encontrei preços nessas planilhas para '+opt.base+(opt.uf?' / '+opt.uf:''));render();return}
       const old=await kvGet('base-'+opt.base);if(old){for(const[k,v]of Object.entries(old.i||{}))if(!U.i[k])U.i[k]=v;for(const[k,v]of Object.entries(old.c||{}))if(!U.c[k])U.c[k]=v}
-      await kvSet('base-'+opt.base,U);baseMerge(U);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={};
+      await kvSet('base-'+opt.base,U);baseMerge(U);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={};cpReg();
       bUpd=`${opt.base} atualizada: ${U.nIns.toLocaleString('pt-BR')} insumo(s) e ${U.nComp.toLocaleString('pt-BR')} composição(ões)${U.nNovos?', '+U.nNovos.toLocaleString('pt-BR')+' novos':''}${U.var!=null?'. Variação média dos insumos: '+P(U.var):''}. Nos orçamentos já feitos, use "Atualizar preços das composições" no Orçamento.`;
       bFiles=null;mark(opt.base+' atualizada')}catch(e){console.error(e);mark('Não consegui ler as planilhas: '+(e.message||e))}bBusy='';render()},
   baseUndo(b){confirm2(b,async()=>{await kvSet('base-'+b.dataset.b,null);mark('Voltando ao original…');location.reload()})}
@@ -3695,7 +3791,7 @@ function dkPack(oid){const o=dkLive('obras',oid);if(!o)return null;const recs={}
   const prof={},forn={};pid.forEach(k=>{const p=dkLive('prof',k);if(p)prof[k]={...dkClean(p),id:k}});recs.lanc.forEach(l=>{const f=l.fornId&&dkLive('forn',l.fornId);if(f)forn[l.fornId]={...dkClean(f),id:l.fornId}});
   [...(o.ctMat||[]),...((o.alm||{}).nf||[])].forEach(k=>{const f=k.fornId&&dkLive('forn',k.fornId);if(f)forn[k.fornId]={...dkClean(f),id:k.fornId}});
   const cl=o.clienteId&&dkLive('clientes',o.clienteId),em=o.empId&&dkLive('clientes',o.empId);
-  return {app:'AGX-ERP',v:1,salvoEm:new Date().toISOString(),obra:{...dkClean(o),id:oid},cliente:cl?{...dkClean(cl),id:o.clienteId}:null,empresa:em?{...dkClean(em),id:o.empId}:null,prof,forn,...recs}}
+  return {app:'AGX-ERP',v:1,salvoEm:new Date().toISOString(),obra:{...dkClean(o),id:oid},cliente:cl?{...dkClean(cl),id:o.clienteId}:null,empresa:em?{...dkClean(em),id:o.empId}:null,prof,forn,comps:cpPack(o,STORE.comps),...recs}}
 async function dkNewPath(nome){const base=dkName('Obra '+(nome||'sem nome')).slice(0,90)||'Obra';const used=new Set(Object.values(dkFile).map(p=>dkBase(p).toLowerCase()));
   for(let i=1;i<999;i++){const nm=base+(i>1?' ('+i+')':'')+'.agx';if(used.has(nm.toLowerCase()))continue;if(!(await DK.exists(dkFolder+'/'+nm)))return dkFolder+'/'+nm}return dkFolder+'/'+base+' '+uid()+'.agx'}
 async function dkWriteObra(oid){clearTimeout(dkTimer[oid]);delete dkTimer[oid];const P=dkPack(oid);if(!P)return;
@@ -3721,7 +3817,7 @@ function dkRemap(P){const map={};[P.obra.id,...OBC.flatMap(c=>(P[c]||[]).map(x=>
 function dkLoadPack(P,path){const t=Date.now();let dup=!!dkLive('obras',P.obra.id);if(dup)P=dkRemap(P);const oid=P.obra.id;
   STORE.obras[oid]={...P.obra,_t:t};dkFile[oid]=path;
   for(const c of [P.cliente,P.empresa])if(c&&c.id&&!dkLive('clientes',c.id))STORE.clientes[c.id]={...c,_t:t};
-  for(const c of ['prof','forn'])for(const[k,x]of Object.entries(P[c]||{}))if(!dkLive(c,k))STORE[c][k]={...x,_t:t};
+  for(const c of ['prof','forn','comps'])for(const[k,x]of Object.entries(P[c]||{}))if(!dkLive(c,k))STORE[c][k]={...x,_t:t};
   OBC.forEach(c=>(P[c]||[]).forEach(x=>{if(x&&x.id)STORE[c][x.id]={...x,obraId:oid,_t:t}}));return {oid,dup}}
 async function dkLoad(){
   try{const cad=JSON.parse((await DK.readCad())||'{}');for(const c of COLS)if(c!=='obras')STORE[c]=cad[c]||{}}catch(e){console.error(e)}
@@ -3826,6 +3922,7 @@ const to=setTimeout(()=>{if(!loaded){loaded=true;mark('Sem conexão com os dados
   try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}
   if(!dl&&!window.claude)dl={save:async({filename,data})=>saveFile(filename,data)};
   if(!db){clearTimeout(to);loaded=true;mark('Modo de teste: dados não são salvos');render();return}
+  db.collection('comps').onSnapshot(s=>{apply('comps',s);if(cpReg()&&loaded)soft()},()=>{});
   for(const col of ['obras','clientes','lanc','precos','config','forn','prof','ponto','proj','vis','rel','fotos'])db.collection(col).onSnapshot(s=>{clearTimeout(to);apply(col,s)},()=>{clearTimeout(to);if(!loaded){loaded=true;mark('Erro ao carregar dados');render()}});
 })();
 }
