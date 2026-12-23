@@ -71,7 +71,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 88</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 89</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -699,7 +699,7 @@ function vMat(){
     return `<div class="card" style="padding:10px 12px"><div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline"><h2 style="font-size:15px;font-family:Arial,Helvetica,sans-serif">${esc(s.n)} · ${esc(s.d)}</h2><span class="mut">${fq(s.q)} ${esc(s.u||'')} · ${esc(s.src)} · <b style="color:var(--ink)">${R(st)}</b></span></div>
     <div class="scroll"><table class="sheet" style="font-size:13px;margin-top:6px"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Tipo</th><th>Un</th><th class="r">Quantidade</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th></tr></thead><tbody>${its.map(x=>`<tr><td class="num">${esc(x.cod)}</td><td class="dsc">${esc(x.d)}</td><td>${TIPO[x.tp]}</td><td>${esc(x.u)}</td><td class="r">${fq(x.q)}${mtEmb(x)?`<div class="mut" style="font-size:12px;white-space:nowrap">${mtBuy(x,1)}</div>`:''}</td><td class="r">${mtPreco(o,x)}</td><td class="r">${f2(x.q*(x.p||0))}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="card empty">Monte o orçamento desta obra primeiro.</div>';
   return head+`<p class="mut" style="margin:-6px 0 0">Lista de insumos calculada pelas composições dos serviços do Orçamento: quantidade do serviço × coeficiente de cada insumo. Preços sem BDI (seu preço ou, se não tiver, o médio nacional).</p>
-  <p class="mut" style="margin:-6px 0 0"><b>Para mudar um preço</b>, digite o novo valor na lista: o orçamento desta obra é atualizado. No cimento, você pode digitar o preço por kg ou por saco de 50 kg. Apague o valor para voltar ao preço da base. O preço dos insumos vale para as outras obras quando você usar “Atualizar preços das composições” no Orçamento delas.</p>
+  <p class="mut" style="margin:-6px 0 0"><b>Para mudar um preço</b>, digite o novo valor na lista e confirme: o orçamento desta obra é atualizado. No cimento, você pode digitar o preço por kg ou por saco de 50 kg. Apague o valor para voltar ao preço da base. O preço dos insumos vale para as outras obras quando você usar “Atualizar preços das composições” no Orçamento delas.</p>
   <div class="kpis">${K('Materiais',R(T.mat))}${K('Mão de obra',R(T.mo))}${K('Equipamentos',R(T.eq))}${T.sv?K('Serviços sem composição',R(T.sv)):''}${K('Custo direto pelos insumos',R(T.all),'Orçamento: '+R(D.c.custo))}${K('Insumos diferentes',D.L.length,D.miss?D.miss+' sem preço':'')}</div>
   <div class="row"><div class="btns"><button data-act="mView" data-v="cons"${mView==='cons'?' class="pri"':''}>Lista consolidada</button><button data-act="mView" data-v="serv"${mView==='serv'?' class="pri"':''}>Por serviço</button><button data-act="mView" data-v="abc"${mView==='abc'?' class="pri"':''}>Curva ABC de serviços</button></div>
   <label style="flex:0 1 200px">Tipo<select data-mf="tipo"><option value="">Todos</option>${Object.entries(TIPO).map(([k,v])=>`<option value="${k}"${mTipo===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -2288,6 +2288,38 @@ Object.assign(NA,{medDsE(){const o=S.obras[cur],m=medList(o)[0];if(!m)return;m.d
   pgPer(b){const v=b.dataset.v,h=today(),d=new Date();pgP.fim=h;pgP.ini=v==='tudo'?'':v==='mes'?mIni():v==='quin'?h.slice(0,8)+(+h.slice(8)>15?'16':'01'):ds(addD(d,-((d.getDay()+6)%7)));pgOpen=null;render()},
   pgLan(){eqV='ponto';pObra=cur;pProf='';pIni=pgP.ini;pFim=pgP.fim;location.hash='#equipe'},
   meReal(b){confirm2(b,()=>{const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(!m)return;const D=meCalc(o,meSel,m),k=Object.fromEntries(D.it.map(s=>[s.key,s]));let n=0;(o.rows||[]).forEach((r,i)=>{const s=r.l==3&&k[rk(r,i)];if(s){r.real=r2(clamp(s.pc*100));n++}});if(n)save('obras',cur);render();mark(n?'% realizado de '+n+' serviço'+(n>1?'s':'')+' atualizado':'Esta empreitada não está ligada aos serviços do orçamento')})}});
+
+/* ---------- CONFIRMAR ALTERAÇÃO DE PREÇO (EM TODO O SISTEMA) ---------- */
+// Enquanto o usuário digita, nada é gravado. Ao sair do campo ou teclar Enter, o sistema pergunta. Campo que estava vazio ou zerado grava direto.
+const PCB=/^(p|p[hdsqm]|pEmb|moPu|valor|diaria|alim|transp|comb|pedagio|outros|hora|kmv|frete|fixo|vm2|taxas|salario|vt|va|base|pVal|valorEmp)$/;
+const pcEh=el=>{const d=el&&el.tagName==='INPUT'&&app.contains(el)&&!el.readOnly?el.dataset:null;return !!d&&(d.pk!=null||d.mtp!=null||(d.i!=null&&(d.f==='mat'||d.f==='mo'))||(d.ri!=null&&d.g==='p')||d.ctf==='valor'||(d.b!=null&&d.bt==='n'&&PCB.test(d.b.split('.').pop().split('|').pop())))};
+const pcIni=el=>{el._pv=el.value;el._pn=num(el.value)||(d=>d.pk!=null||d.b!=null||d.ctf?num(el.placeholder):0)(el.dataset);const d=el.dataset,r=d.i!=null&&S.obras[cur]?(S.obras[cur].rows||[])[+d.i]:null;el._pg=!!el._pn||!!(r&&r.comp)};// serviço com composição pergunta mesmo quando está zerado
+const pcSel=el=>'input'+['pk','mtp','em','i','f','ri','j','g','ctf','b'].filter(k=>el.dataset[k]!=null).map(k=>`[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('');
+function pcNome(el){const d=el.dataset,o=S.obras[cur],al=el.getAttribute('aria-label')||'',lb=(el.closest('label')?.firstChild?.textContent||'').trim(),td=el.closest('td'),th=td&&td.closest('table')?.tHead?.rows[0]?.cells[td.cellIndex]?.textContent.trim();let nm='',f=lb||al||th||'Preço';
+  if(d.mtp!=null){const i=al.indexOf(' – ');nm=al.slice(i+3);f=al.slice(0,i)}
+  else if(d.pk!=null){const k=d.pk.slice(1),v=COMP&&(d.pk[0]==='i'?COMP.i[k]:COMP.c[k]);nm=v?v[0]:k;f='Preço unitário'+(v&&v[1]?' por '+v[1]:'')}
+  else if(d.ri!=null){const r=o&&o.rows[+d.ri];nm=r&&r.ins&&r.ins[+d.j]?r.ins[+d.j].d:'';f='Preço do insumo'}
+  else if(d.i!=null){const r=o&&o.rows[+d.i];nm=r?r.d:'';f=d.f==='mat'?'Material unitário':'Mão de obra unitária'}
+  else if(d.b!=null){const doc=bindDoc(el),x=doc&&gp(doc,d.b.split('|')[2].split('.').slice(0,-1));if(x)nm=x.d||x.desc||x.nome||x.funcao||'';if(!nm&&x&&x.itId&&o&&o.alm)nm=((o.alm.it||[]).find(z=>z.id===x.itId)||{}).d||'';if(!nm&&doc&&x!==doc)nm=doc.nome||''}
+  return [String(nm||'').toUpperCase(),f]}
+let pcEl=null,pcV='';
+function pcPergunta(el){pcEl=el;pcV=el.value;const d0=document.getElementById('pcD')||(()=>{const d=document.createElement('dialog');d.id='pcD';d.setAttribute('aria-labelledby','pcT');d.style.cssText='border:1px solid var(--line);border-radius:14px;padding:20px;max-width:min(440px,92vw);width:440px;background:var(--card);color:var(--ink)';document.body.appendChild(d);
+    d.addEventListener('cancel',e=>{e.preventDefault();pcFim(false)});d.addEventListener('click',e=>{const b=e.target.closest('[data-pc]');if(b)pcFim(b.dataset.pc==='1')});return d})();
+  const [nm,f]=pcNome(el),a=el._pn,vz=!pcV.trim(),v=num(pcV),df=!vz&&a?(v-a)/a:0;
+  d0.innerHTML=`<h2 id="pcT" style="font-size:19px;margin:0 0 10px">Alterar o preço?</h2>${nm?`<p style="margin:0 0 4px;font-size:14px">${esc(nm.length>140?nm.slice(0,140)+'…':nm)}</p>`:''}<p class="mut" style="margin:0 0 12px">${esc(f)}</p>
+  <p style="margin:0 0 16px;font-size:18px"><span class="mut" style="font-size:16px">${R(a)}</span> → <b>${vz?(el.dataset.pk!=null||el.dataset.mtp!=null?'preço da base':'vazio'):(v&&Math.abs(v)<.1||Math.abs(v-a)<.01?'R$ '+v.toLocaleString('pt-BR',{maximumFractionDigits:6}):R(v))}</b>${df?` <span class="${df>0?'neg':'pos'}" style="font-size:14px">${df>0?'subiu':'baixou'} ${P(Math.abs(df))}</span>`:''}</p>
+  <div class="btns" style="justify-content:flex-end"><button type="button" data-pc="0">Cancelar</button><button type="button" class="pri" data-pc="1">Confirmar</button></div>`;
+  if(!d0.open)d0.showModal();d0.querySelector('[data-pc="1"]').focus()}
+function pcFim(ok){const d0=document.getElementById('pcD');let el=pcEl;pcEl=null;if(!el)return;if(!el.isConnected){const n=app.querySelector(pcSel(el));if(n){pcIni(n)}el=n}
+  if(d0&&d0.open)d0.close();if(!el){mark('O preço não foi alterado: tente de novo');return}
+  if(!ok){el.value=el._pv;mark('Preço mantido');return}
+  el.value=pcV;el._pcOk=1;try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}finally{delete el._pcOk}
+  if(el.isConnected)pcIni(el);if(el.dataset.mtp==null)mark('Preço alterado')}
+document.addEventListener('focusin',e=>{if(pcEh(e.target)&&e.target!==pcEl)pcIni(e.target)},true);
+document.addEventListener('input',e=>{const el=e.target;if(el._pcOk||!pcEh(el))return;if(el._pv==null){const v=el.value;el.value=el.defaultValue;pcIni(el);el.value=v}if(el._pg)e.stopPropagation()},true);
+document.addEventListener('change',e=>{const el=e.target;if(el._pcOk||!pcEh(el)||el._pv==null)return;if(!el._pg){setTimeout(()=>{if(el.isConnected)pcIni(el)},0);return}
+  e.stopPropagation();if(el.value.trim()===String(el._pv).trim()||(el.value.trim()&&el._pv.trim()&&num(el.value)===num(el._pv))){el.value=el._pv;return}
+  const v=num(el.value);if(el.value.trim()&&(v<0||!/\d/.test(el.value))){el.value=el._pv;mark('Preço inválido');return}pcPergunta(el)},true);
 
 /* ---------- ALUGUEL DE EQUIPAMENTOS, VEÍCULOS, FERRAMENTAS E MÁQUINAS ---------- */
 // o.loc = aluguéis da obra. Locadora = fornecedor com loc:true e tabela de preços em eqp. Contas a pagar: S.lanc com locRef.
@@ -3957,7 +3989,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 88 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 89 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},

@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 88): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 89): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -181,3 +181,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 
 - **Materiais › Comprar:** o cimento aparece em **sacos de 50 kg** (kg ÷ 50, arredondado para cima). Argamassa e cal em sacos de 20 kg, fio e cabo em rolos de 100 m e tubo de PVC em barras de 6 m. Também no PDF e no Excel.
 - **Materiais › Preço:** o preço de todos os itens pode ser alterado na própria lista, por unidade ou por embalagem, e o orçamento da obra é atualizado.
+
+## Novidades da versão 89
+
+- **Confirmar alteração de preço:** ao mudar um preço em qualquer tela (Orçamento, Materiais, Composições, Fornecedores, Aluguel, Almoxarifado, Levantamento, Gestão, mão de obra e custos), o sistema mostra o valor antigo, o novo e a diferença, e só grava depois de **Confirmar**. Preço digitado em campo vazio ou zerado grava direto.
