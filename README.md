@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 76): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 77): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -111,3 +111,13 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Mover obra de sistema:** em Obras › Editar, ou em Gestão de obra. Vai tudo da obra, e os cadastros usados nela são copiados.
 - Cada botão mostra quantas obras o sistema tem e quantos contratos precisam de renovação.
 - As obras que já existiam continuam no sistema AGX. A sincronização, a cópia de segurança (.json) e a pasta dos arquivos .agx guardam os três sistemas juntos (campo `amb` de cada registro).
+
+## Novidades da versão 77
+
+- **Almoxarifado** (menu novo), separado por obra e por sistema:
+  - **Finalizar o orçamento** (no fim da aba Orçamento) manda para o almoxarifado todos os materiais das composições, com as quantidades. Também dá para trazer do levantamento de quantitativos ou cadastrar à mão. Se o orçamento mudar, o sistema avisa e atualiza sem perder compras e envios.
+  - **Compras e notas:** itens, quantidades e preços, com foto, PDF ou XML da nota. O XML da NF-e preenche número, fornecedor e itens. Exporta uma nota ou todas as notas da obra em PDF e lança a compra no Financeiro.
+  - **Envios à obra:** dão baixa no saldo e geram o romaneio para assinar. Se o fornecedor entregou direto na obra, a baixa é automática.
+  - **Ferramentas, EPI e outros**, com patrimônio ou nº do CA, quantidade, o que está com cada profissional e o que está disponível.
+  - **Entrega ao profissional:** lista de conferência das ferramentas e EPIs que ele leva, termo de entrega e responsabilidade em PDF, assinatura na tela e registro de devolução, perda ou dano.
+- **PDFs:** o endereço comprido da obra não sai mais cortado, e o título "Acumulado" não quebra mais no boletim de medição.
