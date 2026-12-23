@@ -71,7 +71,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 82</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 83</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -342,7 +342,7 @@ function vObras(){
   let tv=0,te=0,tg=0,tl=0;const cnt={};l.forEach(([,o])=>{cnt[stOf(o)]=(cnt[stOf(o)]||0)+1});l.forEach(([,o])=>{const c=calc(o);if(stOf(o)!=='Cancelada')tv+=c.venda;te+=c.exV;tg+=c.gasto;tl+=c.lucroAp});
   return `<div class="top"><h1>Obras</h1><div class="btns"><button data-act="backup">Fazer backup (Excel)</button><button class="pri" data-act="novaObra">Nova obra</button></div></div>
   ${l.length?`<div class="kpis"><div class="kpi"><p>Obras</p><strong>${l.length}</strong><small>${ST.filter(x=>cnt[x]).map(x=>cnt[x]+' '+x.toLowerCase()).join(' · ')}</small></div><div class="kpi"><p>Carteira (venda, sem canceladas)</p><strong>${R(tv)}</strong></div><div class="kpi"><p>Executado</p><strong>${R(te)}</strong></div><div class="kpi"><p>Custo real</p><strong>${R(tg)}</strong></div><div class="kpi"><p>Lucro apropriado</p><strong class="${tl<0?'neg':'pos'}">${R(tl)}</strong></div></div>`:''}
-  ${form}${l.length?`<div class="grid">${cards}</div>`:(showForm.obra?'':noObra())}${showForm.obra?'':exCard()}`;
+  ${form}${exTopo()?exCard():''}${l.length?`<div class="grid">${cards}</div>`:(showForm.obra?'':noObra())}${showForm.obra||exTopo()?'':exCard()}`;
 }
 
 /* ---------- CLIENTES ---------- */
@@ -3396,6 +3396,8 @@ app.addEventListener('change',e=>{const el=e.target,d=el.dataset;
 const exId=()=>Object.values(S.obras).find(o=>o.ex)?.id||null;
 let exSeq=0;const exU=p=>'ex'+p+uid()+(exSeq++).toString(36);
 const exTxt=()=>AMB==='ter'?'uma construtora fictícia executa a obra e a AGX faz a gestão':AMB==='cli'?'um cliente fictício é o dono da obra e a AGX faz a gestão':'a AGX executa a obra para um cliente fictício';
+// Em Terceiros e Clientes, enquanto não há obra exemplo, o cartão fica no começo da tela de Obras
+const exTopo=()=>!showForm.obra&&AMB!=='agx'&&!exId();
 function exCard(){const id=exId();return `<div class="card" style="border-style:dashed"><h2 style="font-size:18px;margin-bottom:6px">Obra exemplo para apresentar o sistema</h2>
   <p class="mut" style="margin:0 0 10px">${id?`A obra exemplo está em ${esc(ambNm(AMB))}. Enquanto ela existir, os valores dela somam no Painel, no Financeiro e no Contábil deste sistema. Apague quando terminar de apresentar.`:`Cria em ${esc(ambNm(AMB))} uma casa em andamento com todos os módulos preenchidos: ${exTxt()}. Os nomes, os valores e as datas são fictícios. Depois dá para apagar tudo com um botão.`}</p>
   <div class="btns">${id?`<button class="pri" data-act="exAbrir">Abrir a obra exemplo</button><button data-act="exCriar" data-id="re">Refazer do zero, com as datas de hoje</button><button data-act="exApagar" data-id="ex">Apagar a obra exemplo</button>`:'<button class="pri" data-act="exCriar">Criar a obra exemplo</button>'}</div></div>`}
@@ -3740,7 +3742,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 82 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 83 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
