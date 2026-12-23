@@ -71,7 +71,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 87</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 88</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -601,8 +601,8 @@ async function pdfTab(b,o,tit,sub,head,body,cs,nome){if(!dl){mark('Download indi
 function fisPdf(b){const o=S.obras[cur];if(!o)return;const c=calc(o),k=c.kv,rr={halign:'right'},f=(n,d,t,w,p,e)=>[n,d,f2(t),P(w),P(p),P(e),f2(t*e),f2(t*(1-e))];
   const L=(o.rows||[]).map((r,i)=>({b:r.l<3?1:0,c:f(c.n[i],String(r.d||'').toUpperCase(),c.t[i]*k,c.custo?c.t[i]/c.custo:0,c.t[i]?c.pv[i]/c.t[i]:0,c.t[i]?c.ex[i]/c.t[i]:0)}));L.push({b:2,c:['','TOTAL DA OBRA',f2(c.venda),'100%',P(c.fisP),P(c.fis),f2(c.exV),f2(c.venda-c.exV)]});
   pdfTab(b,o,'FÍSICO-FINANCEIRO DA OBRA','Posição em '+dbr(today()),['ITEM','SERVIÇO','VALOR (R$)','PESO','% PREVISTO','% REALIZADO','EXECUTADO (R$)','SALDO (R$)'],L,{0:{cellWidth:14},2:{cellWidth:32,...rr},3:{cellWidth:20,...rr},4:{cellWidth:24,...rr},5:{cellWidth:25,...rr},6:{cellWidth:32,...rr},7:{cellWidth:32,...rr}},'Fisico financeiro')}
-function matPdf(b){const o=S.obras[cur];if(!o||!COMP)return;const rr={halign:'right'},M=matData(o).L.filter(x=>mTipo?x.tp===mTipo:x.tp==='mat'),L=M.map(x=>({c:[x.cod,x.d,x.u,fq(x.q),x.p==null?'—':f2(x.p),f2(x.t)]}));if(!L.length){mark('Nenhum material nesta obra');return}L.push({b:2,c:['','TOTAL','','','',f2(M.reduce((a,x)=>a+x.t,0))]});
-  pdfTab(b,o,mTipo&&mTipo!=='mat'?'LISTA DE INSUMOS DA OBRA':'LISTA DE MATERIAIS DA OBRA','Emitida em '+dbr(today())+' · preços sem BDI',['CÓDIGO','INSUMO','UN','QUANTIDADE','PREÇO UNIT. (R$)','TOTAL (R$)'],L,{0:{cellWidth:20},2:{cellWidth:16},3:{cellWidth:28,...rr},4:{cellWidth:32,...rr},5:{cellWidth:34,...rr}},'Materiais')}
+function matPdf(b){const o=S.obras[cur];if(!o||!COMP)return;const rr={halign:'right'},M=matData(o).L.filter(x=>mTipo?x.tp===mTipo:x.tp==='mat'),bu=x=>{const m=mtEmb(x);return m?lvBuyTxt(m.q,m.n)+' de '+m.n.replace(/^\S+\s*/,''):'—'},pe=x=>{const m=mtEmb(x);return x.p==null?'—':f2(x.p)+(m?'\n'+f2(x.p*m.e)+' / '+m.w:'')},L=M.map(x=>({c:[x.cod,x.d,x.u,fq(x.q),bu(x),pe(x),f2(x.t)]}));if(!L.length){mark('Nenhum material nesta obra');return}L.push({b:2,c:['','TOTAL','','','','',f2(M.reduce((a,x)=>a+x.t,0))]});
+  pdfTab(b,o,mTipo&&mTipo!=='mat'?'LISTA DE INSUMOS DA OBRA':'LISTA DE MATERIAIS DA OBRA','Emitida em '+dbr(today())+' · preços sem BDI',['CÓDIGO','INSUMO','UN','QUANTIDADE','COMPRAR','PREÇO UNIT. (R$)','TOTAL (R$)'],L,{0:{cellWidth:20},2:{cellWidth:14},3:{cellWidth:25,...rr},4:{cellWidth:36,...rr},5:{cellWidth:30,...rr},6:{cellWidth:30,...rr}},'Materiais')}
 function patchFis(){
   const o=S.obras[cur];if(!o)return;const c=calc(o),k=c.kv,rows=o.rows||[];
   rows.forEach((r,i)=>{const q=s=>app.querySelector(`[data-${s}="${i}"]`),set=(s,v)=>{const e=q(s);if(e)e.textContent=v};
@@ -659,6 +659,32 @@ function matData(o){
   return {serv,L,tot,miss:L.filter(x=>x.p==null).length,c};
 }
 const fq=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:v<10?4:2});
+// Sacos, rolos ou barras a comprar (cimento: kg ÷ 50 kg do saco)
+const mtEmb=x=>{const [e,n]=x.tp==='mat'?lvEmb(x.d,lvU(x.u)):[null,''];return e?{e,n,w:embW(n),q:lvBuyQ(x.q,e)}:null};
+const mtBuy=(x,sv)=>{const m=mtEmb(x);if(!m)return '';if(sv)return `<b>${fq(x.q/m.e)}</b> ${esc(m.w)}${x.q/m.e>1?'s':''}`;return `<b>${lvBuyTxt(m.q,m.n)}</b><div class="mut" style="font-size:12px">de ${esc(m.n.replace(/^\S+\s*/,''))}${x.p?' · '+R(m.q*m.e*x.p):''}</div>`};
+// Preço alterável em todos os itens. Os calculados em outra tela (produção, empreitada por itens, visitas) só mostram o valor.
+function mtFixo(o,k){if(k==='dsl')return 'Calculado nas visitas e deslocamento';if(/^emp\d+$/.test(k)){const x=((o.mob||{}).emp||[])[+k.slice(3)];if(x&&(x.porServ||(x.it||[]).length))return 'Soma dos serviços: altere na empreitada, no Orçamento'}return ''}
+function mtPreco(o,x){const fx=mtFixo(o,x.key),m=mtEmb(x);if(fx)return `<span title="${fx}">${f2(x.p)}</span><div class="mut" style="font-size:11px;white-space:normal;max-width:130px;margin-left:auto">${fx}</div>`;
+  const ba=x.key[0]==='i'&&PR(x.key)!=null&&NP(x.key.slice(1))!=null&&Math.abs(PR(x.key)-NP(x.key.slice(1)))>.004?`<div class="mut" style="font-size:11px">base ${f2(NP(x.key.slice(1)))}</div>`:'',I=(em,v,l)=>`<input data-mtp="${esc(x.key)}" data-em="${em}" inputmode="decimal" style="width:96px;text-align:right" value="${esc(v)}" placeholder="0,00" aria-label="${esc(l+' – '+x.d)}">`;
+  const L=(c,t)=>`<div style="display:flex;gap:5px;align-items:center;justify-content:flex-end;margin:2px 0">${c}<span class="mut" style="font-size:12px;width:34px;text-align:left">${t}</span></div>`;
+  return L(I(1,x.p==null?'':inp(+(+x.p).toFixed(4)),'Preço por '+(x.u||'un')),'/'+esc(lvU(x.u)||'un'))+(m?L(I(m.e,x.p==null?'':inp(r2(x.p*m.e)),'Preço por '+m.w),'/'+esc(m.w)):'')+ba}
+function mtMuda(o,k,em,txt){const vz=String(txt).trim()==='',v=vz?null:num(txt)/em;if(!vz&&!(v>=0)){mark('Preço inválido');return false}
+  if(mtFixo(o,k))return false;
+  if(/^[ic]/.test(k)){if(!COMP)return false;const c=k.slice(1),rs=(o.rows||[]).filter(r=>r.l==3&&ckOf(r)&&COMP.c[ckOf(r)]),cu=r=>{const s=unitCost(0,ckOf(r),new Set());return [r2(s.mat+s.eq),r2(s.mo)]};memo={};const a=rs.map(cu),pv=vz?null:+v.toFixed(6);
+    if(k[0]==='i'&&cpPreco(c,pv)){}else if(vz){if(S.precos[k])del('precos',k)}else{S.precos[k]={id:k,v:pv};save('precos',k)}
+    memo={};let n=0;rs.forEach((r,i)=>{const b=cu(r);if(b[0]!==a[i][0]||b[1]!==a[i][1]||Math.abs((+r.mat||0)-b[0])>.004&&rs.length&&mtTem(r,k)){r.mat=b[0];r.mo=b[1];n++}});save('obras',o.id);mark(vz?'Voltou ao preço da base':'Preço alterado'+(n?': '+n+' serviço'+(n>1?'s':'')+' do orçamento atualizado'+(n>1?'s':''):''));return true}
+  if(vz){mark('Informe o preço');return false}
+  let m;if(m=k.match(/^o(\d+)-(\d+)$/)){const r=o.rows[+m[1]],x=r&&(r.ins||[])[+m[2]];if(!x)return false;x.p=+v.toFixed(6);const s=ownCalc(r);r.mat=s.m;r.mo=s.mo}
+  else if(m=k.match(/^s(\d+)$/)){const r=o.rows[+m[1]];if(!r)return false;
+    if(r.locId){const x=(o.loc||[]).find(z=>z.id===r.locId);if(!x)return false;x[r.locE?'fr':'p']=r2(v);locRows(o);if(x.cp)locPagar(o,x)}
+    else{const mt=matO(o,r),t=puO(o,r);if(moRow(o,r)||!t||!(+r.mo))r.mat=r2(v-(moRow(o,r)||!t?0:+r.mo||0));else{r.mat=r2(v*mt/t);r.mo=r2(v-r.mat)}if(!t)r.mo=moRow(o,r)?r.mo:0}}
+  else if(m=k.match(/^eq(\d+)$/)){const x=o.mob.eq[+m[1]],aj=(+x.alim||0)+(+x.transp||0);if(v<aj){mark('A diária não pode ser menor que a alimentação e o transporte: '+R(aj));return false}x.diaria=r2(v-aj)}
+  else if(m=k.match(/^emp(\d+)$/)){o.mob.emp[+m[1]].valor=r2(v)}
+  else return false;
+  save('obras',o.id);mark('Preço alterado no orçamento');return true}
+const mtTem=(r,k)=>{let t=false;explode(ckOf(r),1,key=>{if(key===k)t=true});return t};
+app.addEventListener('change',e=>{const el=e.target;if(el.dataset.mtp==null)return;const o=S.obras[cur];if(!o)return;mtMuda(o,el.dataset.mtp,+el.dataset.em||1,el.value);
+  setTimeout(()=>{const a=document.activeElement,s=a&&a.dataset&&a.dataset.mtp!=null?`[data-mtp="${CSS.escape(a.dataset.mtp)}"][data-em="${a.dataset.em}"]`:'';const id=a&&a.dataset&&a.dataset.mf==='q';render();const n=s?app.querySelector(s):id?app.querySelector('[data-mf="q"]'):null;if(n){n.focus();if(n.select)n.select()}},0)});
 function vMat(){
   ensureCur();const o=S.obras[cur];if(!o)return `<div class="top"><h1>Materiais da obra</h1></div>`+noObra();
   const head=`<div class="top"><h1>Materiais da obra</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div>`;
@@ -668,11 +694,12 @@ function vMat(){
   let body='';
   if(mView==='abc')body=abcServ(o);
   else if(mView==='cons'){let ac=0;const L=D.L.filter(ok);
-    body=`<div class="card" style="padding:8px 12px"><div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Tipo</th><th>Un</th><th class="r">Quantidade</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th><th class="r">% acum. · classe ABC</th><th>Serviços</th></tr></thead><tbody>${L.map(x=>{ac+=x.t;return `<tr><td class="num">${esc(x.cod)}</td><td class="dsc">${esc(x.d)}</td><td>${TIPO[x.tp]}</td><td>${esc(x.u)}</td><td class="r">${fq(x.q)}</td><td class="r">${x.p==null?'<span class="neg">sem preço</span>':f2(x.p)}</td><td class="r">${f2(x.t)}</td><td class="r">${T.all?P(ac/T.all)+' · '+abcCls((ac-x.t)/T.all+1e-12):'—'}</td><td class="mut">${esc([...x.sv].join(', '))}</td></tr>`}).join('')||`<tr><td colspan="9" class="empty">Nenhum insumo encontrado.</td></tr>`}</tbody></table></div></div>`}
+    body=`<div class="card" style="padding:8px 12px"><div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Tipo</th><th>Un</th><th class="r">Quantidade</th><th class="r">Comprar</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th><th class="r">% acum. · classe ABC</th><th>Serviços</th></tr></thead><tbody>${L.map(x=>{ac+=x.t;return `<tr><td class="num">${esc(x.cod)}</td><td class="dsc">${esc(x.d)}</td><td>${TIPO[x.tp]}</td><td>${esc(x.u)}</td><td class="r">${fq(x.q)}</td><td class="r" style="white-space:nowrap">${mtBuy(x)||'<span class="mut">—</span>'}</td><td class="r">${mtPreco(o,x)}</td><td class="r">${f2(x.t)}</td><td class="r">${T.all?P(ac/T.all)+' · '+abcCls((ac-x.t)/T.all+1e-12):'—'}</td><td class="mut" style="font-size:12px"><div style="min-width:110px;max-height:56px;overflow:auto">${esc([...x.sv].join(', '))}</div></td></tr>`}).join('')||`<tr><td colspan="10" class="empty">Nenhum insumo encontrado.</td></tr>`}</tbody></table></div></div>`}
   else body=D.serv.map(s=>{const its=s.its.filter(ok);if(!its.length&&(mTipo||mq.trim()))return '';const st=its.reduce((a,x)=>a+x.q*(x.p||0),0);
     return `<div class="card" style="padding:10px 12px"><div style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:baseline"><h2 style="font-size:15px;font-family:Arial,Helvetica,sans-serif">${esc(s.n)} · ${esc(s.d)}</h2><span class="mut">${fq(s.q)} ${esc(s.u||'')} · ${esc(s.src)} · <b style="color:var(--ink)">${R(st)}</b></span></div>
-    <div class="scroll"><table class="sheet" style="font-size:13px;margin-top:6px"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Tipo</th><th>Un</th><th class="r">Quantidade</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th></tr></thead><tbody>${its.map(x=>`<tr><td class="num">${esc(x.cod)}</td><td class="dsc">${esc(x.d)}</td><td>${TIPO[x.tp]}</td><td>${esc(x.u)}</td><td class="r">${fq(x.q)}</td><td class="r">${x.p==null?'<span class="neg">sem preço</span>':f2(x.p)}</td><td class="r">${f2(x.q*(x.p||0))}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="card empty">Monte o orçamento desta obra primeiro.</div>';
+    <div class="scroll"><table class="sheet" style="font-size:13px;margin-top:6px"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Tipo</th><th>Un</th><th class="r">Quantidade</th><th class="r">Preço unit. (R$)</th><th class="r">Total (R$)</th></tr></thead><tbody>${its.map(x=>`<tr><td class="num">${esc(x.cod)}</td><td class="dsc">${esc(x.d)}</td><td>${TIPO[x.tp]}</td><td>${esc(x.u)}</td><td class="r">${fq(x.q)}${mtEmb(x)?`<div class="mut" style="font-size:12px;white-space:nowrap">${mtBuy(x,1)}</div>`:''}</td><td class="r">${mtPreco(o,x)}</td><td class="r">${f2(x.q*(x.p||0))}</td></tr>`).join('')}</tbody></table></div></div>`}).join('')||'<div class="card empty">Monte o orçamento desta obra primeiro.</div>';
   return head+`<p class="mut" style="margin:-6px 0 0">Lista de insumos calculada pelas composições dos serviços do Orçamento: quantidade do serviço × coeficiente de cada insumo. Preços sem BDI (seu preço ou, se não tiver, o médio nacional).</p>
+  <p class="mut" style="margin:-6px 0 0"><b>Para mudar um preço</b>, digite o novo valor na lista: o orçamento desta obra é atualizado. No cimento, você pode digitar o preço por kg ou por saco de 50 kg. Apague o valor para voltar ao preço da base. O preço dos insumos vale para as outras obras quando você usar “Atualizar preços das composições” no Orçamento delas.</p>
   <div class="kpis">${K('Materiais',R(T.mat))}${K('Mão de obra',R(T.mo))}${K('Equipamentos',R(T.eq))}${T.sv?K('Serviços sem composição',R(T.sv)):''}${K('Custo direto pelos insumos',R(T.all),'Orçamento: '+R(D.c.custo))}${K('Insumos diferentes',D.L.length,D.miss?D.miss+' sem preço':'')}</div>
   <div class="row"><div class="btns"><button data-act="mView" data-v="cons"${mView==='cons'?' class="pri"':''}>Lista consolidada</button><button data-act="mView" data-v="serv"${mView==='serv'?' class="pri"':''}>Por serviço</button><button data-act="mView" data-v="abc"${mView==='abc'?' class="pri"':''}>Curva ABC de serviços</button></div>
   <label style="flex:0 1 200px">Tipo<select data-mf="tipo"><option value="">Todos</option>${Object.entries(TIPO).map(([k,v])=>`<option value="${k}"${mTipo===k?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -1183,9 +1210,9 @@ async function matXls(b){
   const o=S.obras[cur];if(!o||!COMP)return;if(!dl){mark('Download indisponível nesta visualização');return}
   const t=b.textContent;b.textContent='Gerando…';
   try{const wb=await xlsBook(marca(o)),D=matData(o);let ac=0;
-    const c1=D.L.map(x=>{ac+=x.t;return {cod:x.cod,d:x.d,tp:TIPO[x.tp],u:x.u,q:+x.q.toFixed(4),p:x.p==null?'':+x.p,t:+x.t.toFixed(2),ac:D.tot.all?+(ac/D.tot.all*100).toFixed(2):'',sv:[...x.sv].join(', ')}});
+    const c1=D.L.map(x=>{ac+=x.t;return {cod:x.cod,d:x.d,tp:TIPO[x.tp],u:x.u,q:+x.q.toFixed(4),p:x.p==null?'':+x.p,t:+x.t.toFixed(2),ac:D.tot.all?+(ac/D.tot.all*100).toFixed(2):'',sv:[...x.sv].join(', '),em:(mtEmb(x)||{}).e||'',eu:(mtEmb(x)||{}).n||'',by:(mtEmb(x)||{}).q??''}});
     const T1=5+c1.length;
-    xlsSheet(wb,'Lista consolidada','Materiais da obra – '+(o.nome||''),[{h:'Código',k:'cod',w:10},{h:'Insumo',k:'d',w:62,wrap:true},{h:'Tipo',k:'tp',w:14},{h:'Un',k:'u',w:7},{h:'Quantidade',k:'q',w:13,f:'num'},{h:'Preço unit. (R$)',k:'p',w:15,f:'money'},{h:'Total (R$)',k:'t',w:16,f:'money',fx:rn=>`E${rn}*F${rn}`},{h:'% acumulado',k:'ac',w:11,f:'num2',fx:rn=>`IF($G$${T1}=0,0,SUM($G$5:G${rn})/$G$${T1}*100)`},{h:'Serviços',k:'sv',w:18}],c1,{sub:'Preços sem BDI  ·  altere quantidade ou preço e os totais são recalculados',total:{d:'TOTAL',t:'=SUM({t})'}});
+    xlsSheet(wb,'Lista consolidada','Materiais da obra – '+(o.nome||''),[{h:'Código',k:'cod',w:10},{h:'Insumo',k:'d',w:62,wrap:true},{h:'Tipo',k:'tp',w:14},{h:'Un',k:'u',w:7},{h:'Quantidade',k:'q',w:13,f:'num'},{h:'Preço unit. (R$)',k:'p',w:15,f:'money'},{h:'Total (R$)',k:'t',w:16,f:'money',fx:rn=>`E${rn}*F${rn}`},{h:'% acumulado',k:'ac',w:11,f:'num2',fx:rn=>`IF($G$${T1}=0,0,SUM($G$5:G${rn})/$G$${T1}*100)`},{h:'Serviços',k:'sv',w:18},{h:'Qtd. por embalagem',k:'em',w:11,f:'num'},{h:'Embalagem',k:'eu',w:14},{h:'Comprar (embalagens)',k:'by',w:13,f:'int',fx:rn=>`IF(N(J${rn})>0,ROUNDUP(E${rn}/J${rn},0),"")`}],c1,{sub:'Preços sem BDI  ·  altere quantidade ou preço e os totais são recalculados',total:{d:'TOTAL',t:'=SUM({t})'}});
     const c2=[];D.serv.forEach(s=>{const hr=5+c2.length,n=s.its.length;c2.push({n:s.n,d:s.d+'  ('+fq(s.q)+' '+(s.u||'')+')',st:'l2',t:+s.its.reduce((a,x)=>a+x.q*(x.p||0),0).toFixed(2),_f:{t:n?`SUM(H${hr+1}:H${hr+n})`:'0'}});s.its.forEach(x=>{const rn=5+c2.length;c2.push({n:'',cod:x.cod,d:x.d,tp:TIPO[x.tp],u:x.u,q:+x.q.toFixed(4),p:x.p==null?'':+x.p,t:+(x.q*(x.p||0)).toFixed(2),_f:{t:`F${rn}*G${rn}`}})})});
     xlsSheet(wb,'Por serviço','Materiais por serviço – '+(o.nome||''),[{h:'Item',k:'n',w:8},{h:'Código',k:'cod',w:10},{h:'Insumo',k:'d',w:62,wrap:true},{h:'Tipo',k:'tp',w:14},{h:'Un',k:'u',w:7},{h:'Quantidade',k:'q',w:13,f:'num'},{h:'Preço unit. (R$)',k:'p',w:15,f:'money'},{h:'Total (R$)',k:'t',w:16,f:'money'}],c2,{sub:'Preços sem BDI',style:r=>r.st||null,total:{d:'TOTAL',t:'=SUMIFS({t},{n},"<>")'}});
     await xlsSave(wb,('Materiais '+String(o.nome||'obra')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _.-]/g,'').trim()+'.xlsx');mark('Lista de materiais salva');
@@ -3262,7 +3289,7 @@ const embW=u=>String(u||'').trim().split(/\s+/)[0]||'embalagem';
 const lvBuyQ=(q,emb)=>(+emb||0)>0?Math.ceil(q/(+emb)-1e-9):null;
 // Embalagem de compra mais comum, para já mostrar quantos sacos, rolos ou barras comprar
 function lvEmb(d,u){d=norm(d);u=String(u||'').toLowerCase();
-  if(u==='kg'){if(/cimento portland/.test(d))return [50,'saco 50 kg'];if(/argamassa/.test(d))return [20,'saco 20 kg'];if(/cal hidratada/.test(d))return [20,'saco 20 kg']}
+  if(u==='kg'){if(/cimento portland|^cimento\b(?!.*(branco|queimado|cola|asfalt))/.test(d))return [50,'saco 50 kg'];if(/argamassa/.test(d))return [20,'saco 20 kg'];if(/cal hidratada/.test(d))return [20,'saco 20 kg']}
   if(u==='m'){if(/^(fio|cabo)\b/.test(d))return [100,'rolo 100 m'];if(/^tubo\b.*pvc/.test(d))return [6,'barra 6 m']}
   return [null,'']}
 const lvU=u=>UM[u]||String(u||'').toLowerCase();
@@ -3930,7 +3957,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 87 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 88 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
