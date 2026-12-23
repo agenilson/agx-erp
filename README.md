@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 75): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 76): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -104,3 +104,10 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 
 - **Gestão de obra:** ao abrir, escolha quem executa a obra e paga a equipe: *Minha empresa (AGX)*, *Gestão para cliente* ou *Gestão para terceiros*. Contracheques, recibos e contratos da equipe saem no nome escolhido (com a logo, no caso da empresa terceira).
 - **Contracheques:** quem trabalhou para pagadores diferentes no período recebe um contracheque separado de cada um.
+
+## Novidades da versão 76
+
+- **Três sistemas em um:** botões *AGX*, *Terceiros* e *Clientes* no topo. As telas são as mesmas, mas obras, clientes, equipe, fornecedores, financeiro, bancos, projetos e relatórios são separados. Os preços, os parâmetros e os dados da sua empresa valem para os três.
+- **Mover obra de sistema:** em Obras › Editar, ou em Gestão de obra. Vai tudo da obra, e os cadastros usados nela são copiados.
+- Cada botão mostra quantas obras o sistema tem e quantos contratos precisam de renovação.
+- As obras que já existiam continuam no sistema AGX. A sincronização, a cópia de segurança (.json) e a pasta dos arquivos .agx guardam os três sistemas juntos (campo `amb` de cada registro).

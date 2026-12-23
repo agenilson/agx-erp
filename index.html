@@ -43,15 +43,23 @@ nav a:hover{background:var(--sub)}
 #navT{position:fixed;top:12px;left:calc(var(--nw) - 52px);z-index:31;width:40px;min-height:40px;padding:0;font-size:18px;line-height:1;transition:left .2s;background:var(--card)}
 body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navoff #navT{left:12px}
 @media (max-width:760px){body{padding-left:0}.hd{padding-left:64px}nav{box-shadow:0 10px 40px rgba(10,26,58,.25)}}
-@media print{nav,#navT{display:none}body{padding-left:0}}
+#amb{--ac:#1F6BFF;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-top:3px solid var(--ac);background:var(--bg)}
+body[data-amb=ter] #amb{--ac:#B45309}body[data-amb=cli] #amb{--ac:#0D7A48}
+#amb .ambl,#amb .ambd{font-size:13px;color:var(--mut)}
+#amb button{display:inline-flex;gap:8px;align-items:baseline;min-height:40px;padding:8px 14px;position:relative}
+#amb button small{font-size:12px;opacity:.8}#amb button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+#amb button i{font:700 11px/18px Inter,sans-serif;min-width:18px;padding:0 4px;text-align:center;border-radius:99px;background:#B42318;color:#fff;align-self:center}
+@media (max-width:760px){#amb .ambl,#amb .ambd,#amb button small{display:none}#amb button{flex:1 1 0;justify-content:center;padding:8px 6px}}
+@media print{#amb,nav,#navT{display:none}body{padding-left:0}}
 </style>
 <header>
 <div class="hd">
 <svg width="36" height="36" viewBox="0 0 64 64" aria-hidden="true"><path d="M4 60 L26 4 H38 L60 60 H48 L32 19 L16 60 Z" style="fill:var(--hdink)"/><path d="M1 47 L59 19 L63 27 L5 55 Z" fill="#4D8BFF" style="stroke:var(--hd)" stroke-width="3" paint-order="stroke"/></svg>
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 75</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 76</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
+<div id="amb" role="group" aria-label="Escolher o sistema"></div>
 <nav aria-label="Módulos">
 <a href="#arquivo">Arquivo</a><a href="#dashboard">Dashboard</a><a href="#painel">Painel</a><a href="#obras">Obras</a><a href="#clientes">Clientes</a><a href="#orcamento">Orçamento</a><a href="#gestao">Gestão de obra</a><a href="#materiais">Materiais</a><a href="#composicoes">Composições</a><a href="#bdi">Formação do BDI</a><a href="#fornecedores">Fornecedores</a><a href="#equipe">Equipe</a><a href="#projetos">Projetos e visitas</a><a href="#financeiro">Financeiro</a><a href="#contabil">Contábil</a><a href="#fisico">Físico-financeiro</a><a href="#medicao">Medição</a><a href="#relatorios">Relatórios</a><a href="#cronograma">Cronograma</a><a href="#contrato">Contrato</a>
 </nav>
@@ -192,7 +200,60 @@ const dbr=s=>s&&/^\d{4}-\d\d-\d\d$/.test(s)?s.split('-').reverse().join('/'):'';
 const clamp=v=>Math.max(0,Math.min(100,+v||0));
 const byName=o=>Object.entries(o).sort((a,b)=>String(a[1].nome||'').localeCompare(String(b[1].nome||''),'pt-BR'));
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-cur=ls.get('agx-obra');
+/* ---------- TRÊS SISTEMAS EM UM: AGX, TERCEIROS E CLIENTES ---------- */
+// Cada registro guarda em "amb" o sistema a que pertence (sem "amb" = AGX). Preços e dados da empresa valem para os três.
+const AMBS=[['agx','AGX','Obras da minha empresa'],['ter','Terceiros','Obras de outras empresas que eu administro'],['cli','Clientes','Obras de clientes que eu administro']];
+const ambNm=v=>(AMBS.find(a=>a[0]===v)||AMBS[0])[1];
+const AMB=(v=>AMBS.some(a=>a[0]===v)?v:'agx')(ls.get('agx-amb')),OBK='agx-obra'+(AMB==='agx'?'':'-'+AMB);
+const AMBSEP=['obras','clientes','lanc','forn','prof','ponto','proj','vis','rel','fotos'],AMBCFG=['bancos'];
+const FORA={};// registros dos outros dois sistemas, só para contagem, avisos e para não misturar códigos
+const ambCfg=(id,a)=>AMBCFG.includes(id)&&a!=='agx'?id+'@'+a:id;
+const ambPath=(col,id)=>col+'/'+(col==='config'?ambCfg(id,AMB):id);
+// Código do registro neste sistema, ou null quando ele é de outro sistema
+function ambId(col,id,d){if(col==='config'){const [k,a]=String(id).split('@');return AMBCFG.includes(k)?((a||'agx')===AMB?k:null):id}return !AMBSEP.includes(col)||(d.amb||'agx')===AMB?id:null}
+const ambSnap=(col,d,a=AMB)=>{if(AMBSEP.includes(col)){if(a==='agx')delete d.amb;else d.amb=a}return d};
+// Regras de cada sistema para as obras
+function ambObra(o){if(!o)return;if(AMB==='ter'){o.gTer=true;if(o.moCli==null)o.moCli=false}else if(AMB==='cli'&&o.moCli==null&&!o.empId)o.moCli=true}
+async function ambGravar(){for(let i=0;i<40&&dirty.size;i++){for(const k of [...dirty]){const [c,...r]=k.split('/'),id=r.join('/');clearTimeout(timers[c+id]);if(!busy[k])await flush(c,id)}if(dirty.size)await new Promise(r=>setTimeout(r,100))}
+  if(dirty.size)return false;
+  if(window.agxDesk)await dkFlush();else if(standalone){clearTimeout(lsT);try{localStorage.setItem(LSK,JSON.stringify(STORE))}catch(e){return false}}
+  return true}
+let ambIndo=false;
+async function ambTroca(v,oid,hash){if(ambIndo||(v===AMB&&!oid))return;
+  if(showForm.obra||showForm.cli||showForm.prof){mark('Salve ou cancele o cadastro aberto antes de trocar de sistema');return}
+  if(document.activeElement&&app.contains(document.activeElement))document.activeElement.blur();
+  ambIndo=true;mark('Abrindo '+ambNm(v)+'…');
+  if(!(await ambGravar())){ambIndo=false;mark('Ainda há dados sem salvar: tente de novo');return}
+  ls.set('agx-amb',v);if(ls.get('agx-amb')!==v){ambIndo=false;mark('Este navegador não deixa guardar a escolha do sistema');return}
+  if(oid)ls.set('agx-obra'+(v==='agx'?'':'-'+v),oid);if(hash)history.replaceState(null,'',hash);location.reload()}
+// Leva a obra, com tudo o que é dela, para outro sistema. Cadastros usados na obra são copiados.
+async function ambMover(oid,alvo){const o0=S.obras[oid];if(!o0||alvo===AMB||ambIndo||!db)return;ambIndo=true;mark('Movendo a obra para '+ambNm(alvo)+'…');
+  try{if(!(await ambGravar()))throw new Error('sem salvar');
+    const cols=['lanc','ponto','vis','rel','fotos'],P={o:o0};cols.forEach(c=>P[c]=Object.values(S[c]).filter(x=>x&&x.obraId===oid));let s=JSON.stringify(P);
+    const nov=[];for(const c of ['clientes','prof','forn'])for(const[k,x]of Object.entries(S[c])){if(!s.includes('"'+k+'"'))continue;
+      const q=Object.entries(FORA[c]||{}).find(([i,y])=>(y.amb||'agx')===alvo&&(y._orig===k||i===x._orig||(x._orig&&y._orig===x._orig)));let nk=q&&q[0];
+      if(!nk){nk=uid()+Math.random().toString(36).slice(2,4);nov.push([c,nk,{...JSON.parse(JSON.stringify(x)),id:nk,_orig:x._orig||k}])}
+      s=s.split('"'+k+'"').join('"'+nk+'"')}
+    const N=JSON.parse(s),o=N.o;
+    if(alvo==='ter'){o.gTer=true;o.moCli=false;if(!o.empId&&o.empAnt)o.empId=o.empAnt;o.tipo='gestao'}
+    else if(alvo==='cli'){if(o.empId)o.empAnt=o.empId;o.empId='';delete o.gTer;o.moCli=true;if(!o.tipo)o.tipo='gestao'}
+    N.lanc.forEach(x=>{if(x.conta)x.conta=''});
+    const put=(c,id,d)=>db.doc(c+'/'+id).set(ambSnap(c,d,alvo));
+    for(const[c,k,x]of nov)await put(c,k,x);for(const c of cols)for(const x of N[c])await put(c,x.id,x);await put('obras',oid,o);
+    cols.forEach(c=>P[c].forEach(x=>delete S[c][x.id]));delete S.obras[oid];
+    ambIndo=false;showForm.obra=false;edit.obra=null;await ambTroca(alvo,oid,'#obras')}
+  catch(e){console.error(e);ambIndo=false;mark('Não foi possível mover a obra: tente de novo')}}
+// Arquivo de obra: se algum código já é usado em outro sistema, cria um novo para não misturar
+const ambFora=(col,id)=>!!(FORA[col]&&FORA[col][id]);
+function ambImport(P){let s=JSON.stringify(P);const f=(c,k)=>{if(!k||S[c][k]||!ambFora(c,k))return;const q=Object.entries(S[c]).find(([,y])=>y._orig===k),nk=q?q[0]:uid()+Math.random().toString(36).slice(2,4);s=s.split('"'+k+'"').join('"'+nk+'"')};
+  [P.cliente,P.empresa].forEach(c=>c&&f('clientes',c.id));for(const c of ['prof','forn'])Object.keys(P[c]||{}).forEach(k=>f(c,k));return JSON.parse(s)}
+function ambMvBt(o){const L=AMBS.filter(a=>a[0]!==AMB);return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px"><p style="margin:0 0 8px;font-size:14px"><b>Mover esta obra para outro sistema</b> <span class="mut">Vai tudo da obra: orçamento, contratos, diárias, medições, financeiro, relatórios e fotos. Os cadastros usados nela são copiados.</span></p><div class="btns">${L.map(([v,n])=>`<button type="button" data-act="ambMv" data-v="${v}" data-id="${esc(o.id+'|'+v)}">Mover para ${n}</button>`).join('')}</div></div>`}
+function ambSug(o){const m=gModo(o),v=m==='1'?'ter':m==='0'?'cli':'';return v?`<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span style="font-size:14px">Esta obra é de gestão para ${v==='ter'?'terceiros':'cliente'}. Você pode deixar ela separada no sistema <b>${ambNm(v)}</b>.</span><button data-act="ambMv" data-v="${v}" data-id="${esc(o.id+'|'+v)}">Mover para ${ambNm(v)}</button></div>`:''}
+function ambBar(){const el=document.getElementById('amb');if(!el)return;document.body.dataset.amb=AMB;document.title='AGX ERP'+(AMB==='agx'?'':' · '+ambNm(AMB));
+  const info=a=>{const O=Object.values(a===AMB?S.obras:FORA.obras||{}).filter(o=>a===AMB||(o.amb||'agx')===a);return {n:O.length,al:O.reduce((t,o)=>t+(/Conclu|Cancel/i.test(stOf(o))?0:ctLines(o).filter(L=>{const v=ctVig(o,L).st;return v==='venc'||v==='avisar'}).length),0)}};
+  el.innerHTML=`<span class="ambl">Sistema</span>${AMBS.map(([v,n,d])=>{const i=info(v);return `<button data-amb="${v}" aria-pressed="${v===AMB}" title="${d}"><b>${n}</b><small>${i.n} obra${i.n===1?'':'s'}</small>${i.al?`<i title="${i.al} contrato(s) para renovar" aria-label="${i.al} contratos para renovar">${i.al}</i>`:''}</button>`}).join('')}<span class="ambd">${AMBS.find(a=>a[0]===AMB)[2]}</span>`}
+document.getElementById('amb').addEventListener('click',e=>{const b=e.target.closest('[data-amb]');if(b)ambTroca(b.dataset.amb)});
+cur=ls.get(OBK);
 
 function calc(o,orig){
   if(o&&o.mob&&(o.mob.emp||[]).some(x=>x.porServ||(x.it||[]).length))empSync(o);
@@ -215,7 +276,7 @@ function calc(o,orig){
   return {desc,kv,vendaB,descV:vendaB-venda,eq,dsl,moComp,moSub,matSub,mm:empMM(o),adiC,supC,n,t,tm,to,cMat,cMo,eMo,gMo,ex,pv,custo,exC,pvC,venda,exV,pvV,bdi,imp,gasto,receb,lucroOrc,lucroAp,lucroReal,idc,idp,eac,lucroProj:venda*(1-imp)-eac,fis:custo?exC/custo:0,fisP:custo?pvC/custo:0,mOrc:venda?lucroOrc/venda:NaN,mAp:exV?lucroAp/exV:NaN,mReal:exV&&gasto?lucroReal/exV:NaN};
 }
 
-function save(col,id){
+function save(col,id){if(col==='obras'&&AMB!=='agx')ambObra(S.obras[id]);
   const k=col+'/'+id;dirty.add(k);ver[k]=(ver[k]||0)+1;clearTimeout(timers[col+id]);
   timers[col+id]=setTimeout(()=>flush(col,id),700);mark('Salvando…');
 }
@@ -223,7 +284,7 @@ async function flush(col,id){
   const k=col+'/'+id;if(!db){dirty.delete(k);mark('Sem salvar nesta visualização');return}
   if(busy[k]){timers[col+id]=setTimeout(()=>flush(col,id),400);return}
   busy[k]=true;const v=ver[k];
-  try{const d=S[col][id];if(d){const snap=JSON.parse(JSON.stringify(d));await db.doc(k).set(snap);lastW[k]=stable(snap);lastT[k]=Date.now()}else await db.doc(k).delete();mark('Salvo')}
+  try{const d=S[col][id];if(d){const snap=ambSnap(col,JSON.parse(JSON.stringify(d)));await db.doc(ambPath(col,id)).set(snap);lastW[k]=stable(snap);lastT[k]=Date.now()}else await db.doc(ambPath(col,id)).delete();mark('Salvo')}
   catch(e){mark(e&&/not_granted|permission|not_writer/i.test(String(e.code||e.message))?'Somente leitura':'Erro ao salvar. Tente de novo.')}
   finally{busy[k]=false;if(ver[k]===v)dirty.delete(k)}
 }
@@ -243,12 +304,12 @@ function vObras(){
   const form=showForm.obra?`<form class="card" data-form="obra"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar obra':'Nova obra'}</h2>
   <div class="row"><label>Nome da obra<input name="nome" required value="${esc(e?.nome)}"></label>
   <label>Cliente<select name="clienteId"><option value="">Sem cliente</option>${cl.map(([id,c])=>`<option value="${esc(id)}"${e?.clienteId===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
-  <label>Documentos em nome de<select name="empId"><option value="">Minha empresa</option>${parcs().map(([id,c])=>`<option value="${esc(id)}"${(e?e.empId:newEmp)===id?' selected':''}>${esc(c.nome)} (gestão para terceiros)</option>`).join('')}</select></label>
+  <label>Documentos em nome de<select name="empId"><option value="">${AMB==='ter'?'Escolha a empresa…':'Minha empresa'}</option>${parcs().map(([id,c])=>`<option value="${esc(id)}"${(e?e.empId:newEmp)===id?' selected':''}>${esc(c.nome)} (gestão para terceiros)</option>`).join('')}</select></label>
   <label>Endereço<input name="endereco" value="${esc(e?.endereco)}"></label></div>
   <div class="row" style="margin-top:10px"><label>Início<input type="date" name="inicio" value="${esc(e?.inicio)}"></label><label>Término previsto<input type="date" name="fim" value="${esc(e?.fim)}"></label>
-  <label>Situação<select name="status">${ST.map(s=>`<option${(e?stOf(e):ST[0])===s?' selected':''}>${s}</option>`).join('')}</select></label><label>Tipo de contrato<select name="tipo">${[['','Obra completa (execução)'],['gestao','Somente administração e gestão'],['levant','Somente levantamento de material']].map(([v,t])=>`<option value="${v}"${(e?.tipo||'')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
+  <label>Situação<select name="status">${ST.map(s=>`<option${(e?stOf(e):ST[0])===s?' selected':''}>${s}</option>`).join('')}</select></label><label>Tipo de contrato<select name="tipo">${[['','Obra completa (execução)'],['gestao','Somente administração e gestão'],['levant','Somente levantamento de material']].map(([v,t])=>`<option value="${v}"${(e?e.tipo||'':AMB==='agx'?'':'gestao')===v?' selected':''}>${t}</option>`).join('')}</select></label></div>
   <div class="row" style="margin-top:10px"><label>Data da paralisação ou cancelamento<input type="date" name="dataSt" value="${esc(e?.dataSt)}"></label><label style="flex:2 1 260px">Motivo (se paralisada ou cancelada)<input name="motivo" value="${esc(e?.motivo)}" placeholder="Ex.: aguardando liberação da prefeitura"></label></div>
-  <div class="btns" style="margin-top:14px"><button class="pri">${e?'Salvar':'Criar obra'}</button><button type="button" data-act="cancelObra">Cancelar</button></div></form>`:'';
+  <div class="btns" style="margin-top:14px"><button class="pri">${e?'Salvar':'Criar obra'}</button><button type="button" data-act="cancelObra">Cancelar</button></div>${e?ambMvBt(e):''}</form>`:'';
   const cards=l.map(([id,o])=>{const c=calc(o),cli=S.clientes[o.clienteId];return `<article class="card" style="display:flex;flex-direction:column;gap:10px">
    <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><h2 style="font-size:19px">${esc(o.nome)}</h2><p class="mut" style="margin:4px 0 0">${esc(cli?.nome||'Sem cliente')}${o.fim?' · término '+dbr(o.fim):''}</p>${marca(o)?`<span class="chip" style="margin-top:6px">Gestão para ${esc(marca(o).nome)}</span>`:o.tipo==='gestao'?'<span class="chip" style="margin-top:6px">Gestão e administração</span>':o.tipo==='levant'?'<span class="chip" style="margin-top:6px">Levantamento de material</span>':''}</div><select data-st="${esc(id)}" aria-label="Situação da obra" class="chip" style="width:auto;height:32px;border:0;font-size:13px;font-weight:600;${STC[stOf(o)]}">${ST.map(x=>`<option${stOf(o)===x?' selected':''}>${x}</option>`).join('')}</select></div>
    ${/Paralisada|Cancelada/.test(stOf(o))?`<p style="margin:0;font-size:13px;${STC[stOf(o)]};padding:8px 10px;border-radius:8px">${esc(stOf(o))}${o.dataSt?' em '+dbr(o.dataSt):''}${o.motivo?': '+esc(o.motivo):''}</p>`:''}
@@ -267,7 +328,7 @@ app.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.gemp){const o=S.obras[cur];if(!o)return;o.empId=t.value;o.gTer=true;o.tipo='gestao';save('obras',cur);render();mark(t.value?'Os documentos desta obra saem em nome de '+S.clientes[t.value].nome:'Escolha a empresa');return}
   if(t.name==='tipoCt'&&t.form){const d=t.form.querySelector('#parcD');if(d)d.open=t.value==='parc';return}
   if(t.id==='logoF'&&t.files[0]){const f=t.form,fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/im.width,240/im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round((im.width||300)*k));c.height=Math.max(1,Math.round((im.height||100)*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/png');f.elements.logo.value=u;f.querySelector('#logoV').innerHTML=`<img src="${u}" alt="Logo" style="height:60px;max-width:220px;object-fit:contain;background:#fff;border-radius:6px;padding:4px">`};im.onerror=()=>mark('Não consegui ler esta imagem: use PNG ou JPG');im.src=fr.result};fr.readAsDataURL(t.files[0]);t.value=''}});
-function vClientes(){const tpc=edit.cli?(S.clientes[edit.cli]||{}).tipoCt:newTp;
+function vClientes(){const tpc=edit.cli?(S.clientes[edit.cli]||{}).tipoCt:newTp||(AMB==='ter'?'parc':AMB==='cli'?'gestao':'');
   const l=byName(S.clientes),e=edit.cli?S.clientes[edit.cli]:null;
   const form=showForm.cli?`<form class="card" data-form="cli"><h2 style="font-size:18px;margin-bottom:12px">${e?'Editar cliente':'Novo cliente'}</h2>
   <div class="row"><label>Nome ou razão social<input name="nome" required value="${esc(e?.nome)}"></label><label>CPF / CNPJ<input name="doc" value="${esc(e?.doc)}"></label></div>
@@ -1816,7 +1877,7 @@ const ccUse=(id,v)=>{ccSel=id;eqV='cc';if(location.hash==='#equipe')render();els
 Object.assign(NA,{
   ccVer(b){ccSel=ccSel===b.dataset.id?null:b.dataset.id;render();if(ccSel)app.querySelector('.paper')?.scrollIntoView({block:'start',behavior:'smooth'})},
   ccPdf(b){ccPdf(b,ccData().filter(g=>g.id===b.dataset.id||g.pid===b.dataset.id))},ccAll(b){ccPdf(b,ccData().filter(g=>g.bruto>0))},
-  ccObra(b){pObra=b.dataset.id;pProf='';ccUse(null,1)},ccQuem(){cur=pObra;ls.set('agx-obra',cur);location.hash='#gestao';scrollTo(0,0)},
+  ccObra(b){pObra=b.dataset.id;pProf='';ccUse(null,1)},ccQuem(){cur=pObra;ls.set(OBK,cur);location.hash='#gestao';scrollTo(0,0)},
   ccGo(b){pProf=b.dataset.id;pObra='';ccUse(pProf,1)},
   ccMed(){const o=S.obras[cur],x=((o.mob||{}).emp||[]).find(z=>z.id===meSel),m=meList(o,meSel).find(z=>z.id===meMed);if(!x||!m)return;if(!m.data){mark('Informe a data da medição');return}pIni=pFim=m.data;pObra=cur;pProf=ccPid(x);ccUse(pProf||'n:'+norm(x.nome||'Produção'),1)},
 });
@@ -2065,7 +2126,7 @@ Object.assign(NA,{
     const id=m.lancId&&S.lanc[m.lancId]?m.lancId:uid();S.lanc[id]={...(S.lanc[id]||{}),id,data:m.data||today(),obraId:cur,tipo:'despesa',cat:'Mão de obra',desc:'Medição nº '+D.num+' – empreitada '+(x.nome||S.prof[x.profId]?.nome||'')+(x.desc?' ('+x.desc+')':''),valor:r2(D.liq),status:'pago',empRef:cur+':'+meSel,profId:x.profId||''};
     save('lanc',id);if(m.lancId!==id){m.lancId=id;save('obras',cur)}render();mark('Pagamento de '+R(D.liq)+' lançado no Financeiro')},
   mePdf(b){mePdf(b)},
-  meGo(b){meSel=b.dataset.id;meMed=null;medTipo='emp';if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}if(location.hash==='#medicao')render();else location.hash='#medicao'},
+  meGo(b){meSel=b.dataset.id;meMed=null;medTipo='emp';if(b.dataset.obra){cur=b.dataset.obra;ls.set(OBK,cur)}if(location.hash==='#medicao')render();else location.hash='#medicao'},
 });
 
 
@@ -2353,7 +2414,7 @@ Object.assign(NA,{
     const id=uid(),e=Ln.t==='e',m=isMens(Ln);S.prof[id]={id,nome:n,funcao:x.funcao||'',tipo:e?PTIPO[x.porServ?3:1]:m?PTIPO[2]:PTIPO[0],...(e||m?{}:{diaria:+x.diaria||0,alim:+x.alim||0,transp:+x.transp||0})};x.profId=id;save('prof',id);save('obras',cur);render();app.querySelector(`[data-b="prof|${CSS.escape(id)}|doc"]`)?.focus();mark(n+' no cadastro: preencha CPF e endereço')},
   ctItAdd(){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;const x=Ln.x;x.it=x.it||[];x.it.push(x.it.length||x.porServ||!(+x.valor)?{id:uid(),d:'',u:'m²',q:null,p:null}:{id:uid(),d:x.desc||'',u:'vb',q:1,p:+x.valor});save('obras',cur);render()},
   ctItRm(b){const o=S.obras[cur],Ln=ctLines(o).find(z=>z.key===ctSel);if(!Ln)return;Ln.x.it.splice(+b.dataset.i,1);save('obras',cur);render()},
-  ctGo(b){ctV='obra';ctSel=b.dataset.k;if(b.dataset.obra){cur=b.dataset.obra;ls.set('agx-obra',cur)}eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe'},
+  ctGo(b){ctV='obra';ctSel=b.dataset.k;if(b.dataset.obra){cur=b.dataset.obra;ls.set(OBK,cur)}eqV='ctr';if(location.hash==='#equipe')render();else location.hash='#equipe'},
 });
 app.addEventListener('change',e=>{if(e.target.dataset.ctsel){ctSel=e.target.value;render()}
   // salário mudou na tela do contrato: atualiza o custo por dia do mensalista na obra
@@ -2716,7 +2777,7 @@ async function arqSave(b,como){const o=S.obras[b.dataset.id||cur];if(!o)return;c
     else{if(!dl){mark('Download indisponível nesta visualização');b.textContent=t;return}await dl.save({filename:nm,data:blob});mark('PDF da obra baixado: '+nm)}}
   catch(e){console.error(e);mark('Não foi possível salvar o PDF')}b.textContent=t;if(tab==='arquivo')render()}
 async function arqLoad(buf,h){let J=null;try{J=arqRead(buf)}catch(e){J=null}if(!J){mark('Este arquivo não é um PDF de obra salvo pelo ERP AGX');return}arqOpen=J;arqOpen._h=h||null;location.hash='#arquivo';render();mark('Arquivo lido: escolha como abrir')}
-function arqImport(J,copia){let P=JSON.parse(JSON.stringify(J));delete P._h;const oid=P.obra.id;
+function arqImport(J,copia){let P=JSON.parse(JSON.stringify(J));delete P._h;P=ambImport(P);const oid=P.obra.id;if(ambFora('obras',oid))copia=true;
   if(copia){const map={};[oid,...P.lanc.map(x=>x.id),...P.ponto.map(x=>x.id),...P.vis.map(x=>x.id),...P.rel.map(x=>x.id),...P.fotos.map(x=>x.id)].forEach(k=>{if(k)map[k]=uid()+Math.random().toString(36).slice(2,4)});
     let s=JSON.stringify(P);for(const[k,v]of Object.entries(map))s=s.split('"'+k+'"').join('"'+v+'"');P=JSON.parse(s);P.obra.nome=(P.obra.nome||'Obra')+' (cópia)'}
   else{for(const col of ['lanc','ponto','vis','rel','fotos'])for(const[k,x]of Object.entries(S[col]||{}))if(x&&x.obraId===oid)del(col,k)}
@@ -2726,6 +2787,7 @@ function arqImport(J,copia){let P=JSON.parse(JSON.stringify(J));delete P._h;cons
   for(const col of ['lanc','ponto','vis','rel','fotos'])(P[col]||[]).forEach(x=>{if(x&&x.id){S[col]=S[col]||{};S[col][x.id]=x;save(col,x.id)}});
   return id}
 Object.assign(NA,{
+  ambMv(b){confirm2(b,()=>ambMover(b.dataset.id.split('|')[0],b.dataset.v))},
   modGo(){eqV='ctr';ctV='mod';if(location.hash==='#equipe')render();else location.hash='#equipe';scrollTo(0,0)},
   gNova(b){newTp=b.dataset.v;showForm.cli=true;edit.cli=null;location.hash='#clientes';render();scrollTo(0,0)},
   editCliG(b){showForm.cli=true;edit.cli=b.dataset.id;location.hash='#clientes';render();scrollTo(0,0)},
@@ -2740,8 +2802,8 @@ Object.assign(NA,{
   arqSalvar(b){arqSave(b,false)},arqSalvarComo(b){arqSave(b,true)},
   async arqAbrir(){if(window.showOpenFilePicker){try{const [h]=await window.showOpenFilePicker({types:[{description:'PDF da obra',accept:{'application/pdf':['.pdf'],'application/json':['.json']}}]});const f=await h.getFile();arqLoad(await f.arrayBuffer(),h);return}catch(e){if(e&&e.name==='AbortError')return}}const i=app.querySelector('#arqF');if(i){i.value='';i.click()}},
   arqCancel(){arqOpen=null;render()},
-  arqImp(b){if(!arqOpen)return;const h=arqOpen._h,cp=b.dataset.v==='copia',id=arqImport(arqOpen,cp);if(h&&!cp)arqH[id]=h;arqOpen=null;cur=id;try{ls.set('agx-obra',cur)}catch(e){}mark(cp?'Obra aberta como cópia':'Obra aberta: pode editar normalmente');location.hash='#orcamento';render()},
-  arqEdit(b){cur=b.dataset.id;try{ls.set('agx-obra',cur)}catch(e){}location.hash='#orcamento';render()}
+  arqImp(b){if(!arqOpen)return;const h=arqOpen._h,cp=b.dataset.v==='copia',id=arqImport(arqOpen,cp);if(h&&!cp)arqH[id]=h;arqOpen=null;cur=id;try{ls.set(OBK,cur)}catch(e){}mark(cp?'Obra aberta como cópia':'Obra aberta: pode editar normalmente');location.hash='#orcamento';render()},
+  arqEdit(b){cur=b.dataset.id;try{ls.set(OBK,cur)}catch(e){}location.hash='#orcamento';render()}
 });
 app.addEventListener('change',e=>{const el=e.target;if(el.id==='arqF'&&el.files&&el.files[0]){el.files[0].arrayBuffer().then(buf=>arqLoad(buf,null))}});
 app.addEventListener('input',e=>{const el=e.target;if(el.dataset.an!=null){arqNome[el.dataset.an]=el.value.trim()}});
@@ -2829,10 +2891,10 @@ const temTer=o=>!!(o&&(o.empId||o.gTer));
 // Gestão para cliente (dono da obra) ou para terceiros (outra empresa que executa a obra)
 const gModo=o=>!o?'':temTer(o)?'1':moCli(o)?'0':'2';
 function gQuem(o){const t=temTer(o),md=gModo(o),bt=(v,ic,h,d)=>`<button data-act="gTer" data-v="${v}"${o?` aria-pressed="${v===md}"`:''}${v===md?' class="pri"':''} style="flex:1 1 240px;min-height:68px;height:auto;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 14px;white-space:normal"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 28px">${ICO[ic]}</svg><span><b>${h}</b><br><small style="font-weight:400">${d}</small></span></button>`,mk=marca(o);
-  return `<div class="card"><h2 style="font-size:18px;margin-bottom:8px">${o?'Quem executa esta obra e paga a equipe?':'Para quem é a gestão?'}</h2><div class="btns">${o?bt('2','emp','Minha empresa ('+esc(EMP().fantasia||'AGX')+')','A sua empresa executa a obra e paga a equipe'):''}${bt('0','cli','Gestão para cliente','O dono da obra contrata você')}${bt('1','emp','Gestão para terceiros','Outra empresa executa a obra e contrata você')}</div>
+  return `<div class="card">${AMB!=='agx'?`<h2 style="font-size:18px;margin-bottom:4px">${AMB==='ter'?'Gestão para terceiros':'Gestão para cliente'}</h2><p class="mut" style="margin:0">${AMB==='ter'?'Outra empresa executa a obra e contrata você. Os documentos da obra saem em nome dela.':'O dono da obra contrata você. Os contratos da equipe saem em nome dele.'}</p>`:`<h2 style="font-size:18px;margin-bottom:8px">${o?'Quem executa esta obra e paga a equipe?':'Para quem é a gestão?'}</h2><div class="btns">${o?bt('2','emp','Minha empresa ('+esc(EMP().fantasia||'AGX')+')','A sua empresa executa a obra e paga a equipe'):''}${bt('0','cli','Gestão para cliente','O dono da obra contrata você')}${bt('1','emp','Gestão para terceiros','Outra empresa executa a obra e contrata você')}</div>`}
   ${o&&t?`<div class="row" style="margin-top:12px"><label style="flex:1 1 300px">Empresa que executa a obra<select data-gemp="1"><option value="">Escolha a empresa…</option>${parcs().map(([id,c])=>`<option value="${esc(id)}"${o.empId===id?' selected':''}>${esc(c.nome)}</option>`).join('')}</select></label><button data-act="gNova" data-v="parc">+ Cadastrar empresa</button>${mk?`<button data-act="editCliG" data-id="${esc(o.empId)}">Dados e logo da empresa</button>`:''}</div>${mk?mkAviso(o):''}`:''}
-  ${o?gNome(o):''}
-  <div class="btns" style="margin-top:12px"><button data-act="gNova" data-v="gestao">+ Nova gestão para cliente</button><button data-act="gNova" data-v="parc">+ Nova gestão para terceiros</button>${mk?`<button data-act="gObra" data-id="${esc(o.empId)}">+ Outra obra desta empresa</button>`:''}</div></div>`}
+  ${o?gNome(o):''}${o&&AMB==='agx'?ambSug(o):''}
+  <div class="btns" style="margin-top:12px">${AMB!=='ter'?'<button data-act="gNova" data-v="gestao">+ Nova gestão para cliente</button>':''}${AMB!=='cli'?'<button data-act="gNova" data-v="parc">+ Nova gestão para terceiros</button>':''}${mk?`<button data-act="gObra" data-id="${esc(o.empId)}">+ Outra obra desta empresa</button>`:''}</div></div>`}
 // Em nome de quem saem os papéis da equipe, conforme a opção escolhida
 function gNome(o){if(temTer(o)&&!marca(o))return '<p style="margin:12px 0 0;color:var(--warn);font-size:14px">Escolha a empresa acima para os contracheques, recibos e contratos saírem em nome dela.</p>';
   if(moCli(o)&&!S.clientes[o.clienteId])return '<p style="margin:12px 0 0;color:var(--warn);font-size:14px">Vincule o cliente a esta obra (Obras › Editar) para os contracheques e recibos saírem em nome dele.</p>';
@@ -3055,7 +3117,7 @@ const V={arquivo:vArq,gestao:vGest,obras:vObras,clientes:vClientes,orcamento:vOr
 function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'painel';if(nt!==tab){preview=false;pickRow=null}tab=nt;
-  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));ctBadge();app.classList.toggle('wide',tab==='orcamento'||(tab==='equipe'&&eqV==='quad')||tab==='contabil'||tab==='dashboard');
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+tab));ctBadge();ambBar();app.classList.toggle('wide',tab==='orcamento'||(tab==='equipe'&&eqV==='quad')||tab==='contabil'||tab==='dashboard');
   const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();if(tab==='medicao')patchMed();
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
@@ -3076,7 +3138,7 @@ const A={
   novaObra(){newEmp='';showForm.obra=true;edit.obra=null;render()},goNova(){newEmp='';location.hash='#obras';showForm.obra=true;edit.obra=null;render()},cancelObra(){showForm.obra=false;edit.obra=null;render()},
   editObra(b){showForm.obra=true;edit.obra=b.dataset.id;render();scrollTo(0,0)},
   delObra(b){confirm2(b,()=>{const id=b.dataset.id;for(const[k,x]of Object.entries(S.lanc))if(x.obraId===id)del('lanc',k);del('obras',id);render()})},
-  goto(b){cur=b.dataset.id;ls.set('agx-obra',cur);if(location.hash==='#'+b.dataset.tab)render();else location.hash='#'+b.dataset.tab},
+  goto(b){cur=b.dataset.id;ls.set(OBK,cur);if(location.hash==='#'+b.dataset.tab)render();else location.hash='#'+b.dataset.tab},
   novoCli(){newTp='';showForm.cli=true;edit.cli=null;render()},cancelCli(){showForm.cli=false;edit.cli=null;render()},
   editCli(b){showForm.cli=true;edit.cli=b.dataset.id;render();scrollTo(0,0)},
   delCli(b){if(Object.values(S.obras).some(o=>o.empId===b.dataset.id)){mark('Há obras em nome desta empresa: troque a empresa em Obras › Editar antes de excluir');return}confirm2(b,()=>{const id=b.dataset.id;del('clientes',id);for(const[k,o]of Object.entries(S.obras))if(o.clienteId===id){o.clienteId='';save('obras',k)}render()})},
@@ -3157,21 +3219,21 @@ app.addEventListener('change',e=>{const el=e.target;
     else{const v=cr.r[el.dataset.cr]=cr.r[el.dataset.cr]||{};if(el.dataset.cf==='ini')v.ini=el.value;else v.dias=Math.max(0,Math.round(num(el.value)))}
     save('obras',cur);if(downAct){crPend=true;return}setTimeout(()=>{const a=document.activeElement,kk=a&&a.dataset&&a.dataset.cr?[a.dataset.cr,a.dataset.cf]:null;render();if(kk)app.querySelector(`[data-cr="${CSS.escape(kk[0])}"][data-cf="${kk[1]}"]`)?.focus()},0);return}
   if(el.dataset.st){const o=S.obras[el.dataset.st];if(o){o.status=el.value;if(/Paralisada|Cancelada/.test(el.value)&&!o.dataSt)o.dataSt=today();save('obras',el.dataset.st);el.blur();render();if(/Paralisada|Cancelada/.test(el.value)&&!o.motivo){mark('Use Editar para anotar o motivo')}}return}
-  if(el.dataset.sel==='obra'){cur=el.value;ls.set('agx-obra',cur);render()}
+  if(el.dataset.sel==='obra'){cur=el.value;ls.set(OBK,cur);render()}
   else if(el.dataset.sel==='fin'){finObra=el.value;render()}
   else if(el.dataset.f==='src'){S.obras[cur].rows[+el.dataset.i].src=el.value;save('obras',cur)}
   else if(el.dataset.f==='u'){S.obras[cur].rows[+el.dataset.i].u=el.value;save('obras',cur)}
   else if(el.dataset.f==='prev'||el.dataset.f==='real'){el.value=inp(S.obras[cur].rows[+el.dataset.i][el.dataset.f])}
 });
 app.addEventListener('submit',e=>{e.preventDefault();const fm=e.target,d=Object.fromEntries(new FormData(fm));
-  if(fm.dataset.form==='obra'){const id=edit.obra||uid(),old=S.obras[id]||{rows:[],bdi:25,imp:0};S.obras[id]={...old,...d,id,nome:d.nome.trim()};{const o=S.obras[id];if(o.empId&&o.empId!==old.empId){o.tipo='gestao';if(!gestOf(o).itens.length)gestNovo(o)}if(!o.empId&&old.empId)delete o.gTer}save('obras',id);newEmp='';if(!edit.obra){cur=id;ls.set('agx-obra',id)}showForm.obra=false;edit.obra=null}
+  if(fm.dataset.form==='obra'){const id=edit.obra||uid(),old=S.obras[id]||{rows:[],bdi:25,imp:0};S.obras[id]={...old,...d,id,nome:d.nome.trim()};{const o=S.obras[id];if(o.empId&&o.empId!==old.empId){o.tipo='gestao';if(!gestOf(o).itens.length)gestNovo(o)}if(!o.empId&&old.empId)delete o.gTer}save('obras',id);newEmp='';if(!edit.obra){cur=id;ls.set(OBK,id)}showForm.obra=false;edit.obra=null}
   if(fm.dataset.form==='cli'){const id=edit.cli||uid();S.clientes[id]={...(S.clientes[id]||{}),...d,id,nome:d.nome.trim()};save('clientes',id);const nova=!edit.cli;showForm.cli=false;edit.cli=null;newTp='';
     if(d.tipoCt==='parc'){const co=S.obras[cur];if(nova&&co&&co.gTer&&!co.empId){co.empId=id;save('obras',cur);render();location.hash='#gestao';mark('Os documentos da obra '+co.nome+' saem em nome de '+d.nome.trim());return}
       if(!Object.values(S.obras).some(o=>o.empId===id)){newEmp=id;showForm.obra=true;edit.obra=null;render();location.hash='#obras';mark('Empresa cadastrada: agora cadastre a obra dela');return}}
     // Cliente só de gestão ou só de levantamento: cria a obra e já deixa o contrato / o levantamento prontos
     const tp=d.tipoCt;if(tp==='gestao'||tp==='levant'){let o=Object.values(S.obras).find(x=>x.clienteId===id&&x.tipo===tp);const novo=!o;
       if(!o){const oid=uid();o=S.obras[oid]={id:oid,nome:(tp==='gestao'?'Gestão – ':'Levantamento – ')+d.nome.trim(),clienteId:id,endereco:(d.endObra||d.endereco||'').trim(),tipo:tp,status:ST[0],rows:[],bdi:tp==='gestao'?0:25,imp:0,inicio:today()};if(tp==='gestao')gestNovo(o);else{levOf(o).et.push({id:uid(),nome:'',it:[]});orcVM[oid]='lev'}save('obras',oid)}
-      cur=o.id;ls.set('agx-obra',cur);if(tp==='gestao')gV='serv';render();location.hash=tp==='gestao'?'#gestao':'#orcamento';mark(tp==='gestao'?(novo?'Obra de gestão criada com o contrato de administração e gestão: confira os serviços e preços e colha a assinatura':'Gestão desta obra aberta'):(novo?'Obra de levantamento criada: coloque as etapas, os insumos e as quantidades':'Levantamento aberto'));return}}
+      cur=o.id;ls.set(OBK,cur);if(tp==='gestao')gV='serv';render();location.hash=tp==='gestao'?'#gestao':'#orcamento';mark(tp==='gestao'?(novo?'Obra de gestão criada com o contrato de administração e gestão: confira os serviços e preços e colha a assinatura':'Gestão desta obra aberta'):(novo?'Obra de levantamento criada: coloque as etapas, os insumos e as quantidades':'Levantamento aberto'));return}}
   if(fm.dataset.form==='fer'){const o=S.obras[cur];if(o&&d.d){const cr=crOf(o);cr.extra.push({d:d.d,n:String(d.n||'Feriado').trim()||'Feriado'});cr.extra.sort((a,b)=>a.d.localeCompare(b.d));save('obras',cur)}}
   if(fm.dataset.form==='lanc'){const v=num(d.valor);if(!(v>0)){mark('Informe um valor maior que zero');return}const id=uid();S.lanc[id]={...d,id,valor:v};save('lanc',id)}
   render();
@@ -3249,7 +3311,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 75 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 76 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -3454,12 +3516,13 @@ function startDesk(){standalone=true;clearTimeout(to);V.config=vDeskCfg;V.arquiv
   dkBoot=dkStart();return deskDb()}
 async function dkOpenPath(p){if(!p)return;if(!/\.(agx|json|pdf)$/i.test(p)){mark('Escolha um arquivo .agx');return}
   const known=Object.entries(dkFile).find(([,f])=>f.toLowerCase()===String(p).toLowerCase());
-  if(known){cur=known[0];ls.set('agx-obra',cur);location.hash='#orcamento';render();mark('Obra aberta: '+dkBase(p));return}
+  if(known&&!S.obras[known[0]]&&dkLive('obras',known[0])){ambTroca(dkLive('obras',known[0]).amb||'agx',known[0],'#orcamento');return}
+  if(known){cur=known[0];ls.set(OBK,cur);location.hash='#orcamento';render();mark('Obra aberta: '+dkBase(p));return}
   try{const b=await DK.readBytes(p);arqLoad(b,null)}catch(e){mark('Não foi possível ler o arquivo')}}
 async function dkSaveAs(oid){const o=dkLive('obras',oid);if(!o)return;await dkFlush();
   const p=await DK.saveDialog(dkFolder+'/'+dkName('Obra '+(o.nome||''))+' (cópia).agx');if(!p)return;
   if(dkIn(p,dkFolder)){const P=dkRemap(dkPack(oid));P.obra.nome=dkBase(p).replace(/\.agx$/i,'').replace(/^Obra /,'');
-    const nid=P.obra.id;dkFile[nid]=p;arqImport(P,false);cur=nid;ls.set('agx-obra',cur);await dkFlush();mark('Salvo como '+dkBase(p)+' (nova obra)');render()}
+    const nid=P.obra.id;dkFile[nid]=p;arqImport(P,false);cur=nid;ls.set(OBK,cur);await dkFlush();mark('Salvo como '+dkBase(p)+' (nova obra)');render()}
   else{await DK.write(p,JSON.stringify(dkPack(oid)));mark('Cópia salva fora da pasta: '+dkBase(p))}}
 function dkMenu(a){const o=cur&&dkLive('obras',cur);
   if(a==='novo'){showForm.obra=true;edit.obra=null;location.hash='#obras';render();setTimeout(()=>app.querySelector('form[data-form="obra"] input')?.focus(),50)}
@@ -3477,7 +3540,7 @@ function vDeskArq(){ensureCur();const o=cur&&S.obras[cur],J=arqOpen,ex=J&&S.obra
   <p style="margin:0 0 10px;word-break:break-all"><b>${esc(dkFolder)}</b></p>
   <div class="btns"><button class="pri" data-act="dkNovo">Nova obra</button><button data-act="dkAbrir">Abrir…</button><button data-act="dkSalvar">Salvar</button>${o?`<button data-act="dkComo" data-id="${esc(cur)}">Salvar como…</button>`:''}<button data-act="dkPasta">Abrir a pasta</button><button data-act="dkReload">Atualizar lista</button><button data-act="dkTroca">Trocar de pasta…</button></div>
   <p class="mut" style="margin:8px 0 0;font-size:13px">Tudo o que você altera é salvo sozinho no arquivo da obra, na hora. <b>Salvar como</b> cria uma cópia da obra com outro nome. Arquivos .agx também abrem com dois cliques.</p></div>
-  <div class="card"><h2 style="font-size:18px;margin-bottom:6px">Obras na pasta (${Object.keys(S.obras).length})</h2><div class="scroll"><table class="sheet"><thead><tr><th>Obra / arquivo</th><th>Cliente</th><th>Situação</th><th class="r">Preço de venda</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="5" class="mut">Nenhuma obra na pasta. Use Nova obra ou Abrir.</td></tr>'}</tbody></table></div></div>`}
+  <div class="card"><h2 style="font-size:18px;margin-bottom:6px">Obras do sistema ${ambNm(AMB)} (${Object.keys(S.obras).length})</h2><div class="scroll"><table class="sheet"><thead><tr><th>Obra / arquivo</th><th>Cliente</th><th>Situação</th><th class="r">Preço de venda</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="5" class="mut">Nenhuma obra na pasta. Use Nova obra ou Abrir.</td></tr>'}</tbody></table></div></div>`}
 function vDeskCfg(){return `<div class="top"><h1>Configurações</h1></div>
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Pasta dos orçamentos</h2>
   <p style="margin:0 0 10px;word-break:break-all"><b>${esc(dkFolder)}</b></p>
@@ -3511,11 +3574,11 @@ const got={obras:false,clientes:false,lanc:false,precos:false};
 const gotSrv={};
 function apply(col,snap){
   const cache=!!(snap.metadata&&snap.metadata.fromCache);if(cache&&gotSrv[col])return;if(!cache)gotSrv[col]=true;
-  const seen=new Set();let changed=false;
+  const seen=new Set(),fo=FORA[col]={};let changed=false;
   const fresh=k=>!(lastT[k]&&Date.now()-lastT[k]<30000);
-  for(const d of snap.docs||[]){seen.add(d.id);const k=col+'/'+d.id;if(dirty.has(k)||busy[k])continue;if(!fresh(k))continue;const nv={...JSON.parse(JSON.stringify(d.data()||{})),id:d.id};if(!S[col][d.id]||stable(S[col][d.id])!==stable(nv)){S[col][d.id]=nv;changed=true}}
+  for(const d0 of snap.docs||[]){const dd=d0.data()||{},pid=ambId(col,d0.id,dd);if(pid==null){fo[d0.id]=dd;continue}const d={id:pid,data:()=>dd};seen.add(d.id);const k=col+'/'+d.id;if(dirty.has(k)||busy[k])continue;if(!fresh(k))continue;const nv={...JSON.parse(JSON.stringify(d.data()||{})),id:d.id};if(!S[col][d.id]||stable(S[col][d.id])!==stable(nv)){S[col][d.id]=nv;changed=true}}
   if(!(snap.metadata&&snap.metadata.fromCache))for(const id of Object.keys(S[col]))if(!seen.has(id)&&!dirty.has(col+'/'+id)&&fresh(col+'/'+id)){delete S[col][id];changed=true}
-  got[col]=true;if(got.obras&&got.clientes&&got.lanc&&got.precos){if(COMP)memo={};if(!loaded){loaded=true;mark('Salvo');render()}else if(changed)soft()}
+  got[col]=true;if(got.obras&&got.clientes&&got.lanc&&got.precos){if(COMP)memo={};if(!loaded){loaded=true;mark('Salvo');render()}else if(changed)soft();else ambBar()}
 }
 const to=setTimeout(()=>{if(!loaded){loaded=true;mark('Sem conexão com os dados');render()}},10000);
 (async()=>{
