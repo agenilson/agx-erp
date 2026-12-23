@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 83): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 84): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -152,3 +152,9 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 82
 
 - **Obra exemplo para apresentar o sistema** (no fim da tela Obras): em *Terceiros*, *Clientes* ou *AGX*, um botão cria uma casa em andamento com todos os módulos preenchidos: orçamento com SINAPI, memória de cálculo, BDI, cronograma, medições, equipe, contratos, contracheques, financeiro, contábil, almoxarifado, fornecedores, projetos, visitas e relatórios com imagens. Tudo é fictício, com datas que acompanham o dia de hoje. Outro botão refaz ou apaga tudo, sem tocar nos dados reais.
+
+## Novidades da versão 84
+
+- **Medição no sistema Clientes:** a medição agora mostra quanto o **cliente tem que pagar** a cada empreiteiro e diarista, e não um valor a receber. A tela **Quanto o cliente paga** junta empreitada, produção e diárias do período, desconta retenção e pagamentos já feitos e soma o que ficou em aberto. Gera o PDF **Medição para pagamento**, para o cliente assinar, e registra os pagamentos no Financeiro da obra.
+- Medições pelo orçamento já feitas em Clientes continuam guardadas, com os textos de valor a pagar.
+- Nos sistemas AGX e Terceiros a medição do cliente não mudou.
