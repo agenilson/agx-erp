@@ -1,5 +1,5 @@
 // AGX ERP: guarda o aplicativo no aparelho para funcionar sem internet.
-const CACHE='agx-erp-v77';
+const CACHE='agx-erp-v78';
 const SHELL=['./','index.html','manifest.json','icon-192.png','icon-512.png','composicoes.json','bases/seinfra.json','lib/jspdf.umd.min.js','lib/jspdf.plugin.autotable.min.js','lib/xlsx.full.min.js','lib/exceljs.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
