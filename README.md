@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 86): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 87): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -167,3 +167,12 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 86
 
 - **Retenção de garantia:** saiu do sistema Clientes (medições, contratos e PDFs). Em Terceiros virou opção, e só aparece quando o contratado é pessoa jurídica (CNPJ no cadastro). No sistema AGX não mudou. Contratos já assinados mantêm o texto original.
+
+## Novidades da versão 87
+
+- **Aluguel de equipamentos** (Materiais e compras), nos três sistemas:
+  - Cadastro das empresas que alugam equipamentos, veículos, ferramentas e máquinas, com preço por hora, diária, semana, quinzena ou mês.
+  - Aluguel por obra: valor, tempo, quantidade, entrega e retirada, parcelas e vencimento. O custo vai para **contas a pagar** no Financeiro (categoria Equipamento).
+  - **No Orçamento:** quadro de aluguel e linhas no título ALUGUEL DE EQUIPAMENTOS, com BDI.
+  - Aviso no Painel quando a devolução está perto ou atrasada, renovação do prazo e relação em PDF.
+  - Em Clientes, os aluguéis entram em **Medição › Cliente a pagar**.
