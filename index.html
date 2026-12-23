@@ -71,7 +71,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 84</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 85</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -1209,7 +1209,8 @@ const MPG=AMB==='cli';
 let medSel=null;
 const qf3=v=>(+v||0).toLocaleString('pt-BR',{maximumFractionDigits:4});
 const medList=o=>(o.med=o.med||[]);
-const medEntDef=o=>{if(o.medEnt!=null&&o.medEnt!=='')return +o.medEnt||0;const k=ctrOf(o);return k.forma==='parcelas'||(k.pagTxt&&k.pagTxt.trim())?0:(+k.entrada||0)};
+// Entrada prevista no contrato preenchido, só para sugerir o desconto. Nada é descontado sem o usuário informar.
+const medEntCt=(o,vo)=>{const k=o.ctr||{};if(k.forma==='parcelas'||(k.pagTxt&&k.pagTxt.trim())||!(+k.entrada>0))return 0;const v=k.valor!==''&&k.valor!=null?num(k.valor):0;return r2((v>0?v:vo)*+k.entrada/100)};
 function medCur(o){const L=medList(o);if(!L.find(m=>m.id===medSel))medSel=L.length?L[L.length-1].id:null;return L.find(m=>m.id===medSel)||null}
 // Calcula a medição selecionada: acumulado anterior, esta medição, acumulado e saldo de cada item (preços com BDI).
 function medCalc(o,m){
@@ -1221,13 +1222,14 @@ function medCalc(o,m){
   // títulos e subtítulos somam os itens do seu bloco
   it.forEach((x,i)=>{if(x.l==3)return;for(let j=i+1;j<it.length&&it[j].l>x.l;j++)if(it[j].l==3){x.vm+=it[j].vm;x.va+=it[j].va;x.vo+=it[j].vo;x.vac+=it[j].vac}});
   const I=it.filter(x=>x.l==3),sum=f=>I.reduce((a,x)=>a+x[f],0),vo=sum('vo'),vm=sum('vm'),va=sum('va'),vac=sum('vac');
-  const ent=medEntDef(o),desc=vm*ent/100;
-  return {c,it,vo,vm,va,vac,sal:vo-vac,pc:vo?vac/vo:0,ent,desc,liq:vm-desc,over:I.filter(x=>x.over).length,num:ix+1}}
+  // Desconto em R$, informado na 1ª medição. Só passa para a seguinte a parte que não couber no valor da medição.
+  const dsT=Math.max(0,+((L[0]||{}).dsc)||0);let dsR=dsT;prev.forEach(x=>{dsR-=Math.min(dsR,I.reduce((a,y)=>a+(+(x.q||{})[y.key]||0)*y.p,0))});if(dsR<.005)dsR=0;const desc=r2(Math.min(dsR,vm)),dsS=r2(dsR-desc);
+  return {c,it,vo,vm,va,vac,sal:vo-vac,pc:vo?vac/vo:0,dsT,dsS,desc,liq:vm-desc,over:I.filter(x=>x.over).length,num:ix+1}}
 function vMed(){
   const head=`<div class="top"><h1>Medição</h1><div style="flex:1 1 260px;max-width:420px">${Object.keys(S.obras).length?obraSel('data-sel="obra"'):''}</div></div>`;
   ensureCur();const o=S.obras[cur];if(!o)return head+noObra();
   if(MPG&&medTipo==='cli'&&!(o.med||[]).length)medTipo='pag';if(!MPG&&medTipo==='pag')medTipo='cli';
-  const mt=subTabs(medTipo,'medTipo',MPG?[['pag','Quanto o cliente paga'],['emp','Medir empreitada e produção'],...((o.med||[]).length?[['cli','Medição pelo orçamento']]:[])]:[['cli','Medição do cliente'],['emp','Medição de empreiteiros']]);if(medTipo==='pag')return head+mt+vMedPg(o);if(medTipo==='emp')return head+mt+vMedEmp(o);
+  const mt=subTabs(medTipo,'medTipo',MPG?[['pag','Cliente a pagar'],['emp','Medir empreitada e produção'],...((o.med||[]).length?[['cli','Medição pelo orçamento']]:[])]:[['cli','Medição do cliente'],['emp','Medição de empreiteiros']]);if(medTipo==='pag')return head+mt+vMedPg(o);if(medTipo==='emp')return head+mt+vMedEmp(o);
   const items=(o.rows||[]).filter(r=>r.l==3).length;
   if(!items)return head+mt+`<div class="card empty"><p>Monte o orçamento desta obra para fazer medições.</p><button class="pri" data-act="goto" data-tab="orcamento" data-id="${esc(cur)}">Ir para o Orçamento</button></div>`;
   const L=medList(o),m=medCur(o),D=medCalc(o,m);
@@ -1246,14 +1248,15 @@ function vMed(){
       <label style="flex:0 1 170px">Data da medição<input type="date" data-mm="data" value="${esc(m.data||'')}"></label>
       <label style="flex:0 1 170px">Período de<input type="date" data-mm="ini" value="${esc(m.ini||'')}"></label>
       <label style="flex:0 1 170px">até<input type="date" data-mm="fim" value="${esc(m.fim||'')}"></label>
-      <label style="flex:0 1 190px">Desconto da entrada (%)<input data-mo="ent" inputmode="decimal" value="${esc(inp(D.ent))}" title="Parte de cada medição que já foi paga na entrada"></label>
+      ${L[0]===m?`<label style="flex:0 1 190px">Desconto (R$)<input data-mo="dsc" inputmode="decimal" value="${esc(+m.dsc?inp(m.dsc):'')}" placeholder="se houver" title="Entrada já paga ou desconto combinado. Deixe vazio se não houver."></label>`:''}
       <label style="flex:1 1 240px">Observações<input data-mm="obs" value="${esc(m.obs||'')}" placeholder="Ex.: serviços conferidos na obra com o cliente"></label></div>
       <div class="btns" style="margin-top:12px"><button class="pri" data-act="medPdf">Boletim de medição (PDF)</button><button data-act="medXls">Baixar Excel</button><button data-act="medFin">${ln?'Atualizar lançamento no Financeiro':'Lançar no Financeiro'}</button><button data-act="medReal">Atualizar % realizado</button><button data-act="medTudo" title="Preenche esta medição com todo o saldo de cada item">Medir todo o saldo</button>${last?`<button data-act="medDel" data-id="${esc(m.id)}">Excluir medição</button>`:''}</div>
-      <p class="mut" style="margin:10px 0 0">Digite a quantidade executada no período, ou o % do item. Preços com BDI, iguais aos do orçamento. ${D.ent?`O desconto de ${pc(D.ent)} desconta, de cada medição, a parte já paga na entrada (Contrato).`:''}${ln?` Lançado no Financeiro em ${dbr(ln.data)}: ${R(ln.valor)}.`:''}</p></div>
+      <p class="mut" style="margin:10px 0 0">Digite a quantidade executada no período, ou o % do item. Preços com BDI, iguais aos do orçamento. ${ln?` Lançado no Financeiro em ${dbr(ln.data)}: ${R(ln.valor)}.${Math.abs((+ln.valor||0)-r2(D.liq))>.01?` <b class="neg">Diferente do valor atual desta medição (${R(D.liq)}). Confira antes de atualizar o lançamento.</b>`:''}`:''}</p>
+      ${L[0]===m&&!D.dsT&&medEntCt(o,D.vo)?`<div class="btns" style="margin-top:10px;align-items:center"><span style="font-size:14px">O contrato prevê entrada de ${R(medEntCt(o,D.vo))}. Se ela já foi paga, desconte aqui.</span><button data-act="medDsE">Descontar a entrada</button></div>`:''}</div>
     <div class="kpis" id="mk"></div>
     <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Item</th><th class="w-d">Serviço</th><th>Un</th><th class="r">Qtd orçada</th><th class="r">Preço unit. (R$)</th><th class="r">Acum. anterior</th><th class="r">Esta medição</th><th class="r">%</th><th class="r">Acumulado</th><th class="r">Valor desta medição (R$)</th><th class="r">Valor acumulado (R$)</th></tr></thead><tbody>${tr}</tbody>
       <tfoot><tr><td colspan="9" class="r"><b>Total</b></td><td class="r"><b id="mtv">${f2(D.vm)}</b></td><td class="r"><b id="mta">${f2(D.vac)}</b></td></tr></tfoot></table></div></div>`}
-  return head+mt+`<p class="mut" style="margin:0">${MPG?'Medição da obra inteira pelos preços do orçamento, para quando um só empreiteiro faz tudo. Ela não entra na soma de “Quanto o cliente paga”. ':''}Boletins de medição feitos sobre o orçamento da obra. Cada medição soma as anteriores e mostra o acumulado e o saldo de cada serviço.</p>
+  return head+mt+`<p class="mut" style="margin:0">${MPG?'Medição da obra inteira pelos preços do orçamento, para quando um só empreiteiro faz tudo. Ela não entra na soma de “Cliente a pagar”. ':''}Boletins de medição feitos sobre o orçamento da obra. Cada medição soma as anteriores e mostra o acumulado e o saldo de cada serviço.</p>
     <div class="card" style="padding:12px"><div class="btns">${tabs}<button data-act="medNova">+ Nova medição</button></div></div>`+body}
 function patchMed(){
   const o=S.obras[cur];if(!o)return;const m=medCur(o);if(!m)return;const D=medCalc(o,m);
@@ -1263,8 +1266,8 @@ function patchMed(){
   const K=(l,v,s,cl='')=>`<div class="kpi"><p>${l}</p><strong class="${cl}">${v}</strong>${s?`<small>${s}</small>`:''}</div>`;
   const mk=document.getElementById('mk');if(mk)mk.innerHTML=
     K('Valor desta medição',R(D.vm),'Medição nº '+D.num)+
-    (D.ent?K('Desconto da entrada ('+pc(D.ent)+')','− '+R(D.desc),'Já pago na entrada'):'')+
-    K(MPG?'Valor a pagar':'Valor a receber',R(D.liq),D.liq?extenso(D.liq):'','pos')+
+    (D.desc?K(D.num>1?'Restante do desconto':'Desconto','− '+R(D.desc),D.dsS?'Faltam '+R(D.dsS)+', que passam para a próxima':''):'')+
+    K(MPG?'Cliente a pagar':'Valor a receber',R(D.liq),D.liq?extenso(D.liq):'','pos')+
     K('Acumulado medido',R(D.vac),P(D.pc)+' da obra')+
     K('Saldo a medir',R(D.sal),'de '+R(D.vo))+
     (D.over?K('Atenção',D.over+' ite'+(D.over>1?'ns':'m'),'Acumulado acima da quantidade orçada','neg'):'')}
@@ -1291,8 +1294,8 @@ async function medPdf(b){
       didDrawPage:()=>pdfPe(doc,marca(o),W,H)});
     let y=doc.lastAutoTable.finalY+8;if(y+62>H-12){doc.addPage();y=20}
     const x0=W-14-110,ln=(a,v,bold)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setTextColor(0);doc.text(a,x0+3,y);doc.text(v,W-16,y,{align:'right'});y+=6};
-    doc.setFontSize(9);ln('VALOR DESTA MEDIÇÃO',R(D.vm));if(D.ent)ln('DESCONTO DA ENTRADA ('+pc(D.ent)+')','- '+R(D.desc));
-    doc.setFillColor(...NV);doc.rect(x0,y-5,110,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.text(MPG?'VALOR A PAGAR':'VALOR A RECEBER',x0+3,y);doc.text(R(D.liq),W-16,y,{align:'right'});y+=9;
+    doc.setFontSize(9);ln('VALOR DESTA MEDIÇÃO',R(D.vm));if(D.desc)ln(D.num>1?'RESTANTE DO DESCONTO':'DESCONTO','- '+R(D.desc));
+    doc.setFillColor(...NV);doc.rect(x0,y-5,110,8,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.text(MPG?'CLIENTE A PAGAR':'VALOR A RECEBER',x0+3,y);doc.text(R(D.liq),W-16,y,{align:'right'});y+=9;
     doc.setTextColor(0);doc.setFontSize(8);doc.setFont('helvetica','normal');
     [['Valor do orçamento (com BDI)',R(D.vo)],['Medido acumulado ('+P(D.pc)+')',R(D.vac)],['Saldo a medir',R(D.sal)]].forEach(([a,v])=>{doc.text(a,x0+3,y);doc.text(v,W-16,y,{align:'right'});y+=5});
     let yl=doc.lastAutoTable.finalY+8;doc.setFontSize(8.5);doc.setFont('helvetica','bold');doc.text(MPG?'Valor a pagar por extenso:':'Valor a receber por extenso:',14,yl);doc.setFont('helvetica','normal');
@@ -1315,14 +1318,14 @@ async function medXls(b){
     xlsSheet(wb,'Medição '+D.num,'Boletim de medição nº '+D.num+' – '+(o.nome||''),[{h:'Item',k:'n',w:8},{h:'Descrição',k:'d',w:56,wrap:true},{h:'Un',k:'u',w:7},{h:'Qtd orçada',k:'q',w:12,f:'num'},{h:'Preço unit. c/ BDI (R$)',k:'p',w:15,f:'money'},{h:'Acum. anterior',k:'qa',w:13,f:'num'},{h:'Esta medição',k:'qm',w:13,f:'num'},{h:'Acumulado',k:'qac',w:13,f:'num'},{h:'% acum.',k:'pc',w:10,f:'pct'},{h:'Saldo',k:'sal',w:12,f:'num'},{h:'Valor medição (R$)',k:'vm',w:16,f:'money'},{h:'Valor acumulado (R$)',k:'vac',w:16,f:'money'},{h:'Nível',k:'lv',w:6,hidden:true}],rows,
       {sub:'Data '+(dbr(m.data)||dbr(today()))+((m.ini||m.fim)?'  ·  período '+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—'):'')+'  ·  altere a coluna "Esta medição": acumulado, saldo e valores são fórmulas',
        style:r=>r.st||null,total:{d:'TOTAL',vm:'=SUMIFS({vm},{lv},3)',vac:'=SUMIFS({vac},{lv},3)'},aL:'d',aV:'vm',
-       after:[{label:'Desconto da entrada (%)',v:D.ent,f:'num2',input:true},{label:'Desconto da entrada (R$)',v:'={TOT}*{A1}/100'},{label:MPG?'VALOR A PAGAR':'VALOR A RECEBER',v:'={TOT}-{A2}',strong:true}]});
+       after:D.desc?[{label:D.num>1?'Restante do desconto (R$)':'Desconto (R$)',v:D.desc,input:true},{label:MPG?'CLIENTE A PAGAR':'VALOR A RECEBER',v:'={TOT}-{A1}',strong:true}]:[{label:MPG?'CLIENTE A PAGAR':'VALOR A RECEBER',v:'={TOT}',strong:true}]});
     await xlsSave(wb,('Medicao '+D.num+' '+String(o.nome||'obra')).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9 _.-]/g,'').trim()+'.xlsx');mark('Excel da medição salvo');
   }catch(err){mark(err&&err.code==='declined'?'Download cancelado':err&&err.code==='host_unavailable'?'Abra no navegador para baixar':'Não foi possível gerar o Excel')}
   finally{if(b.isConnected)b.textContent=t}}
 const MEDA=({
   medNova(){const o=S.obras[cur];const L=medList(o),p=L[L.length-1];const ini=p&&p.fim?ds(addD(pd2(p.fim),1)):'',m={id:uid(),data:today(),ini,fim:ini&&ini>today()?'':today(),obs:'',q:{}};L.push(m);medSel=m.id;save('obras',cur);render()},
   medPick(b){medSel=b.dataset.id;render()},
-  medDel(b){confirm2(b,()=>{const o=S.obras[cur],L=medList(o),i=L.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const m=L[i];if(m.lanc&&S.lanc[m.lanc])del('lanc',m.lanc);L.splice(i,1);medSel=null;save('obras',cur);render();mark('Medição excluída')})},
+  medDel(b){confirm2(b,()=>{const o=S.obras[cur],L=medList(o),i=L.findIndex(x=>x.id===b.dataset.id);if(i<0)return;const m=L[i];if(m.lanc&&S.lanc[m.lanc])del('lanc',m.lanc);L.splice(i,1);if(!i&&m.dsc&&L[0]&&!L[0].dsc)L[0].dsc=m.dsc;medSel=null;save('obras',cur);render();mark('Medição excluída')})},
   medTudo(b){confirm2(b,()=>{const o=S.obras[cur],m=medCur(o);if(!m)return;const D=medCalc(o,m);m.q=m.q||{};D.it.forEach(x=>{if(x.l==3){const v=Math.max(0,x.q-x.qa);if(v>0)m.q[x.key]=+v.toFixed(6);else delete m.q[x.key]}});save('obras',cur);render()})},
   medFin(){const o=S.obras[cur],m=medCur(o);if(!m)return;const D=medCalc(o,m);if(!(D.liq>0)){mark('Esta medição ainda não tem valor');return}
     const id=m.lanc&&S.lanc[m.lanc]?m.lanc:uid();S.lanc[id]={...(S.lanc[id]||{}),id,data:m.data||today(),obraId:cur,tipo:MPG?'despesa':'receita',cat:MPG?'Serviços de terceiros':'Medição / recebimento',desc:'Medição nº '+D.num+(m.ini||m.fim?' ('+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—')+')':''),valor:r2(D.liq)};
@@ -2130,7 +2133,7 @@ function vMedEmp(o){const m0=o.mob||{},E=(m0.emp||[]).filter(x=>x.id);
   if(!M.find(z=>z.id===meMed))meMed=M.length?M[M.length-1].id:null;const m=M.find(z=>z.id===meMed)||null,D=meCalc(o,meSel,m);
   const sel=`<div class="card" style="padding:12px"><div class="btns">${E.map(z=>`<button data-act="meEmp" data-id="${esc(z.id)}"${z.id===meSel?' class="pri"':''}>${esc(z.nome||S.prof[z.profId]?.nome||'Empreiteiro')}${z.desc?' · '+esc(z.desc):''}</button>`).join('')}</div>
     <div class="btns" style="margin-top:10px">${M.map((z,i)=>`<button data-act="mePick" data-id="${esc(z.id)}"${z.id===meMed?' class="pri"':''} style="min-height:52px;line-height:1.15;display:flex;flex-direction:column;justify-content:center;align-items:flex-start"><b>Medição ${i+1}</b><small style="font-size:12px;opacity:.8">${z.data?dbr(z.data):'sem data'}</small></button>`).join('')}<button data-act="meNova">+ Nova medição de ${esc(nome)}</button></div></div>`;
-  const K=K2;const kp=`<div class="kpis" data-live="mek">${K('Valor da empreitada',R(D.vo),D.it.length+' serviço'+(D.it.length>1?'s':''))}${m?K('Esta medição',R(D.vm),'Medição nº '+D.num):''}${m&&D.ret?K('Retenção ('+pc(D.ret)+')','− '+R(D.retV),'Fica retido até a entrega'):''}${m?K('Valor a pagar',R(D.liq),'','pos'):''}${K('Medido acumulado',R(D.vac),D.vo?P(D.vac/D.vo)+' da empreitada':'')}${K('Já pago',R(D.pago))}${K('Saldo a medir',R(D.sal))}</div>`;
+  const K=K2;const kp=`<div class="kpis" data-live="mek">${K('Valor da empreitada',R(D.vo),D.it.length+' serviço'+(D.it.length>1?'s':''))}${m?K('Esta medição',R(D.vm),'Medição nº '+D.num):''}${m&&D.ret?K('Retenção ('+pc(D.ret)+')','− '+R(D.retV),'Fica retido até a entrega'):''}${m?K(MPG?'Cliente a pagar':'Valor a pagar',R(D.liq),'','pos'):''}${K('Medido acumulado',R(D.vac),D.vo?P(D.vac/D.vo)+' da empreitada':'')}${K('Já pago',R(D.pago))}${K('Saldo a medir',R(D.sal))}</div>`;
   if(!m)return sel+kp+`<div class="card empty"><p>Nenhuma medição de ${esc(nome)} ainda.</p><p class="mut">Cada medição registra quanto ele executou de cada serviço no período, pelo preço da empreitada.</p><button class="pri" data-act="meNova">Criar a 1ª medição</button></div>`;
   const last=M[M.length-1]===m,ln=m.lancId&&S.lanc[m.lancId];
   const tr=D.it.map((s,i)=>`<tr><td class="num">${esc(s.n)}</td><td class="dsc" style="font-size:13px;min-width:220px">${esc(s.d)}</td><td>${esc(s.u)}</td><td class="r">${qf3(s.q)}</td><td class="r">${f2(s.pu)}</td><td class="r">${qf3(s.qa)}</td>
@@ -2150,7 +2153,7 @@ async function mePdf(b){const o=S.obras[cur],M=meList(o,meSel),m=M.find(z=>z.id=
     doc.autoTable({startY:y,head:[['ITEM','SERVIÇO','UN','QTD CONTR.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body,theme:'grid',margin:{left:14,right:14,bottom:14},styles:{font:'helvetica',fontSize:8,cellPadding:1.5,lineColor:[212,216,223],lineWidth:.2,textColor:0},headStyles:{fillColor:[255,255,255],textColor:[10,26,58],fontSize:7,lineWidth:{bottom:.5},lineColor:[10,26,58]},
       columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:19,...rr},4:{cellWidth:21,...rr},5:{cellWidth:19,...rr},6:{cellWidth:20,...rr},7:{cellWidth:20.5,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
     let yy=doc.lastAutoTable.finalY+6;if(yy+60>H-12){doc.addPage();yy=24}const x0=W-14-110,ln=(a,v,bd)=>{doc.setFont('helvetica',bd?'bold':'normal');doc.text(a,x0+3,yy);doc.text(v,W-16,yy,{align:'right'});yy+=6};doc.setFontSize(9);doc.setTextColor(0);
-    ln('VALOR DESTA MEDIÇÃO',R(D.vm));if(D.ret)ln('RETENÇÃO ('+pc(D.ret)+')','- '+R(D.retV));ln('VALOR A PAGAR',R(D.liq),1);doc.setFontSize(8);ln('Valor da empreitada',R(D.vo));ln('Medido acumulado',R(D.vac));ln('Saldo a medir',R(D.sal));
+    ln('VALOR DESTA MEDIÇÃO',R(D.vm));if(D.ret)ln('RETENÇÃO ('+pc(D.ret)+')','- '+R(D.retV));ln(MPG?'CLIENTE A PAGAR':'VALOR A PAGAR',R(D.liq),1);doc.setFontSize(8);ln('Valor da empreitada',R(D.vo));ln('Medido acumulado',R(D.vac));ln('Saldo a medir',R(D.sal));
     doc.setFontSize(8.5);doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize('Valor a pagar por extenso: '+extenso(D.liq)+'.'+(MPG?' Medição feita na obra por '+(e.razao||e.nome||'AGX Engenharia')+'.':'')+(m.obs?' Observações: '+m.obs:''),x0-24),14,doc.lastAutoTable.finalY+10);
     yy+=16;[[14,'CONTRATANTE',(pagador(o)||{}).nome||e.razao||'AGX ENGENHARIA'],[W/2+10,'EMPREITEIRO',nome]].forEach(([xx,a,v])=>{doc.line(xx,yy,xx+110,yy);doc.setFont('helvetica','bold');doc.text(String(v).toUpperCase(),xx+55,yy+4.5,{align:'center'});doc.setFont('helvetica','normal');doc.text(a,xx+55,yy+9,{align:'center'})});
     await dl.save({filename:fname('Medicao empreiteiro '+D.num+' '+nome+' '+o.nome)+'.pdf',data:doc.output('blob')});mark('Boletim pronto');
@@ -2208,21 +2211,21 @@ function vMedPg(o){const {L,T,retAc}=pgData(o),cli=S.clientes[o.clienteId]||{},h
   return `<p class="mut" style="margin:0">Você mede a obra e mostra a <b>${nm}</b> quanto pagar a cada um: empreitada, produção e diárias.</p>
   <div class="card"><div class="row">${I('ini','Período de')}${I('fim','até')}<label style="flex:1 1 260px;flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" data-pg="ant" style="width:20px;height:20px"${pgP.ant?' checked':''}> Somar o que ficou em aberto antes do período</label></div>
     <div class="btns" style="margin-top:10px">${[['sem','Esta semana'],['quin','Esta quinzena'],['mes','Este mês'],['tudo','Desde o início']].map(([v,t])=>`<button data-act="pgPer" data-v="${v}">${t}</button>`).join('')}</div>
-    <div class="btns" style="margin-top:12px"><button class="pri" data-act="pgPdf"${L.length?'':' disabled'}>Medição para o cliente pagar (PDF)</button><button data-act="medTipo" data-v="emp">Medir empreitada e produção</button><button data-act="pgLan">Lançar diárias e produção avulsa</button></div></div>
-  <div class="kpis">${K2('Empreitada',R(T.emp))}${K2('Produção',R(T.prod))}${K2('Diárias',R(T.dia))}${T.ant?K2('Em aberto de antes',R(T.ant)):''}${T.ret?K2('Retenção do período','− '+R(T.ret),'Retido até agora: '+R(retAc)):''}${T.pago?K2('Já pago no período','− '+R(T.pago)):''}${K2('O cliente tem que pagar',R(T.pagar),T.pagar?extenso(T.pagar):'Nada a pagar no período',T.pagar?'neg':'pos')}</div>
+    <div class="btns" style="margin-top:12px"><button class="pri" data-act="pgPdf"${L.length?'':' disabled'}>Medição – cliente a pagar (PDF)</button><button data-act="medTipo" data-v="emp">Medir empreitada e produção</button><button data-act="pgLan">Lançar diárias e produção avulsa</button></div></div>
+  <div class="kpis">${K2('Empreitada',R(T.emp))}${K2('Produção',R(T.prod))}${K2('Diárias',R(T.dia))}${T.ant?K2('Em aberto de antes',R(T.ant)):''}${T.ret?K2('Retenção do período','− '+R(T.ret),'Retido até agora: '+R(retAc)):''}${T.pago?K2('Já pago no período','− '+R(T.pago)):''}${K2('Cliente a pagar',R(T.pagar),T.pagar?extenso(T.pagar):'Nada a pagar no período',T.pagar?'neg':'pos')}</div>
   <div class="card"><h2 style="font-size:18px;margin-bottom:8px">A quem pagar</h2><div class="scroll"><table class="sheet"><thead><tr><th>Quem recebe</th><th class="r">Empreitada</th><th class="r">Produção</th><th class="r">Diárias</th><th class="r">Retenção</th><th class="r">Aberto de antes</th><th class="r">Já pago</th><th class="r">A pagar (R$)</th><th></th></tr></thead><tbody>${tr||'<tr><td colspan="9" class="empty">Nada medido nem lançado neste período. Meça a empreitada ou a produção, ou lance as diárias.</td></tr>'}</tbody>${L.length?`<tfoot><tr><td><b>TOTAL</b></td>${['emp','prod','dia','ret','ant','pago','pagar'].map(k=>`<td class="r"><b>${(k==='ret'||k==='pago')&&T[k]?'− ':''}${f2(T[k])}</b></td>`).join('')}<td></td></tr></tfoot>`:''}</table></div>
   <p class="mut" style="margin:8px 0 0">Registrar o pagamento lança a saída no Financeiro da obra e dá baixa aqui.</p></div>
   ${sv.length?`<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Serviços medidos no período</h2>${tb(['Quem fez','Tipo','Serviço','Un','Qtd medida','Preço unit.','% acum.','Valor (R$)'],4,sv)}</div>`:''}
   ${di.length?`<div class="card"><h2 style="font-size:18px;margin-bottom:8px">Diárias do período</h2>${tb(['Nome','Função','Dias','Diária','Alimentação/dia','Transporte/dia','Valor (R$)'],2,di)}</div>`:''}`}
 async function pgPdf(b){const o=S.obras[cur];if(!o||!dl){mark('Download indisponível nesta visualização');return}const t=b.textContent;b.textContent='Gerando…';
   try{await jsPdfReady();const {L,T,retAc}=pgData(o),cli=S.clientes[o.clienteId]||{},e=empDe(o),quem=e.razao||e.nome||'AGX ENGENHARIA',doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'}),W=297,H=210,rr={halign:'right'},B={fontStyle:'bold'};
-    let y=pdfHead(mkDoc(doc,marca(o)),W,'MEDIÇÃO PARA PAGAMENTO','Período: '+pgPer()+' · Emitido em '+dbr(today()),[['OBRA: ',String(o.nome||'').toUpperCase()],['QUEM PAGA: ',String(cli.nome||'—').toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['CPF/CNPJ: ',cli.doc||'—']]);
+    let y=pdfHead(mkDoc(doc,marca(o)),W,'MEDIÇÃO – CLIENTE A PAGAR','Período: '+pgPer()+' · Emitido em '+dbr(today()),[['OBRA: ',String(o.nome||'').toUpperCase()],['QUEM PAGA: ',String(cli.nome||'—').toUpperCase()],['ENDEREÇO: ',String(o.endereco||'—').toUpperCase()],['CPF/CNPJ: ',cli.doc||'—']]);
     const ST={font:'helvetica',fontSize:8,cellPadding:1.6,lineColor:[212,216,223],lineWidth:.2,textColor:0},HS={fillColor:[255,255,255],textColor:[10,26,58],fontSize:7,lineWidth:{bottom:.5},lineColor:[10,26,58]};
     const sec=x=>{if(y>H-45){doc.addPage();y=20}doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(10,26,58);doc.text(x,14,y+3);doc.setTextColor(0);y+=6},tab=(head,body,cs)=>{doc.autoTable({startY:y,head:[head],body,theme:'grid',margin:{left:14,right:14,top:16,bottom:14},styles:ST,headStyles:HS,columnStyles:cs,didDrawPage:pdfFoot(doc,W,H)});y=doc.lastAutoTable.finalY+7},cs=(w,r0)=>Object.fromEntries(w.map((x,i)=>[i,{...(x?{cellWidth:x}:{}),...(i>=r0?rr:{})}])),ng=(v)=>v?'- '+f2(v):f2(0);
     sec('A QUEM PAGAR');
     tab(['QUEM RECEBE','FUNÇÃO','PIX','EMPREITADA','PRODUÇÃO','DIÁRIAS','RETENÇÃO','ABERTO DE ANTES','JÁ PAGO','A PAGAR (R$)'],L.map(g=>[String(g.nome).toUpperCase(),g.p.funcao||'—',g.p.pix||'—',f2(g.emp),f2(g.prod),f2(g.dia),ng(g.ret),f2(g.ant),ng(g.pago),{content:f2(g.pagar),styles:B}]).concat([[{content:'TOTAL',colSpan:3,styles:{...B,...rr}},...[f2(T.emp),f2(T.prod),f2(T.dia),ng(T.ret),f2(T.ant),ng(T.pago),f2(T.pagar)].map(c=>({content:c,styles:{...B,...rr}}))]]),cs([0,28,36,24,24,24,22,25,24,27],3));
     if(y+22>H-14){doc.addPage();y=20}
-    doc.setFillColor(10,26,58);doc.rect(W-14-120,y-3,120,10,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('TOTAL A PAGAR PELO CLIENTE',W-14-117,y+3.4);doc.text(R(T.pagar),W-17,y+3.4,{align:'right'});doc.setTextColor(0);
+    doc.setFillColor(10,26,58);doc.rect(W-14-120,y-3,120,10,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.text('CLIENTE A PAGAR',W-14-117,y+3.4);doc.text(R(T.pagar),W-17,y+3.4,{align:'right'});doc.setTextColor(0);
     doc.setFont('helvetica','normal');doc.setFontSize(8.5);const ex=doc.splitTextToSize([T.pagar?'Por extenso: '+extenso(T.pagar)+'.':'Nada a pagar no período.',T.ret?'A retenção fica guardada com o cliente até a entrega dos serviços. Retido até agora: '+R(retAc)+'.':'',T.mais?'Há '+R(T.mais)+' pagos além do medido, para o próximo acerto.':''].filter(Boolean).join(' '),140);doc.text(ex,14,y+1);y+=Math.max(12,ex.length*4+5);
     const sv=pgServ(L),di=pgDia(L),q=L.flatMap(g=>g.Q.map(x=>[dbr(x.data),String(g.nome).toUpperCase(),x.d,f2(x.v)])),up=r=>[String(r[0]).toUpperCase(),...r.slice(1)];
     if(sv.length){sec('SERVIÇOS MEDIDOS NO PERÍODO');tab(['QUEM FEZ','TIPO','SERVIÇO','UN','QTD MEDIDA','PREÇO UNIT.','% ACUM.','VALOR (R$)'],sv.map(up),cs([48,36,0,12,22,23,18,26],4))}
@@ -2230,7 +2233,7 @@ async function pgPdf(b){const o=S.obras[cur];if(!o||!dl){mark('Download indispon
     if(q.length){sec('PAGAMENTOS JÁ FEITOS NO PERÍODO');tab(['DATA','A QUEM','DESCRIÇÃO','VALOR (R$)'],q,cs([24,80,0,32],3))}
     if(y+26>H-12){doc.addPage();y=24;pdfFoot(doc,W,H)()}y+=14;doc.setTextColor(0);doc.setDrawColor(0);doc.setLineWidth(.2);doc.setFontSize(8.5);
     [[14,'MEDIÇÃO FEITA POR',quem],[W/2+10,'CLIENTE (CIENTE DOS VALORES A PAGAR)',cli.nome||'']].forEach(([x,a,v])=>{doc.line(x,y,x+110,y);doc.setFont('helvetica','bold');doc.text(String(v).toUpperCase(),x+55,y+4.5,{align:'center'});doc.setFont('helvetica','normal');doc.text(a,x+55,y+9,{align:'center'})});
-    await dl.save({filename:fname('Medicao para pagamento '+(cli.nome||'')+' '+(pgP.fim||today()))+'.pdf',data:doc.output('blob')});mark('PDF pronto para mostrar ao cliente');
+    await dl.save({filename:fname('Medicao cliente a pagar '+(cli.nome||'')+' '+(pgP.fim||today()))+'.pdf',data:doc.output('blob')});mark('PDF pronto para mostrar ao cliente');
   }catch(err){mark(err&&err.code==='declined'?'Download cancelado':'Não foi possível gerar o PDF')}finally{if(b.isConnected)b.textContent=t}}
 // Registra o pagamento: primeiro as medições em aberto, depois diárias e produção avulsa.
 function pgPaga(o,d){const g=pgData(o).L.find(x=>x.id===d.id),v0=r2(num(d.valor));if(!g||!(v0>0)){mark('Informe o valor');return}if(v0>g.pagar+.005){mark('O valor é maior que o devido: '+R(g.pagar));return}
@@ -2243,7 +2246,7 @@ function pgPaga(o,d){const g=pgData(o).L.find(x=>x.id===d.id),v0=r2(num(d.valor)
   save('obras',o.id);pgOpen=null;render();mark('Pagamento de '+R(v0)+' a '+g.nome+' registrado')}
 app.addEventListener('submit',e=>{const f=e.target;if(f.dataset.form!=='pgpag')return;e.preventDefault();e.stopImmediatePropagation();pgPaga(S.obras[cur],Object.fromEntries(new FormData(f)))},true);
 app.addEventListener('change',e=>{const k=e.target.dataset.pg;if(!k)return;pgP[k]=k==='ant'?e.target.checked:e.target.value;pgOpen=null;render()});
-Object.assign(NA,{pgPdf(b){pgPdf(b)},pgOpen(b){pgOpen=b.dataset.id||null;render()},
+Object.assign(NA,{medDsE(){const o=S.obras[cur],m=medList(o)[0];if(!m)return;m.dsc=medEntCt(o,medCalc(o,m).vo);save('obras',cur);render();mark('Entrada de '+R(m.dsc)+' descontada na medição')},pgPdf(b){pgPdf(b)},pgOpen(b){pgOpen=b.dataset.id||null;render()},
   pgPer(b){const v=b.dataset.v,h=today(),d=new Date();pgP.fim=h;pgP.ini=v==='tudo'?'':v==='mes'?mIni():v==='quin'?h.slice(0,8)+(+h.slice(8)>15?'16':'01'):ds(addD(d,-((d.getDay()+6)%7)));pgOpen=null;render()},
   pgLan(){eqV='ponto';pObra=cur;pProf='';pIni=pgP.ini;pFim=pgP.fim;location.hash='#equipe'},
   meReal(b){confirm2(b,()=>{const o=S.obras[cur],m=meList(o,meSel).find(z=>z.id===meMed);if(!m)return;const D=meCalc(o,meSel,m),k=Object.fromEntries(D.it.map(s=>[s.key,s]));let n=0;(o.rows||[]).forEach((r,i)=>{const s=r.l==3&&k[rk(r,i)];if(s){r.real=r2(clamp(s.pc*100));n++}});if(n)save('obras',cur);render();mark(n?'% realizado de '+n+' serviço'+(n>1?'s':'')+' atualizado':'Esta empreitada não está ligada aos serviços do orçamento')})}});
@@ -2778,10 +2781,10 @@ function medPages(doc,o,r){const W=297,H=210,rr={halign:'right'},B={fontStyle:'b
   doc.addPage('a4','landscape');
   if(r.modelo==='emp'){const M=meList(o,r.empId),m=M.find(z=>z.id===r.medId);if(!m)return;const D=meCalc(o,r.empId,m),x=(o.mob.emp||[]).find(z=>z.id===r.empId)||{};
     const y=pdfHead(mkDoc(doc,marca(o)),W,'MEDIÇÃO DE EMPREITEIRO Nº '+D.num,'Data: '+(dbr(m.data)||'—')+((m.ini||m.fim)?' · Período: '+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—'):''),[['OBRA: ',String(o.nome||'').toUpperCase()],['EMPREITEIRO: ',String(x.nome||S.prof[x.profId]?.nome||'').toUpperCase()]]);
-    doc.autoTable({startY:y,head:[['ITEM','SERVIÇO','UN','QTD CONTR.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body:D.it.map(s=>[s.n,s.d,s.u,qf3(s.q),f2(s.pu),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]).concat([[{content:'VALOR DESTA MEDIÇÃO',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},'']]).concat(D.ret?[[{content:'RETENÇÃO ('+pc(D.ret)+')',colSpan:9,styles:{halign:'right'}},{content:'- '+f2(D.retV),styles:rr},'']]:[]).concat([[{content:'VALOR A PAGAR',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.liq),styles:{...B,...rr}},'']]),theme:'grid',margin:{left:14,right:14,bottom:14},styles:ST,headStyles:HS,columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:19,...rr},4:{cellWidth:21,...rr},5:{cellWidth:19,...rr},6:{cellWidth:20,...rr},7:{cellWidth:20.5,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
+    doc.autoTable({startY:y,head:[['ITEM','SERVIÇO','UN','QTD CONTR.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body:D.it.map(s=>[s.n,s.d,s.u,qf3(s.q),f2(s.pu),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]).concat([[{content:'VALOR DESTA MEDIÇÃO',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},'']]).concat(D.ret?[[{content:'RETENÇÃO ('+pc(D.ret)+')',colSpan:9,styles:{halign:'right'}},{content:'- '+f2(D.retV),styles:rr},'']]:[]).concat([[{content:MPG?'CLIENTE A PAGAR':'VALOR A PAGAR',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.liq),styles:{...B,...rr}},'']]),theme:'grid',margin:{left:14,right:14,bottom:14},styles:ST,headStyles:HS,columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:19,...rr},4:{cellWidth:21,...rr},5:{cellWidth:19,...rr},6:{cellWidth:20,...rr},7:{cellWidth:20.5,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
   }else{const m=(o.med||[]).find(z=>z.id===r.medId);if(!m)return;const D=medCalc(o,m),cli=S.clientes[o.clienteId]||{};
     const y=pdfHead(mkDoc(doc,marca(o)),W,'BOLETIM DE MEDIÇÃO Nº '+D.num,'Data: '+(dbr(m.data)||'—')+((m.ini||m.fim)?' · Período: '+(dbr(m.ini)||'—')+' a '+(dbr(m.fim)||'—'):''),[['OBRA: ',String(o.nome||'').toUpperCase()],['CLIENTE: ',String(cli.nome||'—').toUpperCase()]]);
-    doc.autoTable({startY:y,head:[['ITEM','DESCRIÇÃO','UN','QTD ORÇ.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body:D.it.map(s=>s.l<3?[{content:s.n,styles:B},{content:String(s.d||'').toUpperCase(),colSpan:8,styles:B},{content:f2(s.vm),styles:{...B,...rr}},{content:f2(s.vac),styles:{...B,...rr}}]:[s.n,String(s.d||'').toUpperCase(),s.u,qf3(s.q),f2(s.p),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]).concat([[{content:'VALOR DESTA MEDIÇÃO',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},'']]).concat(D.ent?[[{content:'DESCONTO DA ENTRADA ('+pc(D.ent)+')',colSpan:9,styles:{halign:'right'}},{content:'- '+f2(D.desc),styles:rr},'']]:[]).concat([[{content:MPG?'VALOR A PAGAR':'VALOR A RECEBER',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.liq),styles:{...B,...rr}},'']]),theme:'grid',margin:{left:14,right:14,bottom:14},styles:ST,headStyles:HS,columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:18,...rr},4:{cellWidth:20,...rr},5:{cellWidth:18,...rr},6:{cellWidth:19,...rr},7:{cellWidth:20.5,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
+    doc.autoTable({startY:y,head:[['ITEM','DESCRIÇÃO','UN','QTD ORÇ.','PREÇO UNIT.','ACUM. ANT.','ESTA MEDIÇÃO','ACUMULADO','% ACUM.','VALOR MEDIÇÃO','VALOR ACUM.']],body:D.it.map(s=>s.l<3?[{content:s.n,styles:B},{content:String(s.d||'').toUpperCase(),colSpan:8,styles:B},{content:f2(s.vm),styles:{...B,...rr}},{content:f2(s.vac),styles:{...B,...rr}}]:[s.n,String(s.d||'').toUpperCase(),s.u,qf3(s.q),f2(s.p),qf3(s.qa),qf3(s.qm),qf3(s.qac),P(s.pc),f2(s.vm),f2(s.vac)]).concat([[{content:'VALOR DESTA MEDIÇÃO',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.vm),styles:{...B,...rr}},'']]).concat(D.desc?[[{content:D.num>1?'RESTANTE DO DESCONTO':'DESCONTO',colSpan:9,styles:{halign:'right'}},{content:'- '+f2(D.desc),styles:rr},'']]:[]).concat([[{content:MPG?'CLIENTE A PAGAR':'VALOR A RECEBER',colSpan:9,styles:{...B,halign:'right'}},{content:f2(D.liq),styles:{...B,...rr}},'']]),theme:'grid',margin:{left:14,right:14,bottom:14},styles:ST,headStyles:HS,columnStyles:{0:{cellWidth:13},2:{cellWidth:11},3:{cellWidth:18,...rr},4:{cellWidth:20,...rr},5:{cellWidth:18,...rr},6:{cellWidth:19,...rr},7:{cellWidth:20.5,...rr},8:{cellWidth:15,...rr},9:{cellWidth:23,...rr},10:{cellWidth:23,...rr}},didDrawPage:pdfFoot(doc,W,H)});
   }}
 async function relPdf(b){const r=S.rel[relSel],o=r&&S.obras[r.obraId];if(!r||!o||!dl){mark('Download indisponível nesta visualização');return}const t=b.textContent;b.textContent='Gerando…';
   try{await jsPdfReady();const D=relData(o,r),cli=S.clientes[o.clienteId]||{},e=empDe(o),doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297,B={fontStyle:'bold'},rr={halign:'right'},HS={fillColor:[255,255,255],textColor:[10,26,58],lineWidth:{bottom:.5},lineColor:[10,26,58]},ST={font:'helvetica',fontSize:8.5,cellPadding:1.6,lineColor:[212,216,223],lineWidth:.2,textColor:0};
@@ -3541,7 +3544,7 @@ async function exCriar(){if(!COMP)await loadComp();
       eq:[{id:Q1,profId:pd.id,nome:pd.nome,funcao:'Pedreiro',qtd:1,dias:24,diaria:190,alim:25,transp:12,ctr:{ini:D(-60),fim:D(-31),pag:'semanalmente, às sextas-feiras',ren:[{id:exU('n'),de:D(-30),ate:D(29),data:D(-30)}]}},{id:Q2,profId:ca.id,nome:ca.nome,funcao:'Carpinteiro',qtd:1,dias:14,diaria:200,alim:25,transp:12,ctr:{ini:D(-54),fim:D(20),pag:'semanalmente, às sextas-feiras'}},{id:Q3,mens:true,profId:ms.id,nome:ms.nome,funcao:'Mestre de obras',qtd:1,dias:22,diaria:ms.diaria,alim:0,transp:0,ctr:{ini:D(-30),fim:D(60)}}]},
     desl:ter?{on:false}:{on:true,vis:16,km:36,consumo:10,comb:6.29,pedagio:0,alim:25,outros:0},
     bdiD:{...BDIREF},sim:{desc:3,marg:12},bdiF:{ac:4,s:.4,g:.4,r:1.2,df:1.1,l:8,das:6,ci:[{d:'Canteiro e instalações provisórias',q:1,u:'vb',p:2800},{d:'Água e energia da obra',q:5,u:'mês',p:320},{d:'Placa da obra',q:1,u:'un',p:380},{d:'ART, alvará e taxas',q:1,u:'vb',p:950},{d:'Limpeza final e entrega',q:1,u:'vb',p:900}].map(x=>({id:exU('c'),...x}))},
-    ctr:{num:'EXEMPLO-001',data:util(-82),regime:'global',entrada:20,forma:'medicao',prazoPg:5,alvara:'contratante',agua:'contratante'}});
+    ctr:{num:'EXEMPLO-001',data:util(-82),regime:'global',entrada:10,forma:'medicao',prazoPg:5,alvara:'contratante',agua:'contratante'}});
   const oc=o;ambObra(oc);
   /* gestão */
   if(ter||cli)o.gest={num:'EXEMPLO-GES-001',data:util(-84),ini:util(-78),meses:6,visMes:4,forma:'mensal',dia:10,taxa:0,itens:[['Administração e gestão da obra (contratos, controle da equipe, documentos e prestação de contas)','mês',6,2800],...(cli?[['Acompanhamento técnico de obra (visita técnica com registro em relatório)','visita',24,280]]:[]),['Elaboração de orçamento de obra (composições, quantitativos e preços)','m²',120,14],['Elaboração de cronograma físico-financeiro','vb',1,900],['Levantamento de quantitativos de materiais','m²',120,6],['Medição de serviços de empreiteiros e relatório mensal de andamento','mês',6,900]].map(([d,u,q,p])=>({id:exU('g'),d,u,q,p}))};
@@ -3567,7 +3570,8 @@ async function exCriar(){if(!COMP)await loadComp();
   /* medições do cliente: três, com o acumulado igual ao % realizado */
   const c0=calc(o),q3={},q2={},q1={};let g=-1;rows.forEach((r,i)=>{if(r.l==1)g++;if(r.l!=3||!(+r.real))return;const t=r2(qtd(r)*r.real/100),k=rk(r,i);if(g<=1)q1[k]=t;else if(g===2)q2[k]=t;else if(r.real>80){q2[k]=r2(t*.35);q3[k]=r2(t-q2[k])}else q3[k]=t});
   o.med=[{id:exU('d'),data:util(-52),ini:util(-78),fim:D(-53),obs:'Serviços conferidos na obra',q:q1},{id:exU('d'),data:util(-24),ini:D(-52),fim:D(-25),obs:'Estrutura concluída',q:q2},{id:exU('d'),data:util(-2),ini:D(-24),fim:D(-3),obs:'Aguardando pagamento',q:q3}];
-  L({data:util(-80),tipo:'receita',cat:'Medição / recebimento',desc:(cli?'Aporte inicial do cliente':'Entrada do contrato (20%)'),valor:r2(c0.venda*.2)});
+  L({data:util(-80),tipo:'receita',cat:'Medição / recebimento',desc:(cli?'Aporte inicial do cliente':'Entrada do contrato (10%)'),valor:r2(c0.venda*(cli?.2:.1))});
+  o.med[0].dsc=r2(c0.venda*.1);
   o.med.forEach((m,i)=>{const M=medCalc(o,m);m.lanc=L({data:i<2?util(i?-19:-47):m.data,venc:D(i<2?0:5),tipo:'receita',cat:'Medição / recebimento',desc:cli?'Aporte do cliente para a obra ('+(i+2)+'º)':'Medição nº '+(i+1),valor:r2(M.liq),status:i<2?'pago':'aberto'}).id});
   /* medições dos empreiteiros */
   o.medEmp={};const mE=(eid,p,l)=>{const Mx=meList(o,eid);l.forEach(([dd,k,st,ret_])=>{const ks={};empServ(o,eid).forEach(s=>{const r=rows.find((z,i)=>s.key===rk(z,i)||s.key===z.id),f=r?(+r.real||0)/100:.3;ks[s.key]=r2(s.q*f*k)});const m={id:exU('j'),data:util(dd),ini:D(dd-15),fim:D(dd-1),q:ks,ret:ret_};Mx.push(m);const v=r2(meCalc(o,eid,m).liq);if(v>0)m.lancId=L({data:m.data,venc:D(3),tipo:'despesa',cat:'Mão de obra',desc:'Medição nº '+Mx.length+' – empreitada '+p.nome,valor:v,status:st,empRef:oid+':'+eid,profId:p.id}).id})};
@@ -3703,7 +3707,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&b.
 app.addEventListener('input',e=>{
   const el=e.target;
   if(el.dataset.mq!=null||el.dataset.mp!=null){medInput(el);return}
-  if(el.dataset.mo==='ent'){const o=S.obras[cur];o.medEnt=el.value.trim()===''?null:num(el.value);save('obras',cur);patchMed();return}
+  if(el.dataset.mo==='dsc'){const o=S.obras[cur],m=medList(o)[0];if(!m)return;m.dsc=Math.max(0,num(el.value))||null;save('obras',cur);patchMed();return}
   if(el.dataset.pk){const k=el.dataset.pk,v=el.value.trim();if(k[0]==='i'&&cpPreco(k.slice(1),v===''?null:num(v))){}else if(v===''){if(S.precos[k])del('precos',k)}else{S.precos[k]={id:k,v:num(v)};save('precos',k)}patchComp();if(tab==='orcamento')patchOrcComp();return}
   if(el.dataset.ri!=null){const i=+el.dataset.ri,r=S.obras[cur].rows[i],x=r&&r.ins&&r.ins[+el.dataset.j];if(!x)return;const g=el.dataset.g;
     if(g==='k'||g==='p')x[g]=num(el.value);else if(g==='d'){const p=el.selectionStart,v=el.value.toUpperCase();if(v!==el.value){el.value=v;try{el.setSelectionRange(p,p)}catch(_){}}x.d=v}else x[g]=el.value;
@@ -3821,7 +3825,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 84 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 85 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
