@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 81): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 82): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -144,3 +144,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Busca no topo:** encontra telas, obras, clientes, equipe, fornecedores e composições.
 - **Sistema** (AGX, Terceiros, Clientes) agora é uma lista no topo. A cor da faixa mostra o sistema aberto.
 - **Painel:** obras em aberto com a próxima ação de cada uma, e o quadro **Precisa de atenção** (contas, contratos, materiais, diárias e cotações).
+
+## Novidades da versão 82
+
+- **Obra exemplo para apresentar o sistema** (no fim da tela Obras): em *Terceiros*, *Clientes* ou *AGX*, um botão cria uma casa em andamento com todos os módulos preenchidos: orçamento com SINAPI, memória de cálculo, BDI, cronograma, medições, equipe, contratos, contracheques, financeiro, contábil, almoxarifado, fornecedores, projetos, visitas e relatórios com imagens. Tudo é fictício, com datas que acompanham o dia de hoje. Outro botão refaz ou apaga tudo, sem tocar nos dados reais.

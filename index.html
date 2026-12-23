@@ -71,7 +71,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 81</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 82</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -342,7 +342,7 @@ function vObras(){
   let tv=0,te=0,tg=0,tl=0;const cnt={};l.forEach(([,o])=>{cnt[stOf(o)]=(cnt[stOf(o)]||0)+1});l.forEach(([,o])=>{const c=calc(o);if(stOf(o)!=='Cancelada')tv+=c.venda;te+=c.exV;tg+=c.gasto;tl+=c.lucroAp});
   return `<div class="top"><h1>Obras</h1><div class="btns"><button data-act="backup">Fazer backup (Excel)</button><button class="pri" data-act="novaObra">Nova obra</button></div></div>
   ${l.length?`<div class="kpis"><div class="kpi"><p>Obras</p><strong>${l.length}</strong><small>${ST.filter(x=>cnt[x]).map(x=>cnt[x]+' '+x.toLowerCase()).join(' · ')}</small></div><div class="kpi"><p>Carteira (venda, sem canceladas)</p><strong>${R(tv)}</strong></div><div class="kpi"><p>Executado</p><strong>${R(te)}</strong></div><div class="kpi"><p>Custo real</p><strong>${R(tg)}</strong></div><div class="kpi"><p>Lucro apropriado</p><strong class="${tl<0?'neg':'pos'}">${R(tl)}</strong></div></div>`:''}
-  ${form}${l.length?`<div class="grid">${cards}</div>`:(showForm.obra?'':noObra())}`;
+  ${form}${l.length?`<div class="grid">${cards}</div>`:(showForm.obra?'':noObra())}${showForm.obra?'':exCard()}`;
 }
 
 /* ---------- CLIENTES ---------- */
@@ -3391,6 +3391,138 @@ app.addEventListener('change',e=>{const el=e.target,d=el.dataset;
   else if(/\|alm\.it\.\d+\.p$/.test(d.b||'')){const x=gp(alO(),d.b.split('|')[2].split('.').slice(0,-1));if(x){x.pfix=x.p!=null;save('obras',cur)}}
   else if(/\|alm\.it\.\d+\.d$/.test(d.b||'')){el.value=el.value.toUpperCase();const x=gp(alO(),d.b.split('|')[2].split('.').slice(0,-1));if(x){x.d=el.value;save('obras',cur)}}});
 
+/* ---------- OBRA EXEMPLO PARA APRESENTAÇÃO: PREENCHE TODOS OS MÓDULOS DO SISTEMA ABERTO ---------- */
+// Tudo é fictício e leva a marca ex:1, para poder apagar de uma vez sem tocar nos dados reais. As datas acompanham o dia de hoje.
+const exId=()=>Object.values(S.obras).find(o=>o.ex)?.id||null;
+let exSeq=0;const exU=p=>'ex'+p+uid()+(exSeq++).toString(36);
+const exTxt=()=>AMB==='ter'?'uma construtora fictícia executa a obra e a AGX faz a gestão':AMB==='cli'?'um cliente fictício é o dono da obra e a AGX faz a gestão':'a AGX executa a obra para um cliente fictício';
+function exCard(){const id=exId();return `<div class="card" style="border-style:dashed"><h2 style="font-size:18px;margin-bottom:6px">Obra exemplo para apresentar o sistema</h2>
+  <p class="mut" style="margin:0 0 10px">${id?`A obra exemplo está em ${esc(ambNm(AMB))}. Enquanto ela existir, os valores dela somam no Painel, no Financeiro e no Contábil deste sistema. Apague quando terminar de apresentar.`:`Cria em ${esc(ambNm(AMB))} uma casa em andamento com todos os módulos preenchidos: ${exTxt()}. Os nomes, os valores e as datas são fictícios. Depois dá para apagar tudo com um botão.`}</p>
+  <div class="btns">${id?`<button class="pri" data-act="exAbrir">Abrir a obra exemplo</button><button data-act="exCriar" data-id="re">Refazer do zero, com as datas de hoje</button><button data-act="exApagar" data-id="ex">Apagar a obra exemplo</button>`:'<button class="pri" data-act="exCriar">Criar a obra exemplo</button>'}</div></div>`}
+function exLimpar(){const ids=new Set(Object.values(S.obras).filter(o=>o.ex).map(o=>o.id));let n=0;ids.forEach(id=>{del('obras',id);n++});
+  for(const c of AMBSEP)if(c!=='obras')for(const[k,x]of Object.entries(S[c]))if(x&&(x.ex||ids.has(x.obraId))){del(c,k);n++}
+  const b=S.config.bancos;if(b&&(b.l||[]).some(x=>x.ex)){b.l=b.l.filter(x=>!x.ex);save('config','bancos')}
+  if(ids.has(cur))cur=null;return n}
+// Desenhos simples no lugar das fotos, da nota e da assinatura
+function exCv(w,h,fn,png){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');if(!png){x.fillStyle='#fff';x.fillRect(0,0,w,h)}fn(x,w,h);return c.toDataURL(png?'image/png':'image/jpeg',.72)}
+function exFoto(t){return exCv(960,720,(x,w,h)=>{const R1=(c,a,b,d,e)=>{x.fillStyle=c;x.fillRect(a,b,d,e)};const g=x.createLinearGradient(0,0,0,460);g.addColorStop(0,'#8FC3EA');g.addColorStop(1,'#E4F1FA');x.fillStyle=g;x.fillRect(0,0,w,470);R1('#B98F62',0,470,w,250);R1('#A57C51',0,600,w,120);
+    const tij=(a,b,d,e)=>{R1('#C4683F',a,b,d,e);x.strokeStyle='#E3B79C';x.lineWidth=2;for(let y=b,k=0;y<b+e;y+=20,k++){x.beginPath();x.moveTo(a,y);x.lineTo(a+d,y);x.stroke();for(let q=a+(k%2?22:0);q<a+d;q+=44){x.beginPath();x.moveTo(q,y);x.lineTo(q,Math.min(y+20,b+e));x.stroke()}}};
+    if(t===0){for(let i=0;i<4;i++){R1('#6F5236',110+i*200,520,130,70);R1('#A9ADB0',125+i*200,532,100,44);x.strokeStyle='#4B4F54';x.lineWidth=4;for(let k=0;k<4;k++){x.beginPath();x.moveTo(150+i*200+k*16,532);x.lineTo(150+i*200+k*16,400);x.stroke()}for(let k=0;k<4;k++){x.beginPath();x.moveTo(146+i*200,425+k*28);x.lineTo(202+i*200,425+k*28);x.stroke()}}}
+    if(t===1||t===3){for(let i=0;i<5;i++)R1('#9BA0A4',130+i*168,210,26,310);R1('#8B9094',116,190,730,32);tij(156,300,142,220);tij(324,360,142,160);tij(492,260,142,260);tij(660,390,142,130);if(t===3)R1('#8B9094',116,178,730,14)}
+    if(t===2){R1('#D8D2C6',130,250,690,270);R1('#C9C1B2',130,250,330,270);x.fillStyle='#8B4A2B';x.beginPath();x.moveTo(90,255);x.lineTo(475,110);x.lineTo(860,255);x.closePath();x.fill();R1('#5E6F7D',210,320,120,90);R1('#5E6F7D',610,320,120,90);R1('#6B4B32',430,360,86,160);x.strokeStyle='#8A8F94';x.lineWidth=8;[560,690,820].forEach(q=>{x.beginPath();x.moveTo(q,180);x.lineTo(q,520);x.stroke()});[250,360,470].forEach(q=>{x.beginPath();x.moveTo(560,q);x.lineTo(820,q);x.stroke()})}
+    R1('rgba(10,26,58,.82)',0,664,w,56);x.fillStyle='#fff';x.font='600 26px Arial,sans-serif';x.fillText('IMAGEM ILUSTRATIVA · OBRA EXEMPLO',28,701)})}
+function exNota(num,forn,its,tot){return exCv(1000,1300,(x,w,h)=>{x.strokeStyle='#333';x.lineWidth=2;x.strokeRect(40,40,w-80,h-80);x.fillStyle='#0A1A3A';x.font='700 40px Arial,sans-serif';x.fillText('NOTA DE COMPRA Nº '+num,70,120);x.font='26px Arial,sans-serif';x.fillText(forn,70,170);x.fillStyle='#B3261E';x.font='700 30px Arial,sans-serif';x.fillText('EXEMPLO · SEM VALOR FISCAL',70,225);x.fillStyle='#222';x.beginPath();x.moveTo(40,255);x.lineTo(w-40,255);x.stroke();x.font='23px Arial,sans-serif';
+    its.forEach((z,i)=>{const y=310+i*62;x.fillText(String(z.d).slice(0,42),70,y);x.textAlign='right';x.fillText(fq(z.q)+' '+z.u,760,y);x.fillText(f2(z.q*z.p),w-70,y);x.textAlign='left'});x.font='700 34px Arial,sans-serif';x.textAlign='right';x.fillText('TOTAL R$ '+f2(tot),w-70,h-110);x.textAlign='left';
+    x.save();x.translate(w/2,h/2+80);x.rotate(-.5);x.fillStyle='rgba(179,38,30,.13)';x.font='700 150px Arial,sans-serif';x.textAlign='center';x.fillText('EXEMPLO',0,0);x.restore()})}
+const exAss=k=>exCv(420,130,x=>{x.strokeStyle='#0A1A3A';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(20,85);for(let i=1;i<9;i++)x.quadraticCurveTo(20+i*44-24,i%2?18+k*6:120,20+i*44,70+((i*k)%3)*9);x.stroke()},true);
+const exLogo=()=>exCv(300,300,x=>{x.fillStyle='#B45309';x.beginPath();x.moveTo(150,30);x.lineTo(270,130);x.lineTo(270,270);x.lineTo(30,270);x.lineTo(30,130);x.closePath();x.fill();x.fillStyle='#fff';x.font='700 110px Arial,sans-serif';x.textAlign='center';x.fillText('CM',150,225)},true);
+
+async function exCriar(){if(!COMP)await loadComp();
+  if(exId())exLimpar();exSeq=0;
+  const ter=AMB==='ter',cli=AMB==='cli',D=n=>{const x=addD(new Date(),n);return ds(x)},util=n=>{let x=addD(new Date(),n);while(x.getDay()===0||x.getDay()===6)x=addD(x,1);return ds(x)};
+  const P=(c,o)=>{o.ex=1;if(!o.id)o.id=exU(c[0]);S[c][o.id]=o;return o};
+  const oid=exU('o'),bco=exU('b');
+  S.config.bancos=S.config.bancos||{id:'bancos'};S.config.bancos.l=S.config.bancos.l||[];
+  /* clientes, empresa e fornecedores */
+  const cl=P('clientes',{nome:'Helena Exemplo Moreira',tipoCt:cli?'gestao':'obra',doc:'222.222.222-22',qualif:'brasileira, casada, comerciante',tel:'(71) 90000-0002',email:'cliente@exemplo.com',endereco:'Rua do Exemplo, 30, Pituba, Salvador/BA',cidade:'Salvador/BA'});
+  const em=ter?P('clientes',{nome:'Construtora Modelo Exemplo Ltda',tipoCt:'parc',doc:'33.333.333/0001-33',tel:'(71) 90000-0003',email:'construtora@exemplo.com',endereco:'Av. do Exemplo, 200, Sala 5, Salvador/BA',cidade:'Salvador/BA',foro:'Salvador/BA',rep:'Paulo Exemplo Andrade',repCpf:'333.333.333-33',creaEmp:'00000 (exemplo)',rt:'Paulo Exemplo Andrade',titulo:'Engenheiro Civil',crea:'00000/BA (exemplo)',pix:'construtora@exemplo.com',logo:exLogo()}):null;
+  const it=(d,u,p,cod,ant,dd=-12,val=20,x={})=>({id:exU('i'),d,u,p,cod,data:D(dd),val:D(val),hist:ant?[{data:D(dd-40),p:ant},{data:D(dd),p}]:[{data:D(dd),p}],...x});
+  const ins=re=>{const e=Object.entries(COMP.i).find(([,v])=>re.test(v[0]));return e?{c:e[0],p:+e[1][2]||0}:{c:'',p:0}},cim=ins(/^CIMENTO PORTLAND COMPOSTO CP II-32/),are=ins(/^AREIA MEDIA - POSTO/),blo=ins(/^BLOCO CERAMICO.*9 X 19 X 19/),cab=ins(/^CABO DE COBRE, FLEXIVEL.*2,5 MM2/);
+  const pr=(x,k,m)=>r2((x.p||m)*k);
+  const f1=P('forn',{nome:'Depósito Exemplo Materiais',doc:'44.444.444/0001-44',ramo:'Material básico',contato:'Rosa Exemplo',tel:'(71) 90000-0011',email:'deposito@exemplo.com',cidade:'Salvador/BA',endereco:'Rua do Depósito, 10, Salvador/BA',prazo:'2 dias úteis',pag:'28 dias no boleto',pix:'deposito@exemplo.com',itens:[it('CIMENTO PORTLAND COMPOSTO CP II-32','kg',pr(cim,1,.9),cim.c,pr(cim,.92,.8),-12,20,{marca:'Marca A'}),it('AREIA MÉDIA','m³',pr(are,1,130),are.c),it('BLOCO CERÂMICO 9 X 19 X 19 CM','un',pr(blo,1,1.1),blo.c)]});
+  const f2_=P('forn',{nome:'Casa do Construtor Exemplo',doc:'55.555.555/0001-55',ramo:'Material básico e acabamento',contato:'Davi Exemplo',tel:'(71) 90000-0012',cidade:'Lauro de Freitas/BA',endereco:'Av. do Exemplo, 900, Lauro de Freitas/BA',prazo:'5 dias úteis',pag:'À vista com desconto',itens:[it('CIMENTO PORTLAND COMPOSTO CP II-32','kg',pr(cim,1.06,.95),cim.c,null,-8,25,{marca:'Marca B'}),it('AREIA MÉDIA','m³',pr(are,.94,122),are.c),it('BLOCO CERÂMICO 9 X 19 X 19 CM','un',pr(blo,.97,1.05),blo.c,null,-50,-5)]});
+  const f3=P('forn',{nome:'Elétrica e Hidráulica Exemplo',doc:'66.666.666/0001-66',ramo:'Elétrico e hidráulico',contato:'Lia Exemplo',tel:'(71) 90000-0013',cidade:'Salvador/BA',endereco:'Rua da Luz, 55, Salvador/BA',prazo:'3 dias úteis',pag:'30 dias',itens:[it('CABO DE COBRE FLEXÍVEL 2,5 MM²','m',pr(cab,1,2.4),cab.c),it('TUBO PVC SOLDÁVEL 25 MM','m',4.9,'')]});
+  /* equipe */
+  const pf=(nome,funcao,tipo,x)=>P('prof',{nome,funcao,tipo,doc:x.doc,tel:'(71) 90000-01'+x.n,pix:'(71) 90000-01'+x.n,endereco:'Rua do Exemplo, '+x.n+', Salvador/BA',diaria:0,alim:0,transp:0,...x.v});
+  const pd=pf('Carlos Exemplo Souza','Pedreiro','Diarista',{n:21,doc:'111.111.111-11',v:{diaria:190,alim:25,transp:12}}),sv=pf('João Exemplo Santos','Servente','Diarista',{n:22,doc:'444.444.444-44',v:{diaria:120,alim:25,transp:12}}),ca=pf('Pedro Exemplo Lima','Carpinteiro','Diarista',{n:23,doc:'555.555.555-55',v:{diaria:200,alim:25,transp:12}});
+  const ms=pf('Antônio Exemplo Reis','Mestre de obras','Mensalista',{n:24,doc:'666.666.666-66',v:{salario:3800,vt:220,va:440,dut:22,hm:220,regime:'simples'}});ms.diaria=r2(cltCalc(ms).dia);
+  const pp=pf('Rafael Exemplo Costa','Pintor','Produção',{n:25,doc:'777.777.777-77',v:{pServ:'Selador em parede externa',pUn:'m²',pVal:6}}),e1=pf('José Exemplo da Silva','Pedreiro','Empreiteiro / subempreiteiro',{n:26,doc:'888.888.888-88',v:{servico:'Alvenaria e reboco',pagto:'por medição quinzenal'}}),e2=pf('Marta Exemplo Nunes','Eletricista','Empreiteiro / subempreiteiro',{n:27,doc:'77.777.777/0001-77',v:{empresa:'MN Exemplo Instalações',servico:'Instalações elétricas',valorEmp:5200,pagto:'50% no meio e 50% no fim'}});
+  /* orçamento: [título] ou [código, quantidade, previsto %, realizado %, início (dia), dias úteis, memória] */
+  const R0=[['SERVIÇOS PRELIMINARES'],['98524',220,100,100,-78,3],['98458',44,100,100,-76,3],['99059',52,100,100,-74,3],
+   ['FUNDAÇÃO'],['93358',18,100,100,-71,5],['96619',24,100,100,-66,2],['96558',8.5,100,100,-63,4],['98557',46,100,100,-57,2],['93382',9,100,100,-55,2],
+   ['ESTRUTURA'],['92263',78,100,100,-54,6],['92762',680,100,100,-50,8],['92759',210,100,100,-50,8],['103672',5.2,100,100,-40,3],['106059',132,100,100,-36,8],
+   ['ALVENARIA E REVESTIMENTO'],['103328',0,100,92,-30,18,[['Paredes externas',2,24,null,2.8],['Paredes internas',1,64,null,2.8],['Desconto das portas',-7,.8,null,2.1],['Desconto das janelas',-6,1.5,null,1.2]]],['87879',590,75,65,-14,14],['87529',560,40,30,-8,20],['87640',118,0,0,14,6],
+   ['COBERTURA'],['92539',138,60,50,-9,10],['94201',138,20,10,-2,8],
+   ['INSTALAÇÕES'],['=INSTALAÇÕES ELÉTRICAS'],['91855',240,60,55,-12,12],['91926',980,20,15,-3,14],['91996',32,0,0,22,4],['92023',14,0,0,22,4],['93654',8,0,0,26,2],['101875',1,0,0,26,2],['=INSTALAÇÕES HIDROSSANITÁRIAS'],['94648',86,50,45,-10,8],['89714',34,50,50,-10,8],['102607',1,0,0,12,1],['86931',2,0,0,50,2],
+   ['ESQUADRIAS'],['91332',7,0,0,40,4],['94570',10.8,0,0,36,4],
+   ['PISOS, PINTURA E ENTREGA'],['87257',112,0,0,26,10],['87267',46,0,0,24,8],['88415',134,15,10,-2,6],['88497',560,0,0,34,14],['88489',690,0,0,50,14],['BANCADA',2.4,0,0,48,2],['99803',112,0,0,66,2]];
+  const rows=[],cr={r:{},sab:false,fac:true,extra:[]};
+  R0.forEach(a=>{if(a.length===1){const s=a[0][0]==='=';rows.push({id:exU('t'),l:s?2:1,d:s?a[0].slice(1):a[0]});return}
+    let r;if(a[0]==='BANCADA')r={id:exU('r'),l:3,src:'Próprio',cod:'',d:'BANCADA DE GRANITO SOB MEDIDA, INSTALADA',u:'m²',q:a[1],ins:[{t:'mat',d:'GRANITO CINZA 2 CM',u:'m²',k:1.05,p:340},{t:'mat',d:'MÃO-FRANCESA METÁLICA',u:'un',k:2,p:28},{t:'mo',d:'MARMORISTA',u:'h',k:3,p:32}],mat:413,mo:96};
+    else{if(!COMP.c[a[0]])return;r=rowFromComp(a[0],a[1]);r.id=exU('r')}
+    r.prev=a[2];r.real=a[3];if(a[6]){r.mem={perda:0,L:a[6].map(([d,n,c,l,h])=>({d,n,c,l,h}))};r.q=r2(memTot(r.mem))}
+    if(a[0]==='87257'){r.adi=8}rows.push(r);cr.r[r.id]={ini:util(a[4]),dias:a[5]}});
+  const row=k=>rows.find(r=>r.cod===k),E1=exU('e'),E2=exU('e'),Q1=exU('q'),Q2=exU('q'),Q3=exU('q');
+  [['103328',26],['87879',7],['87529',22]].forEach(([k,p])=>{const r=row(k);if(r){r.moX=true;r.moBy='e:'+E1;r.moPu=p}});
+  ['91855','91926','91996','92023','93654','101875'].forEach(k=>{const r=row(k);if(r){r.moX=true;r.moBy='e:'+E2}});
+  ['93358','96619','96558','93382'].forEach(k=>{const r=row(k);if(r){r.moX=true;r.moBy='d:'+Q1}});['92263','106059'].forEach(k=>{const r=row(k);if(r){r.moX=true;r.moBy='d:'+Q2}});
+  const o=P('obras',{id:oid,nome:'OBRA EXEMPLO – Casa térrea 120 m²',clienteId:cl.id,empId:em?em.id:'',endereco:'Rua das Flores, 100, Lote 12, Itapuã, Salvador/BA',inicio:util(-78),fim:D(82),status:'Em andamento',tipo:ter||cli?'gestao':'',bdi:25,imp:6,desc:0,rows,cron:cr,
+    mob:{on:true,misto:true,emp:[{id:E1,profId:e1.id,nome:e1.nome,desc:'Alvenaria, chapisco e reboco',porServ:true,valor:0,prazo:D(6),ctr:{ini:D(-30),fim:D(6),ret:5,pag:'por medição quinzenal dos serviços executados'}},{id:E2,profId:e2.id,nome:e2.nome,desc:'Instalações elétricas',valor:5200,prazo:D(34),ctr:{ini:D(-12),fim:D(34),pag:'50% no meio e 50% no fim dos serviços'}}],
+      eq:[{id:Q1,profId:pd.id,nome:pd.nome,funcao:'Pedreiro',qtd:1,dias:24,diaria:190,alim:25,transp:12,ctr:{ini:D(-60),fim:D(-31),pag:'semanalmente, às sextas-feiras',ren:[{id:exU('n'),de:D(-30),ate:D(29),data:D(-30)}]}},{id:Q2,profId:ca.id,nome:ca.nome,funcao:'Carpinteiro',qtd:1,dias:14,diaria:200,alim:25,transp:12,ctr:{ini:D(-54),fim:D(20),pag:'semanalmente, às sextas-feiras'}},{id:Q3,mens:true,profId:ms.id,nome:ms.nome,funcao:'Mestre de obras',qtd:1,dias:22,diaria:ms.diaria,alim:0,transp:0,ctr:{ini:D(-30),fim:D(60)}}]},
+    desl:ter?{on:false}:{on:true,vis:16,km:36,consumo:10,comb:6.29,pedagio:0,alim:25,outros:0},
+    bdiD:{...BDIREF},sim:{desc:3,marg:12},bdiF:{ac:4,s:.4,g:.4,r:1.2,df:1.1,l:8,das:6,ci:[{d:'Canteiro e instalações provisórias',q:1,u:'vb',p:2800},{d:'Água e energia da obra',q:5,u:'mês',p:320},{d:'Placa da obra',q:1,u:'un',p:380},{d:'ART, alvará e taxas',q:1,u:'vb',p:950},{d:'Limpeza final e entrega',q:1,u:'vb',p:900}].map(x=>({id:exU('c'),...x}))},
+    ctr:{num:'EXEMPLO-001',data:util(-82),regime:'global',entrada:20,forma:'medicao',prazoPg:5,alvara:'contratante',agua:'contratante'}});
+  const oc=o;ambObra(oc);
+  /* gestão */
+  if(ter||cli)o.gest={num:'EXEMPLO-GES-001',data:util(-84),ini:util(-78),meses:6,visMes:4,forma:'mensal',dia:10,taxa:0,itens:[['Administração e gestão da obra (contratos, controle da equipe, documentos e prestação de contas)','mês',6,2800],...(cli?[['Acompanhamento técnico de obra (visita técnica com registro em relatório)','visita',24,280]]:[]),['Elaboração de orçamento de obra (composições, quantitativos e preços)','m²',120,14],['Elaboração de cronograma físico-financeiro','vb',1,900],['Levantamento de quantitativos de materiais','m²',120,6],['Medição de serviços de empreiteiros e relatório mensal de andamento','mês',6,900]].map(([d,u,q,p])=>({id:exU('g'),d,u,q,p}))};
+  empSync(o);
+  /* levantamento e almoxarifado */
+  levOf(o);lvGen(o);{const s={...o,lev:{et:[]}};lvGen(s);almSync(o,lvData(s).res.filter(g=>String(g.d||'').trim()))}
+  const A=almOf(o);A.sinc=today();A.src='orc';A.sem=almSemComp(o);o.orcFim=util(-82);
+  const ac=(re)=>A.it.find(x=>x.cat==='mat'&&re.test(x.d)),fn=(re,k,mn=1)=>{const x=ac(re);return x&&+x.prev>0?[x,/^(m³|kg|l|m²|m)$/i.test(x.u)?r2(x.prev*k):Math.max(mn,Math.round(x.prev*k))]:null};
+  const L=(o_)=>P('lanc',{obraId:oid,status:'pago',conta:bco,fornId:'',...o_});
+  const nota=(num,dd,fo,its,dir)=>{const n={id:exU('n'),num,data:util(dd),fornId:fo.id,forn:'',dir:!!dir,it:its.filter(Boolean).map(([x,q])=>({id:exU('z'),itId:x.id,q,p:x.p??10}))};if(!n.it.length)return null;A.nf.push(n);const v=alNfV(n),its2=n.it.map(z=>{const x=A.it.find(k=>k.id===z.itId);return {d:x.d,u:x.u,q:z.q,p:z.p}});
+    P('fotos',{obraId:oid,nfId:n.id,tipo:'img',nm:'Nota '+num+' (exemplo).jpg',img:exNota(num,fo.nome,its2.slice(0,14),v),w:1000,h:1300,data:n.data,ord:1});n.lancId=L({data:n.data,tipo:'despesa',cat:'Material',desc:'Material – nota '+num+' – '+fo.nome,valor:v,fornId:fo.id}).id;return n};
+  const n1=nota('1041',-68,f1,[fn(/^CIMENTO PORTLAND COMPOSTO/,.55),fn(/^AREIA MEDIA/,.55),fn(/^BRITA|^PEDRA BRITADA/,1)]),n2=nota('1187',-52,f2_,[fn(/^CONCRETO USINADO/,1),fn(/^ACO CA-50/,1),fn(/^ACO CA-60/,1),fn(/^CHAPA.*COMPENSAD/,1)],true),n3=nota('1302',-31,f1,[fn(/^BLOCO CERAMICO/,1),fn(/^CAL HIDRATADA/,.6),fn(/^CIMENTO PORTLAND COMPOSTO/,.25)]),n4=nota('2210',-11,f3,[fn(/^ELETRODUTO/,.7),fn(/^CABO DE COBRE/,.4),fn(/^TUBO PVC,? SOLDAVEL|^TUBO PVC.*SOLD/,.6)]);
+  const env=(n,num,dd,k)=>{if(!n)return;A.env.push({id:exU('v'),num:'ENV-'+today().slice(0,4)+'-00'+num,data:util(dd),rec:ms.nome,tr:'Caminhão do fornecedor',it:n.it.map(z=>({id:exU('w'),itId:z.itId,q:k===1?z.q:Math.max(1,Math.floor(z.q*k))}))})};
+  env(n1,1,-66,1);env(n3,2,-29,.9);env(n4,3,-9,.8);
+  const bl=ac(/^BLOCO CERAMICO/);if(bl){const q=almQ(o)[bl.id];bl.envA=Math.ceil(q.prev*1.04-q.env);bl.envDt=D(-4);bl.adm='Quebra maior no transporte e ajuste de parede na obra'}
+  const tl=(cat,d,qi,x={})=>{const z={id:exU('f'),cat,src:'man',d:d.toUpperCase(),u:'un',qi,prev:null,...x};A.it.push(z);return z};
+  const T=[tl('fer','Betoneira 400 L',1,{pat:'EX-001'}),tl('fer','Furadeira de impacto',2,{pat:'EX-002'}),tl('fer','Serra mármore',1,{pat:'EX-003'}),tl('fer','Carrinho de mão',3),tl('fer','Nível a laser',1,{pat:'EX-004'}),tl('fer','Colher de pedreiro',4)],
+    G=[tl('epi','Capacete com jugular',10,{ca:'00001 (exemplo)'}),tl('epi','Botina de segurança',10,{ca:'00002 (exemplo)'}),tl('epi','Óculos de proteção',12,{ca:'00003 (exemplo)'}),tl('epi','Luva de vaqueta',20,{ca:'00004 (exemplo)'}),tl('epi','Cinto tipo paraquedista',2,{ca:'00005 (exemplo)'})];tl('out','Escora metálica',40);tl('out','Cone de sinalização',6);
+  const ret=(num,dd,p,l,ass)=>{const n={id:exU('m'),num:'ALM-'+today().slice(0,4)+'-00'+num,data:util(dd),profId:p.id,nome:p.nome,doc:p.doc,funcao:p.funcao,it:l.map(([z,q])=>({id:exU('k'),itId:z.id,cat:z.cat,d:z.d,ca:z.ca||'',pat:z.pat||'',q,est:z.cat==='epi'?'Novo':'Bom'}))};A.ret.push(n);if(ass)n.sig={prof:{img:exAss(ass),nome:p.nome,doc:p.doc,em:new Date(pd2(n.data).getTime()+9*36e5).toISOString(),hash:ctrHash(almTermo(o,n).P)}};return n};
+  const t1=ret(1,-59,pd,[[T[1],1],[T[5],1],[G[0],1],[G[1],1],[G[2],1],[G[3],2]],1);t1.it[0].dev=1;t1.it[0].dt=util(-20);ret(2,-53,ca,[[T[2],1],[G[0],1],[G[1],1],[G[4],1]],2);ret(3,-1,sv,[[T[3],1],[G[0],1],[G[1],1],[G[3],1]],0);
+  /* contrato de material */
+  o.ctMat=[{id:exU('x'),num:'EXEMPLO-MAT-001',data:util(-70),fornId:f1.id,entrega:'em até 2 dias úteis após cada pedido',pag:'em 28 dias após cada entrega, por boleto',it:[/^CIMENTO PORTLAND COMPOSTO/,/^AREIA MEDIA/,/^BLOCO CERAMICO/].map(ac).filter(Boolean).map(x=>({id:exU('y'),d:x.d,u:x.u,q:x.prev,p:x.p}))}];
+  /* medições do cliente: três, com o acumulado igual ao % realizado */
+  const c0=calc(o),q3={},q2={},q1={};let g=-1;rows.forEach((r,i)=>{if(r.l==1)g++;if(r.l!=3||!(+r.real))return;const t=r2(qtd(r)*r.real/100),k=rk(r,i);if(g<=1)q1[k]=t;else if(g===2)q2[k]=t;else if(r.real>80){q2[k]=r2(t*.35);q3[k]=r2(t-q2[k])}else q3[k]=t});
+  o.med=[{id:exU('d'),data:util(-52),ini:util(-78),fim:D(-53),obs:'Serviços conferidos na obra',q:q1},{id:exU('d'),data:util(-24),ini:D(-52),fim:D(-25),obs:'Estrutura concluída',q:q2},{id:exU('d'),data:util(-2),ini:D(-24),fim:D(-3),obs:'Aguardando pagamento',q:q3}];
+  const nmR=cli?'Aporte do cliente – ':'';L({data:util(-80),tipo:'receita',cat:'Medição / recebimento',desc:(cli?'Aporte inicial do cliente':'Entrada do contrato (20%)'),valor:r2(c0.venda*.2)});
+  o.med.forEach((m,i)=>{const M=medCalc(o,m);m.lanc=L({data:i<2?util(i?-19:-47):m.data,venc:D(i<2?0:5),tipo:'receita',cat:'Medição / recebimento',desc:nmR+'Medição nº '+(i+1),valor:r2(M.liq),status:i<2?'pago':'aberto'}).id});
+  /* medições dos empreiteiros */
+  o.medEmp={};const mE=(eid,p,l)=>{const Mx=meList(o,eid);l.forEach(([dd,k,st,ret_])=>{const ks={};empServ(o,eid).forEach(s=>{const r=rows.find((z,i)=>s.key===rk(z,i)||s.key===z.id),f=r?(+r.real||0)/100:.3;ks[s.key]=r2(s.q*f*k)});const m={id:exU('j'),data:util(dd),ini:D(dd-15),fim:D(dd-1),q:ks,ret:ret_};Mx.push(m);const v=r2(meCalc(o,eid,m).liq);if(v>0)m.lancId=L({data:m.data,venc:D(3),tipo:'despesa',cat:'Mão de obra',desc:'Medição nº '+Mx.length+' – empreitada '+p.nome,valor:v,status:st,empRef:oid+':'+eid,profId:p.id}).id})};
+  mE(E1,e1,[[-15,.45,'pago',5],[-1,.5,'aberto',5]]);mE(E2,e2,[[-3,1,'pago',0]]);
+  /* diárias, produção, adiantamentos e pagamentos */
+  const pt=x=>P('ponto',{obraId:oid,...x});let nd=0;for(let k=-32;k<=0;k++){const x=addD(new Date(),k),w=x.getDay();if(w===0||w===6)continue;nd++;[[pd,0],[sv,1],[ca,2]].forEach(([p,j])=>{const t=(nd+j*5)%11;if(t===7){pt({data:ds(x),profId:p.id,nome:p.nome,tipo:'falta',obs:''});return}pt({data:ds(x),profId:p.id,nome:p.nome,tipo:'dia',dias:t===3?.5:1,diaria:p.diaria,alim:p.alim,transp:p.transp,obs:''})})}
+  pt({data:util(-2),profId:pp.id,nome:pp.nome,tipo:'prod',d:'Selador em parede externa',u:'m²',q:13.4,p:6,obs:''});
+  const pg=(p,dd,v,tp)=>{const l=L({data:util(dd),tipo:'despesa',cat:'Mão de obra',desc:(tp==='pag'?'Pagamento ':'Adiantamento ')+p.nome+(tp==='pag'?' (PIX)':''),valor:v,profId:p.id});pt({data:util(dd),profId:p.id,nome:p.nome,tipo:tp,valor:v,forma:'PIX',lancId:l.id})};
+  [pd,sv,ca].forEach((p,j)=>{const v=Object.values(S.ponto).filter(x=>x.ex&&x.profId===p.id&&x.data<=D(-10)).reduce((a,x)=>a+ptTot(x),0);if(v>0)pg(p,-9,r2(v),'pag');if(!j)pg(p,-3,200,'adiant')});
+  L({data:util(-26),tipo:'despesa',cat:'Mão de obra',desc:'Folha do mês – '+ms.nome,valor:r2(cltCalc(ms).total||ms.diaria*22),profId:ms.id});
+  L({data:util(-58),tipo:'despesa',cat:'Mão de obra',desc:'Equipe da fundação e da estrutura (diárias)',valor:8600});
+  /* outros lançamentos, para o financeiro ficar perto do custo do que foi executado */
+  L({data:util(-60),tipo:'despesa',cat:'Equipamento',desc:'Aluguel de betoneira e escoras',valor:1450});L({data:util(-75),tipo:'despesa',cat:'Administrativo',desc:'ART, placa da obra e taxas',valor:1330});L({data:util(-18),tipo:'despesa',cat:'Impostos',desc:'Impostos sobre a medição nº 1',valor:r2(medCalc(o,o.med[0]).liq*.06)});
+  L({data:util(-6),venc:D(-1),tipo:'despesa',cat:'Equipamento',desc:'Aluguel de andaime (vencida, para mostrar o aviso)',valor:680,status:'aberto'});L({data:util(-4),venc:D(12),tipo:'despesa',cat:'Material',desc:'Madeira do telhado – boleto',valor:2900,status:'aberto',fornId:f2_.id});
+  {const c=calc(o),dif=r2(c.exC*.96-c.gasto);if(dif>600)[[-64,.3,'Formas, pregos e arame'],[-37,.4,'Laje pré-moldada e complementos'],[-13,.3,'Material de reboco e telhado']].forEach(([dd,k,d])=>L({data:util(dd),tipo:'despesa',cat:'Material',desc:d,valor:r2(dif*k),fornId:f2_.id}))}
+  /* projetos e visitas */
+  const pj=P('proj',{nome:'Projeto arquitetônico – Casa exemplo',tipo:'Arquitetônico',clienteId:cl.id,status:'Entregue',modo:'m2',area:120,vm2:32,data:util(-110),visitas:2,km:36,horasV:2,tv:1,taxas:320,margem:15,imp:6,prazo:30,pag:'50% na aprovação e 50% na entrega'});
+  P('proj',{nome:'Regularização do imóvel – exemplo',tipo:'Regularização / as built',clienteId:cl.id,status:'Proposta',modo:'fixo',fixo:2600,data:util(-6),visitas:1,km:36,horasV:2,tv:1,taxas:450,margem:15,imp:6,prazo:45,pag:'50% na aprovação e 50% na entrega'});
+  pj.lancId=P('lanc',{data:util(-88),obraId:'',projId:pj.id,tipo:'receita',cat:'Projetos / serviços técnicos',desc:'Projeto arquitetônico (exemplo)',valor:r2(projCalc(pj).preco),status:'pago',conta:bco}).id;
+  (ter?[[-20,'Outro','Reunião no escritório da construtora para fechar a medição'],[-5,'Outro','Entrega de documentos e prestação de contas']]:[[-33,'Acompanhamento de obra','Conferência da laje antes da concretagem'],[-19,'Acompanhamento de obra','Alvenaria e prumo'],[-5,'Acompanhamento de obra','Conferência da medição nº 3']]).forEach(([dd,fin,obs])=>P('vis',{data:util(dd),fin,obraId:oid,projId:'',km:36,consumo:10,comb:6.29,pedagio:0,kmv:0,alim:25,horas:2,tv:1,margem:0,obs}));
+  /* relatórios com fotos */
+  const rl=(x,fs)=>{const r=P('rel',{obraId:oid,...x});fs.forEach(([t,leg],i)=>P('fotos',{relId:r.id,obraId:oid,img:exFoto(t),w:960,h:720,leg,data:D(-4-i),ord:i}));return r};
+  const nmRt=em?em.rt:EMP().rt||'';
+  rl({tipo:'semanal',modelo:'empresa',num:'11',ini:D(-8),fim:D(-2),data:D(-2),resp:nmRt,tempo:'Sol na maior parte; chuva na quarta à tarde',chuva:.5,servTxt:'Concluída a maior parte da alvenaria. Chapisco em andamento nas paredes internas. Iniciado o reboco da sala e a trama do telhado.',ocor:'Atraso de um dia na entrega dos blocos cerâmicos.',seg:'Conversa de segurança na segunda-feira. Equipe com EPI. Linha de vida instalada para o telhado.',prox:'Terminar a trama do telhado e começar o telhamento.',medId:o.med[2].id},[[3,'Alvenaria e laje concluídas'],[2,'Reboco e estrutura do telhado']]);
+  rl({tipo:'mensal',modelo:'empresa',num:'02',ini:D(-52),fim:D(-24),data:D(-24),resp:nmRt,tempo:'Tempo firme na maior parte do mês',chuva:2,servTxt:'Executadas as formas, a armação, a concretagem dos pilares e a laje. Iniciada a alvenaria.',ocor:'Dois dias parados por chuva.',seg:'Entrega de EPI registrada em termo assinado.',prox:'Alvenaria, chapisco e instalações embutidas.',fin:!ter&&!cli,medId:o.med[1].id},[[0,'Fundação concretada e arranque dos pilares'],[1,'Início da alvenaria']]);
+  rl({tipo:'semanal',modelo:'emp',empId:E1,num:'01',ini:D(-16),fim:D(-1),data:D(-1),resp:nmRt,tempo:'Sol',chuva:0,efEmp:4,servTxt:'Alvenaria das paredes internas e chapisco.',ocor:'Sem ocorrências.',seg:'Equipe com EPI.',prox:'Reboco dos quartos.'},[]);
+  A.h=almHash(o);S.config.bancos.l.push({id:bco,nome:'Banco Exemplo',ag:'0001',cc:'00000-0',saldoIni:15000,ex:1});
+  save('config','bancos');for(const c of AMBSEP)for(const[k,x]of Object.entries(S[c]))if(x.ex)save(c,k);
+  cur=oid;try{ls.set(OBK,cur)}catch(e){}return oid}
+Object.assign(NA,{
+  exAbrir(){cur=exId();try{ls.set(OBK,cur)}catch(e){}location.hash='#dashboard'},
+  exCriar(b){const go=async()=>{const t=b.textContent;b.textContent='Montando a obra exemplo…';b.disabled=true;try{await exCriar();render();scrollTo(0,0);mark('Obra exemplo pronta: todos os módulos estão preenchidos')}catch(e){console.error(e);mark('Não foi possível criar a obra exemplo');if(exId())exLimpar();render()}finally{if(b.isConnected){b.textContent=t;b.disabled=false}}};b.dataset.id==='re'?confirm2(b,go):go()},
+  exApagar(b){confirm2(b,()=>{const n=exLimpar();render();mark('Obra exemplo apagada ('+n+' registros)')})}
+});
+
 const V={almoxarifado:vAlm,arquivo:vArq,gestao:vGest,obras:vObras,clientes:vClientes,orcamento:vOrc,composicoes:vComp,financeiro:vFin,fisico:vFis,cronograma:vCrono,materiais:vMat,contrato:vCtr,medicao:vMed,fornecedores:vForn,equipe:vEq,projetos:vProj,contabil:vCont,painel:vPainel,dashboard:vDash,bdi:vBdi,relatorios:vRel};
 function render(){
   if(!loaded)return;
@@ -3608,7 +3740,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 81 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 82 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
