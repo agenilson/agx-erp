@@ -79,7 +79,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 92</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 93</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -3784,7 +3784,7 @@ Object.assign(NA,{
 });
 
 /* ---------- ALINHAMENTO DAS COLUNAS NAS IMPRESSÕES (todas as tabelas em PDF e a visualização na tela) ---------- */
-const ALK=[['item','Item','center'],['cod','Fonte e código','center'],['desc','Descrição','left'],['un','Unidade','center'],['qtd','Quantidade e %','right'],['pu','Preço unitário','right'],['tot','Preço total e total','right']],ALN={left:'Esquerda',center:'Centro',right:'Direita'};
+const ALK=[['item','Item','center'],['cod','Fonte e código','center'],['descT','Título da descrição','center'],['desc','Descrição','left'],['un','Unidade','center'],['qtd','Quantidade e %','right'],['pu','Preço unitário','right'],['tot','Preço total e total','right']],ALN={left:'Esquerda',center:'Centro',right:'Direita'};
 const alCfg=()=>(S.config.impr||{}).al||{},alDe=k=>{const v=alCfg()[k];return ALN[v]?v:(ALK.find(z=>z[0]===k)||[])[2]},alVert=()=>alCfg().vert==='top'?'top':'middle';
 // Descobre o tipo de cada coluna pelo título
 function alCols(H){const N=H.map(h=>norm(h).toUpperCase().replace(/\s+/g,' ').trim()),ds=h=>/^(DESCRICAO.*|SERVICO|INSUMO|MATERIAL|MATERIAL \/ EQUIPAMENTO)$/.test(h),D=N.some(ds);
@@ -3794,12 +3794,12 @@ function alHook(){const A0=window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.
     const C=[];h.forEach(c=>{const x=c&&typeof c==='object'?c:{content:c},n=x.colSpan||1;C.push(n>1?null:String(x.content??''));for(let i=1;i<n;i++)C.push(null)});
     const K=alCols(C.map(c=>c||'')),v=K.includes('desc')&&K.some(k=>k==='un'||k==='tot'),p0=o.didParseCell,cs=o.columnStyles||{};
     return f.call(this,{...o,didParseCell(d){if(p0)p0.apply(this,arguments);const s=d.cell.styles,i=d.column.index,k=K[i];if(d.section==='head')s.valign='middle';else if(v&&d.section==='body')s.valign=alVert();
-      if((d.cell.colSpan||1)>1)return;const a=k&&alDe(k);if(a&&!(k==='desc'&&a==='left'))s.halign=a;else if(d.section==='head'&&!k&&s.halign==='left'&&cs[i]&&cs[i].halign)s.halign=cs[i].halign}})};
+      if((d.cell.colSpan||1)>1)return;const a=k&&alDe(k==='desc'&&d.section==='head'?'descT':k);if(a&&!(k==='desc'&&a==='left'&&d.section!=='head'))s.halign=a;else if(d.section==='head'&&!k&&s.halign==='left'&&cs[i]&&cs[i].halign)s.halign=cs[i].halign}})};
   A0.autoTable._al=true}
 function alTela(){app.querySelectorAll('.paper table').forEach(t=>{const h=[...t.querySelectorAll('thead tr:last-child th')];if(!h.length)return;const K=[];h.forEach(c=>{K.push(c.colSpan>1?'':c.textContent);for(let i=1;i<c.colSpan;i++)K.push('')});
-  const T=alCols(K),v=T.includes('desc')&&T.some(k=>k==='un'||k==='tot');t.querySelectorAll('tr').forEach(r=>{let i=0;[...r.children].forEach(c=>{const k=T[i],a=k&&alDe(k);i+=c.colSpan;if(v)c.style.verticalAlign=c.tagName==='TH'?'middle':alVert();if(c.colSpan===1&&a&&!(k==='desc'&&a==='left'))c.style.textAlign=a})})})}
+  const T=alCols(K),v=T.includes('desc')&&T.some(k=>k==='un'||k==='tot');t.querySelectorAll('tr').forEach(r=>{let i=0;[...r.children].forEach(c=>{const k=T[i],th=c.tagName==='TH',a=k&&alDe(k==='desc'&&th?'descT':k);i+=c.colSpan;if(v)c.style.verticalAlign=c.tagName==='TH'?'middle':alVert();if(c.colSpan===1&&a&&!(k==='desc'&&a==='left'&&!th))c.style.textAlign=a})})})}
 let colAb=false;
-const alUI=()=>`<details class="card" data-alab="1"${colAb?' open':''}><summary style="cursor:pointer;font-weight:600">Alinhamento das colunas</summary><p class="mut" style="margin:8px 0 10px">Vale para todas as impressões em PDF e para a visualização na tela. O título da coluna acompanha os valores.</p>
+const alUI=()=>`<details class="card" data-alab="1"${colAb?' open':''}><summary style="cursor:pointer;font-weight:600">Alinhamento das colunas</summary><p class="mut" style="margin:8px 0 10px">Vale para todas as impressões em PDF e para a visualização na tela. O título de cada coluna acompanha os valores; o da descrição tem ajuste próprio.</p>
   <div class="row">${ALK.map(([k,t])=>`<label style="flex:1 1 150px">${t}<select data-al="${k}">${Object.entries(ALN).map(([v,n])=>`<option value="${v}"${alDe(k)===v?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<label style="flex:1 1 150px">Altura na linha<select data-al="vert"><option value="middle"${alVert()==='middle'?' selected':''}>No meio</option><option value="top"${alVert()==='top'?' selected':''}>No alto</option></select></label></div>
   <div class="btns" style="margin-top:12px"><button data-act="alPad">Voltar ao padrão</button></div></details>`;
 Object.assign(NA,{alPad(){if(S.config.impr){S.config.impr.al={};save('config','impr')}impUlt=null;render();mark('Alinhamento padrão de volta')}});
@@ -4209,7 +4209,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 92 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 93 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
