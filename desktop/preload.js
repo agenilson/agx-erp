@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('agxDesk', {
   writeData: (n, text) => inv('writeData', n, text),
   openDialog: def => inv('openDialog', def),
   saveDialog: def => inv('saveDialog', def),
+  printPdf: (name, bytes) => inv('printPdf', name, bytes),
   showFolder: p => inv('showFolder', p),
   showFile: p => inv('showFile', p),
   pendingOpen: () => inv('pendingOpen'),

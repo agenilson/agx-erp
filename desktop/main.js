@@ -95,6 +95,7 @@ function buildMenu() {
       { label: 'Salvar', accelerator: 'CmdOrCtrl+S', click: m('salvar') },
       { label: 'Salvar como…', accelerator: 'CmdOrCtrl+Shift+S', click: m('salvarComo') },
       { type: 'separator' },
+      { label: 'Imprimir…', accelerator: 'CmdOrCtrl+P', click: m('imprimir') },
       { label: 'Abrir a pasta dos orçamentos', click: m('pasta') },
       { label: 'Configurações', click: m('config') },
       { type: 'separator' },
@@ -229,6 +230,19 @@ ipcMain.handle('saveDialog', async (e, def) => {
   });
   if (r.canceled || !r.filePath) return null;
   return /\.agx$/i.test(r.filePath) ? r.filePath : r.filePath + '.agx';
+});
+// impressão: grava o PDF em uma pasta temporária e abre no leitor de PDF do computador
+ipcMain.handle('printPdf', async (e, name, bytes) => {
+  try {
+    const dir = path.join(app.getPath('temp'), 'ERP-AGX-Impressao');
+    await fsp.mkdir(dir, { recursive: true });
+    for (const n of await fsp.readdir(dir)) await fsp.unlink(path.join(dir, n)).catch(() => {}); // limpa as impressões anteriores que não estiverem abertas
+    const base = path.basename(String(name || 'Impressao')).replace(/\.pdf$/i, '').replace(/[^\w .-]/g, '').slice(0, 100).trim() || 'Impressao';
+    let p = path.join(dir, base + '.pdf'), i = 2;
+    while (fs.existsSync(p)) p = path.join(dir, base + ' ' + (i++) + '.pdf');
+    await fsp.writeFile(p, Buffer.from(bytes));
+    return !(await shell.openPath(p));
+  } catch (x) { return false; }
 });
 ipcMain.handle('showFolder', (e, p) => shell.openPath(p));
 ipcMain.handle('showFile', (e, p) => shell.showItemInFolder(p));
