@@ -79,7 +79,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 91</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 92</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -480,7 +480,7 @@ function vPrev(o){
   </div></div>`;
 }
 const adQ=r=>[r.q0==null?r.q:r.q0,r.adi||0,r.sup||0,r.q].map((v,i)=>(i===1||i===2)&&!v?'—':f2(v));// contratada, aditivo, supressão e final
-const loadJs=u=>new Promise((ok,no)=>{if(typeof standalone!=='undefined'&&standalone&&LIBMAP[u])u=LIBMAP[u];const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const loadJs=u=>new Promise((ok,no)=>{if(typeof standalone!=='undefined'&&standalone&&LIBMAP[u])u=LIBMAP[u];const s=document.createElement('script');s.src=u;s.onload=()=>{alHook();ok()};s.onerror=no;document.head.appendChild(s)});
 function compLines(r,kb,zm){
   const code=ckOf(r),out=[],Z=x=>{if(zm)x.forEach(y=>{if(y.tp==='Mão de obra'||zm.mm){y.p=0;y.t=0}});if(zm&&zm.d)x.push({l:0,tp:zm.mm?'Empreitada (mat. + m. obra)':'M. obra contratada',cod:zm.n,d:zm.d,u:zm.u,k:1,p:zm.p,t:zm.p});return x};
   if(code&&COMP.c[code]){
@@ -534,7 +534,7 @@ function buildPdfAn(o,mode){
 function prevHead(){const T={'':'orçamento',an:'orçamento com composições',comp:'composições',cli:'orçamento para o cliente',emp:'orçamento para a empresa'};
   return `<div class="top"><h1>Visualizar ${T[prevMode]}</h1><div class="btns"><button data-act="voltar">Voltar à edição</button><button class="pri" data-act="pdf" data-m="${prevMode}">Imprimir (PDF)</button></div></div>
   <div class="btns" style="align-items:center"><span class="mut" style="font-size:14px">Modelo:</span>${[['cli','Para o cliente (só valor total)'],['emp','Para a empresa (completo)'],['','Orçamento'],['an','Orçamento com composições'],['comp','Só composições']].map(([m,t])=>`<button data-act="ver" data-m="${m}"${prevMode===m?' class="pri"':''}>${t}</button>`).join('')}</div>
-  ${prevMode==='cli'||prevMode==='emp'?'':`<div class="btns" style="align-items:center"><span class="mut" style="font-size:14px">Preços:</span><button data-act="bdiSet" data-v="1"${comBdi?' class="pri"':''}>Com BDI (versão para o cliente)</button><button data-act="bdiSet" data-v="0"${comBdi?'':' class="pri"'}>Sem BDI (custo)</button></div>`}`}
+  ${prevMode==='cli'||prevMode==='emp'?'':`<div class="btns" style="align-items:center"><span class="mut" style="font-size:14px">Preços:</span><button data-act="bdiSet" data-v="1"${comBdi?' class="pri"':''}>Com BDI (versão para o cliente)</button><button data-act="bdiSet" data-v="0"${comBdi?'':' class="pri"'}>Sem BDI (custo)</button></div>`}${alUI()}`}
 function vPrevAn(o){
   const bd='';
   if(!needComp())return prevHead()+`<div class="card empty" id="cprog">Carregando composições…</div>`;
@@ -3783,6 +3783,29 @@ Object.assign(NA,{
   exApagar(b){confirm2(b,()=>{const n=exLimpar();render();mark('Obra exemplo apagada ('+n+' registros)')})}
 });
 
+/* ---------- ALINHAMENTO DAS COLUNAS NAS IMPRESSÕES (todas as tabelas em PDF e a visualização na tela) ---------- */
+const ALK=[['item','Item','center'],['cod','Fonte e código','center'],['desc','Descrição','left'],['un','Unidade','center'],['qtd','Quantidade e %','right'],['pu','Preço unitário','right'],['tot','Preço total e total','right']],ALN={left:'Esquerda',center:'Centro',right:'Direita'};
+const alCfg=()=>(S.config.impr||{}).al||{},alDe=k=>{const v=alCfg()[k];return ALN[v]?v:(ALK.find(z=>z[0]===k)||[])[2]},alVert=()=>alCfg().vert==='top'?'top':'middle';
+// Descobre o tipo de cada coluna pelo título
+function alCols(H){const N=H.map(h=>norm(h).toUpperCase().replace(/\s+/g,' ').trim()),ds=h=>/^(DESCRICAO.*|SERVICO|INSUMO|MATERIAL|MATERIAL \/ EQUIPAMENTO)$/.test(h),D=N.some(ds);
+  return N.map(h=>!h?'':h==='ITEM'?(D?'item':'desc'):/^N[ºO°]?$/.test(h)?'item':/^(FONTE|CODIGO|COD\.?|FONTE \/ CODIGO)$/.test(h)?'cod':ds(h)?'desc':/^(UN|UND|UN\.|UNID\.?|UNIDADE)$/.test(h)?'un':/^%|^PESO$|^PERCENTUAL$|^QTD(?! ×)|^QUANT|^COEF|^(ADITIVO|SUPRESSAO|ESTA MEDICAO|ACUMULADO|ACUM\. ANT.*|SALDO|SALDO A MEDIR)$/.test(h)?'qtd':/UNIT/.test(h)?'pu':/TOTAL|^VALOR|^PARCIAL$|^CUSTO( |$)|^PRECO|\(R\$\)$/.test(h)?'tot':'')}
+function alHook(){const A0=window.jspdf&&window.jspdf.jsPDF&&window.jspdf.jsPDF.API;if(!A0||!A0.autoTable||A0.autoTable._al)return;const f=A0.autoTable;
+  A0.autoTable=function(o){const h=o&&o.head&&o.head[o.head.length-1];if(!h||!h.length||o.semAl)return f.apply(this,arguments);
+    const C=[];h.forEach(c=>{const x=c&&typeof c==='object'?c:{content:c},n=x.colSpan||1;C.push(n>1?null:String(x.content??''));for(let i=1;i<n;i++)C.push(null)});
+    const K=alCols(C.map(c=>c||'')),v=K.includes('desc')&&K.some(k=>k==='un'||k==='tot'),p0=o.didParseCell,cs=o.columnStyles||{};
+    return f.call(this,{...o,didParseCell(d){if(p0)p0.apply(this,arguments);const s=d.cell.styles,i=d.column.index,k=K[i];if(d.section==='head')s.valign='middle';else if(v&&d.section==='body')s.valign=alVert();
+      if((d.cell.colSpan||1)>1)return;const a=k&&alDe(k);if(a&&!(k==='desc'&&a==='left'))s.halign=a;else if(d.section==='head'&&!k&&s.halign==='left'&&cs[i]&&cs[i].halign)s.halign=cs[i].halign}})};
+  A0.autoTable._al=true}
+function alTela(){app.querySelectorAll('.paper table').forEach(t=>{const h=[...t.querySelectorAll('thead tr:last-child th')];if(!h.length)return;const K=[];h.forEach(c=>{K.push(c.colSpan>1?'':c.textContent);for(let i=1;i<c.colSpan;i++)K.push('')});
+  const T=alCols(K),v=T.includes('desc')&&T.some(k=>k==='un'||k==='tot');t.querySelectorAll('tr').forEach(r=>{let i=0;[...r.children].forEach(c=>{const k=T[i],a=k&&alDe(k);i+=c.colSpan;if(v)c.style.verticalAlign=c.tagName==='TH'?'middle':alVert();if(c.colSpan===1&&a&&!(k==='desc'&&a==='left'))c.style.textAlign=a})})})}
+let colAb=false;
+const alUI=()=>`<details class="card" data-alab="1"${colAb?' open':''}><summary style="cursor:pointer;font-weight:600">Alinhamento das colunas</summary><p class="mut" style="margin:8px 0 10px">Vale para todas as impressões em PDF e para a visualização na tela. O título da coluna acompanha os valores.</p>
+  <div class="row">${ALK.map(([k,t])=>`<label style="flex:1 1 150px">${t}<select data-al="${k}">${Object.entries(ALN).map(([v,n])=>`<option value="${v}"${alDe(k)===v?' selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<label style="flex:1 1 150px">Altura na linha<select data-al="vert"><option value="middle"${alVert()==='middle'?' selected':''}>No meio</option><option value="top"${alVert()==='top'?' selected':''}>No alto</option></select></label></div>
+  <div class="btns" style="margin-top:12px"><button data-act="alPad">Voltar ao padrão</button></div></details>`;
+Object.assign(NA,{alPad(){if(S.config.impr){S.config.impr.al={};save('config','impr')}impUlt=null;render();mark('Alinhamento padrão de volta')}});
+app.addEventListener('change',e=>{const k=e.target.dataset.al;if(!k)return;const c=S.config.impr=S.config.impr||{id:'impr'};c.al={...(c.al||{}),[k]:e.target.value};save('config','impr');impUlt=null;render();app.querySelector(`[data-al="${k}"]`)?.focus({preventScroll:true})});
+app.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.alab)colAb=e.target.open},true);
+
 /* ---------- CENTRAL DE IMPRESSÃO: TUDO OU SÓ O ESCOLHIDO, NA ORDEM, EM UM PDF SÓ ---------- */
 const IMPM=[['painel','Painel'],['obras','Obras'],['clientes','Clientes'],['orcamento','Orçamento'],['composicoes','Composições'],['bdi','Formação do BDI'],['gestao','Gestão de obra'],['cronograma','Cronograma'],['medicao','Medição'],['fisico','Físico-financeiro'],['relatorios','Relatórios'],['projetos','Projetos e visitas'],['materiais','Materiais'],['almoxarifado','Almoxarifado'],['fornecedores','Fornecedores'],['aluguel','Aluguel de equipamentos'],['equipe','Equipe'],['contrato','Contrato'],['financeiro','Financeiro'],['contabil','Contábil'],['dashboard','Dashboard'],['arquivo','Arquivo']];
 const impNm=m=>(IMPM.find(x=>x[0]===m)||[m,m])[1];
@@ -3874,7 +3897,7 @@ async function impTela(tit,sub,htmls,painel,o){await jsPdfReady();const N=impNov
       const body=R.map(({t,c})=>{const b=(vz&&c.length===n?c.slice(0,-1):c).map(cel),s=t.classList.contains('l1')?{fillColor:[10,26,58],textColor:255}:t.classList.contains('l2')?{fillColor:[227,232,241]}:null,f=t.parentElement.tagName==='TFOOT';b.forEach(x=>{if(s||f)x.styles={...x.styles,fontStyle:'bold',...(s||{})};if(x.colSpan>nc)x.colSpan=nc});return b});
       tab(hd.slice(0,nc).map(cel),body,{styles:{...impST,fontSize:ft,...(nc>10?{cellPadding:1}:{})},headStyles:{...impHS,fontSize:nc>10?6.2:7.5}});return}
     if(e.matches('.kpis')){const K=[...e.querySelectorAll('.kpi')].map(k=>({a:txt(k.querySelector('p')),v:txt(k.querySelector('strong')),s:k.querySelector('small')?txt(k.querySelector('small')):'',n:k.querySelector('strong').classList.contains('neg')}));
-      for(let i=0;i<K.length;i+=6){const G=K.slice(i,i+6);tab(G.map(k=>k.a),[G.map(k=>({content:k.v,styles:{fontStyle:'bold',fontSize:10,...(k.n?{textColor:[179,38,30]}:{})}})),...(G.some(k=>k.s)?[G.map(k=>({content:k.s,styles:{fontSize:7,textColor:90}}))]:[])],{headStyles:{fillColor:[227,232,241],textColor:[10,26,58],fontSize:7.5}});y-=3}y+=3;return}
+      for(let i=0;i<K.length;i+=6){const G=K.slice(i,i+6);tab(G.map(k=>k.a),[G.map(k=>({content:k.v,styles:{fontStyle:'bold',fontSize:10,...(k.n?{textColor:[179,38,30]}:{})}})),...(G.some(k=>k.s)?[G.map(k=>({content:k.s,styles:{fontSize:7,textColor:90}}))]:[])],{semAl:true,headStyles:{fillColor:[227,232,241],textColor:[10,26,58],fontSize:7.5}});y-=3}y+=3;return}
     if(e.matches('.sum')){par([...e.children].map(d=>[txt(d.children[0]),txt(d.children[1])]));return}
     if(e.matches('.hb')){const L=[...e.querySelectorAll('.hbr')].map(b=>({l:txt(b.querySelector('.hbl')),v:[...b.querySelectorAll('.hbt')].map(t=>[t.dataset.tip.split(' · ').pop().split(':')[0],txt(t.querySelector('span'))])}));if(L.length)tab(['',...L[0].v.map(z=>({content:z[0],styles:r}))],L.map(z=>[impTx(z.l),...z.v.map(q=>({content:q[1],styles:r}))]));return}
     if(e.matches('.dl')){if(e.querySelector('b'))par([...e.children].map(d=>[txt(d.children[0]),txt(d.children[1])]));return}
@@ -3943,6 +3966,7 @@ function vImp(){
   <div style="display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:12px">${op('capa','Folha de rosto com a relação dos documentos')}${op('num','Numerar todas as folhas')}${op('fv','Frente e verso: cada documento começa em folha nova')}</div>
   <div class="btns" style="margin-top:14px"><button class="pri" data-act="impTudo" data-v="print">Imprimir tudo (${C.length})</button><button class="pri" data-act="impSelGo" data-v="print"${L.length?'':' disabled'}>Imprimir selecionados (${L.length})</button><button data-act="impTudo" data-v="pdf">Baixar tudo em PDF</button><button data-act="impSelGo" data-v="pdf"${L.length?'':' disabled'}>Baixar selecionados em PDF</button></div></div>
   ${u?`<div class="card" role="status"><p style="margin:0"><b>${u.n?u.docs+' documento'+(u.docs>1?'s':'')+' em '+u.n+' folha'+(u.n>1?'s':'')+'.':'Nada foi impresso.'}</b>${u.fora.length?' Ficaram de fora:':''}</p>${u.fora.length?`<ul style="margin:6px 0 0;padding-left:20px;font-size:14px">${u.fora.map(([t,m])=>`<li>${esc(t)}: <span class="mut">${esc(m)}</span></li>`).join('')}</ul>`:''}${u.n?'<div class="btns" style="margin-top:10px"><button data-act="impDe" data-v="print">Imprimir de novo</button><button data-act="impDe" data-v="pdf">Baixar este PDF</button></div>':''}</div>`:''}
+  ${alUI()}
   <div class="impd"><div class="card"><div class="top" style="margin-bottom:8px"><h2 style="font-size:18px">Módulos</h2><div class="btns"><button data-act="impAll">Marcar tudo</button><button data-act="impNone"${L.length?'':' disabled'}>Desmarcar</button></div></div>${cat}</div>
   <div class="card"><div class="top" style="margin-bottom:8px"><h2 style="font-size:18px">Ordem de impressão</h2>${L.length>1?'<button data-act="impOrd">Voltar à ordem dos módulos</button>':''}</div>${L.length?`<p class="mut" style="margin:0 0 8px">Arraste, use as setas ou digite a posição.${ni?` <b>${ni} de uso interno</b> (custos, lucro ou pagamentos): confira antes de entregar ao cliente.`:''}</p><ol class="impf">${fila}</ol>`:'<p class="mut" style="margin:0">Marque os documentos ao lado. Eles entram aqui na ordem em que você marcar.</p>'}</div></div>`}
 const impMove=(id,p)=>{const V=impVis(),i=V.indexOf(id);if(i<0)return;V.splice(i,1);V.splice(Math.max(0,Math.min(V.length,p)),0,id);impSel=V;impGrava();render()};
@@ -3973,7 +3997,7 @@ function render(){
   if(!loaded)return;
   const nt=V[location.hash.slice(1)]?location.hash.slice(1):'painel';if(nt!==tab){preview=false;pickRow=null}tab=nt;
   document.querySelectorAll('nav a').forEach(a=>{const on=a.getAttribute('href')==='#'+tab;if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});navGrp();ctBadge();ambBar();app.classList.toggle('wide',tab==='orcamento'||(tab==='almoxarifado'&&alV==='mat')||(tab==='equipe'&&eqV==='quad')||tab==='contabil'||tab==='dashboard');
-  const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();if(tab==='medicao')patchMed();if(tab==='impressao')app.querySelectorAll('[data-meio]').forEach(e=>e.indeterminate=true);
+  const sx=[...app.querySelectorAll('.scroll')].map(e=>e.scrollLeft),sy=scrollY;app.innerHTML=V[tab]();app.querySelectorAll('.scroll').forEach((e,i)=>{if(sx[i])e.scrollLeft=sx[i]});if(tab==='fisico')patchFis();if(tab==='medicao')patchMed();alTela();if(tab==='impressao')app.querySelectorAll('[data-meio]').forEach(e=>e.indeterminate=true);
 }
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 // Menu por grupos: abre um por vez e acompanha a tela aberta
@@ -4185,7 +4209,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 91 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 92 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},

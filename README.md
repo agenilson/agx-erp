@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 91): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 92): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -197,3 +197,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Impressão** (menu Impressão, ou Ctrl+P no programa do Windows): imprime tudo de todos os módulos ou só os documentos marcados, em um único PDF, na ordem escolhida (arrastar, setas ou número da posição). Serve para uma obra, todas as obras ou só a empresa.
 - Folha de rosto com a relação dos documentos, numeração contínua das folhas e opção de frente e verso.
 - Módulos que não tinham PDF agora têm: painel, lista de obras, clientes, fornecedores, profissionais, minhas composições, lançamentos do Financeiro, contábil (DRE, diário, razão, balancete, bancos) e dashboard.
+
+## Novidades da versão 92
+
+- **Alinhamento das colunas nas impressões:** o título de cada coluna fica alinhado com os valores. Em Impressão e na visualização do orçamento dá para escolher esquerda, centro ou direita para item, fonte e código, descrição, unidade, quantidade, preço unitário e preço total, e a altura do texto na linha. Vale para todos os PDFs.
