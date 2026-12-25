@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 95): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 96): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -223,3 +223,10 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Quanto a equipe consome do valor:** total da equipe em R$ e em %, por diárias, produção e empreitadas, e quanto sobra.
 - **Tamanho da equipe:** diga em quantos dias quer terminar e o ERP mostra quantas pessoas precisa e quantas o valor paga sem mexer no lucro.
 - **Proposta de mão de obra em PDF**, com os serviços e o valor fechado, sem mostrar os custos.
+
+## Novidades da versão 96
+
+- **Mão de obra › Pagamentos:** escolha quando a equipe recebe (toda semana, dias 15 e último, último dia do mês ou no mesmo dia). O ERP avisa no Painel, no menu e na tela Mão de obra um dia antes, no dia e enquanto estiver atrasado. O pagamento registrado (total ou parcial, de um ou de todos) vai para o Financeiro.
+- **Contracheque e recibo das diárias** dentro da empreitada: cada dia trabalhado, alimentação, transporte, faltas, pagamentos e recibo para assinar, por período, de uma pessoa ou de todos em um só PDF.
+- **Mão de obra › Contratos:** gera o contrato com a empresa que ofereceu a empreitada e os contratos da equipe (diária, produção, empreitada e mensalista), já preenchidos, com PDF e assinatura eletrônica.
+- **Mão de obra › Relatório de custo:** resumo, custo por profissional, produção e empreitadas, custo por mês e frequência de cada dia, em PDF e Excel (uso interno).
