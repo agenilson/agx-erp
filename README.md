@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 93): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 94): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -205,3 +205,13 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 93
 
 - **Título da descrição no centro** em todas as impressões; o texto da descrição continua à esquerda. O título tem ajuste próprio em Alinhamento das colunas.
+
+## Novidades da versão 94
+
+- **Mão de obra** (menu Equipe e contratos): para os serviços contratados só com a mão de obra. Informe o valor da empreitada, o lucro desejado e a equipe (diária, alimentação e transporte): o ERP calcula **em quantos dias a equipe tem que terminar** para não consumir o lucro, a data limite e a partir de que dia dá prejuízo.
+- **Controle de 30 dias** da empreitada: presença, meia diária e falta, com o custo de cada dia. Os dias marcados são os mesmos da Equipe e entram no fechamento e pagamento.
+- **Comparar formas:** diária, produção e empreitada fechada lado a lado, com o preço para o lucro desejado.
+- **Obra e cliente "Somente mão de obra":** o material fica fora do preço e vira lista de compra do cliente; a proposta traz o aviso e o contrato já sai como empreitada de lavor.
+- **Obra mista:** dentro de cada serviço do orçamento, escolha *Material incluso no preço* ou *Por conta do cliente*.
+- O Painel avisa quando uma empreitada está perto do prazo, consumindo o lucro ou em prejuízo.
+- Nada mudou nas formas que já existiam (composição, diária, empreitada e produção).
