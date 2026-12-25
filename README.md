@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 96): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 97): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -230,3 +230,8 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Contracheque e recibo das diárias** dentro da empreitada: cada dia trabalhado, alimentação, transporte, faltas, pagamentos e recibo para assinar, por período, de uma pessoa ou de todos em um só PDF.
 - **Mão de obra › Contratos:** gera o contrato com a empresa que ofereceu a empreitada e os contratos da equipe (diária, produção, empreitada e mensalista), já preenchidos, com PDF e assinatura eletrônica.
 - **Mão de obra › Relatório de custo:** resumo, custo por profissional, produção e empreitadas, custo por mês e frequência de cada dia, em PDF e Excel (uso interno).
+
+## Novidades da versão 97
+
+- **Início:** tela de abertura com o resumo de tudo (compromissos, contas a pagar, diárias, a receber, compras, medições, contratos, aluguéis e obras), o que resolver hoje e os próximos 7 dias. Clicar em qualquer item abre a tela dele.
+- **Agenda** por dia, semana e mês: anote compromissos com hora, tipo, obra, repetição, aviso antecipado e anotação, e marque como feito. Contas, diárias, compras, medições, contratos, aluguéis e prazos das obras entram sozinhos. Sai também em Impressão.
