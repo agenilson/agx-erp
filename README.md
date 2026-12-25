@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 94): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 95): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -215,3 +215,11 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Obra mista:** dentro de cada serviço do orçamento, escolha *Material incluso no preço* ou *Por conta do cliente*.
 - O Painel avisa quando uma empreitada está perto do prazo, consumindo o lucro ou em prejuízo.
 - Nada mudou nas formas que já existiam (composição, diária, empreitada e produção).
+
+## Novidades da versão 95
+
+- **Empresa que oferece a empreitada:** cadastro na própria tela (nome, CNPJ, responsável, telefone, e-mail e endereço), junto com o valor oferecido. Ela também fica em Clientes e sai na proposta.
+- **Mão de obra com vários serviços:** coloque todos os serviços que entram no valor aceito e pague cada um por diária, produção ou empreitada. Dá para trazer os serviços do orçamento da obra.
+- **Quanto a equipe consome do valor:** total da equipe em R$ e em %, por diárias, produção e empreitadas, e quanto sobra.
+- **Tamanho da equipe:** diga em quantos dias quer terminar e o ERP mostra quantas pessoas precisa e quantas o valor paga sem mexer no lucro.
+- **Proposta de mão de obra em PDF**, com os serviços e o valor fechado, sem mostrar os custos.
