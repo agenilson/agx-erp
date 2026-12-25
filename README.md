@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 97): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 98): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -235,3 +235,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 
 - **Início:** tela de abertura com o resumo de tudo (compromissos, contas a pagar, diárias, a receber, compras, medições, contratos, aluguéis e obras), o que resolver hoje e os próximos 7 dias. Clicar em qualquer item abre a tela dele.
 - **Agenda** por dia, semana e mês: anote compromissos com hora, tipo, obra, repetição, aviso antecipado e anotação, e marque como feito. Contas, diárias, compras, medições, contratos, aluguéis e prazos das obras entram sozinhos. Sai também em Impressão.
+
+## Novidades da versão 98
+
+- Nos pagamentos de mão de obra, diaristas e empreiteiros, o documento passa a se chamar somente **Recibo**, nas telas, nos PDFs e na Impressão.
