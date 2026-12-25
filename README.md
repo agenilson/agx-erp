@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 98): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 99): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -239,3 +239,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 98
 
 - Nos pagamentos de mão de obra, diaristas e empreiteiros, o documento passa a se chamar somente **Recibo**, nas telas, nos PDFs e na Impressão.
+
+## Novidades da versão 99
+
+- **Pagamento da equipe semanal, quinzenal ou mensal** (Mão de obra › Pagamentos), com escolha do dia: na quinzena, dia 20 e 5º dia útil (como nas convenções da construção na Bahia) ou dias 15 e último; no mês, último dia, 5º dia útil ou um dia do mês seguinte. Os avisos, a Agenda, os recibos e os contratos novos seguem a escolha.
