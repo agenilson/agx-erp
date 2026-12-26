@@ -243,3 +243,10 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 99
 
 - **Pagamento da equipe semanal, quinzenal ou mensal** (Mão de obra › Pagamentos), com escolha do dia: na quinzena, dia 20 e 5º dia útil (como nas convenções da construção na Bahia) ou dias 15 e último; no mês, último dia, 5º dia útil ou um dia do mês seguinte. Os avisos, a Agenda, os recibos e os contratos novos seguem a escolha.
+
+## Novidades da versão 100
+
+- **Quantitativos** (menu Orçamentos): escolha qualquer composição ou insumo das bases, por categoria ou pela busca, coloque as medidas e o ERP calcula a quantidade, os materiais e o memorial de cálculo, com PDF.
+- **Digitar ou calcular:** no Orçamento, a quantidade continua digitada como sempre. O botão *Calcular* ao lado é opcional.
+- **Lançar direto** no orçamento (escolhendo a obra e a etapa) ou no levantamento de material, com perda e embalagem.
+- **Cálculo rápido do material, sem composição:** blocos, concreto, vergalhão, fôrma, chapisco, reboco, contrapiso, piso, pintura, telha, tubo, cabo, drywall, impermeabilização e lastro.
