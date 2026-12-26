@@ -265,3 +265,9 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Gerar pelo orçamento** agora traz os subtítulos.
 - **Quantitativos:** ao lançar no orçamento ou no levantamento, escolha o título ou o subtítulo, ou crie um novo na hora.
 - Os levantamentos já feitos continuam iguais: a etapa virou o título.
+
+## Novidades da versão 103
+
+- **Calcular embaixo do item:** no Orçamento e no Levantamento, o botão *Calcular* abre o cálculo logo abaixo da linha, com medidas, desenho, resultado e memorial. Ao confirmar, a quantidade vai para o item e o quadro fecha.
+- **Abrir em outra página:** botão dentro do quadro que leva o mesmo cálculo, com as medidas já digitadas, para a página Quantitativos.
+- Clicar de novo em *Calcular* fecha o quadro.
