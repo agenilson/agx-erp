@@ -258,3 +258,10 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Resumo do levantamento** e **Resumo do orçamento:** total de cada material da obra, quanto comprar, preço médio, valor total e em quais serviços será usado, com PDF. Cimento, cal, areia e brita de bases diferentes são somados juntos.
 - Exportar o mesmo cálculo de novo atualiza o serviço no levantamento, sem somar em dobro.
 - **Calcular dentro do levantamento:** botão *Calcular* ao lado da quantidade de cada material e em cada serviço. As medidas ficam guardadas para reabrir e corrigir. Digitar a quantidade continua valendo.
+
+## Novidades da versão 102
+
+- **Levantamento com a mesma estrutura do orçamento:** Título › Subtítulo › Serviço › Materiais, com numeração e valor somado em cada nível, na tela, no PDF e no Excel. Dá para mudar a ordem e mover o serviço de um subtítulo para outro.
+- **Gerar pelo orçamento** agora traz os subtítulos.
+- **Quantitativos:** ao lançar no orçamento ou no levantamento, escolha o título ou o subtítulo, ou crie um novo na hora.
+- Os levantamentos já feitos continuam iguais: a etapa virou o título.
