@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 104</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 105</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 </div>
 <nav aria-label="Módulos">
@@ -196,6 +196,7 @@ tr.l1 .ac button{background:var(--card);color:var(--ink);border-color:var(--line
 main.wide{max-width:1680px}
 .lvsb>td{background:var(--navy);padding:8px}.lvsb .lvsh input{font-weight:700}.lvsh select{width:auto;max-width:220px;height:36px;font-size:13px}.lvsv>td{background:var(--sub);padding:8px}.lvsh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;left:8px;width:min(100%,calc(100vw - var(--nw) - 92px))}body.navoff .lvsh{width:min(100%,calc(100vw - 80px))}@media (max-width:760px){.lvsh{width:calc(100vw - 80px)}}.lvsh input{flex:1 1 260px;width:auto;font-weight:600;text-transform:uppercase}.lvsh button{min-height:36px;font-size:13px}.lvr summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:500}.lvr summary::before{content:'▸';margin-right:8px;color:var(--blue)}.lvr details[open] summary::before{content:'▾'}.lvr ul{margin:0 0 8px;padding-left:28px;font-size:13px;color:var(--mut)}.lvr li b{color:var(--ink)}
 .qtq{display:flex;gap:3px}.qtq input{flex:1;width:0;min-width:86px}.orc .qtq input{min-width:0!important;flex:1;width:0;padding:0 6px;font-size:14px}.qtq button{min-height:36px;padding:0 7px;font-size:12px;color:var(--blue);border-color:var(--blue);flex:none}
+.qtsv{position:relative;flex:none;width:44px;height:40px;border:1px solid var(--blue);border-radius:10px;background:var(--card);color:var(--blue)}.qtsv:hover{background:var(--sub)}.qtsv i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;pointer-events:none}.qtsv select{position:absolute;inset:0;width:100%!important;min-width:0!important;height:100%!important;padding:0;opacity:0;cursor:pointer}.qtsv select option{color:var(--ink);background:var(--card)}.qtsv:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 .qtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
 .qtc{display:flex;flex-direction:column;align-items:stretch;padding:0;height:auto;text-align:left;white-space:normal;color:var(--ink);overflow:hidden;border-radius:12px;font-weight:400}.qtc:hover{border-color:var(--blue)}.qtc svg{display:block;width:100%;height:118px;background:var(--sub)}.qtc>span{display:flex;flex-direction:column;gap:3px;padding:12px 14px 14px}.qtc>span>b{font:700 16px/1.25 Sora,sans-serif}.qtc small{font-size:13px;line-height:1.35;color:var(--mut)}
 .qth{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}.qth>div{flex:1 1 300px}.qth h2,.qtm h2{font-size:20px;line-height:1.3}
@@ -4072,7 +4073,7 @@ const QD={
  last:{c:'terra',n:'Lastro de brita, areia ou aterro',u:'m³',f:'volume',p:[['n','Material','BRITA Nº 1',null,1],['e','Acréscimo por compactação (%)','15']],pd:0,k:p=>[['Material solto por m³','1 + '+qf4(p.e)+'%',1+p.e/100,'m³/m³']],m:(q,p)=>[['',String(p.n||'BRITA').toUpperCase(),'m³',q*(1+p.e/100)]]}};
 
 /* Estado da tela (o que está sendo calculado agora) */
-const qtNovo=()=>({v:'esc',cat:'',q:'',tp:'comp',lim:40,k:null,id:null,d:'',u:'un',modo:'calc',qd:'',perda:'',p:{},T:[],row:null,ob:null,et:'',etN:'',etT:'',lt:'',ltN:'',ltT:'',lid:uid(),fix:0,li:null,msg:'',mf:null});
+const qtNovo=()=>({v:'esc',cat:'',q:'',tp:'comp',lim:40,k:null,id:null,d:'',u:'un',modo:'calc',qd:'',perda:'',p:{},T:[],row:null,ob:null,et:'',etN:'',etT:'',lt:'',ltN:'',ltT:'',lid:uid(),fix:0,li:null,msg:''});
 let QT=qtNovo();
 // Cálculo aberto embaixo do item (no orçamento ou no levantamento): k = r:linha, i:insumo, s:serviço, n:título/subtítulo
 let QTin=null;
@@ -4158,7 +4159,7 @@ function qtLista(I,ct){ct=ct||(QT.tp==='ins'?I.ins.ct:I.comp.ct);const T=norm(QT
 const qtMemH=mem=>`${mem.length?`<div class="scroll"><table class="sheet"><thead><tr><th>Etapa do cálculo</th><th>Conta</th><th class="r">Resultado</th></tr></thead><tbody>${mem.map(x=>`<tr${x[4]?' style="font-weight:700"':''}><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="r">${esc(x[2])} ${esc(x[3])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut" style="margin:0">As contas aparecem aqui conforme você preenche as medidas.</p>'}`;
 function qtPartes(){const u=QT.u,q=qtQ(),D=QT.k==='dir'?QD[QT.id]:null,M=qtMats(q),mt=M.filter(x=>x.tp==='mat'),ot=M.filter(x=>x.tp!=='mat'),dig=QT.modo==='dig',fs=qtFs(u);
   const res=`<section class="qtr" data-live="qtres" aria-live="polite"><h2>Quantitativo</h2><div><strong>${qf4(QT.k==='ins'&&qtPd()?q4(q*(1+qtPd()/100)):q)}</strong><span>${esc(u)}${QT.k==='ins'&&qtPd()?', já com a perda':''}</span></div>${mt.slice(0,7).map(x=>`<p><span>${esc(qtCurto(x.d))}</span><b>${x.buy!=null||x.u==='un'?esc(qtBuy(x)):qf4(+x.t.toFixed(3))+' '+esc(x.u)}</b></p>`).join('')}${mt.length>7?`<small>+ ${mt.length-7} materiais ${QTin?'no memorial':'na lista abaixo'}</small>`:''}${q?'':'<small>Preencha as medidas para ver o resultado.</small>'}</section>`;
-  const tr=QT.T.map((t,j)=>`<div class="qtt"><div class="row">${QT.mf===j?`<label style="flex:2 1 220px">Forma de medir<select data-qt="T.${j}.f">${fs.concat(fs.includes(t.f)?[]:[t.f]).map(k=>`<option value="${k}"${k===t.f?' selected':''}>${esc(QF[k].n)}</option>`).join('')}</select></label>`:`<div style="flex:2 1 220px"><span class="mut" style="font-size:13px">Cálculo para ${esc(u)}</span><div style="display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;min-height:40px"><b>${esc(QF[t.f].n)}</b>${fs.length>1?`<button class="lk" data-act="qtMf" data-i="${j}" aria-label="Mudar a forma de medir">Mudar</button>`:''}</div></div>`}<label style="flex:1 1 180px">Nome (opcional)<input data-qt="T.${j}.nome" value="${esc(t.nome)}" placeholder="Ex.: sala, eixo A" autocomplete="off"></label>${QT.T.length>1?`<button data-act="qtTrRm" data-i="${j}">Excluir</button>`:''}</div>
+  const tr=QT.T.map((t,j)=>`<div class="qtt"><div class="row"><div style="flex:2 1 220px"><span class="mut" style="font-size:13px">Cálculo para ${esc(u)}</span><div style="display:flex;gap:10px;align-items:center;min-height:44px"><b>${esc(QF[t.f].n)}</b>${fs.length>1?`<span class="qtsv"><select data-qt="T.${j}.f" aria-label="Mudar o tipo de cálculo" title="Mudar o tipo de cálculo">${fs.concat(fs.includes(t.f)?[]:[t.f]).map(k=>`<option value="${k}"${k===t.f?' selected':''}>${esc(QF[k].n)}</option>`).join('')}</select><i aria-hidden="true">▾</i></span>`:''}</div></div><label style="flex:1 1 180px">Nome (opcional)<input data-qt="T.${j}.nome" value="${esc(t.nome)}" placeholder="Ex.: sala, eixo A" autocomplete="off"></label>${QT.T.length>1?`<button data-act="qtTrRm" data-i="${j}">Excluir</button>`:''}</div>
    <div data-live="qtg${j}">${qtSvg(t)}</div><div class="qtfs">${QF[t.f].f.map(([k,l,,op])=>qi(`T.${j}.v.${k}`,t.v[k],l,op)).join('')}</div>${QT.T.length>1?`<p class="mut" style="margin:0" data-live="qtp${j}">Parcial: <b style="color:var(--ink)">${qf4(qtOk(t)?qtLn(t,u).reduce((a,x)=>a+memLn(x),0):0)} ${esc(u)}</b></p>`:''}</div>`).join('');
   const pr=D?`<div class="qtt"><h3>Consumo do material</h3><div class="qtfs">${D.p.map(([k,l,,op,tx])=>qi('p.'+k,QT.p[k],l,op,tx)).join('')}</div>${D.nt?`<p class="mut" style="margin:0">${esc(D.nt)}</p>`:''}</div>`:'';
   return {u,q,mt,ot,mem:qtMem(q),modo:`<div class="btns" role="group" aria-label="Como informar a quantidade"><button data-act="qtModo" data-v="calc"${dig?'':' class="pri"'} aria-pressed="${!dig}">Calcular pelas medidas</button><button data-act="qtModo" data-v="dig"${dig?' class="pri"':''} aria-pressed="${dig}">Digitar a quantidade</button></div>`,med:`<div class="qtd"><section class="card qtm">${dig?`<div class="qtt"><div class="qtfs">${qi('qd',QT.qd,'Quantidade ('+u+')')}</div></div>`:tr+`<div class="btns"><button data-act="qtTrAdd">+ Somar outra medida</button></div>`}${pr}${QT.k==='livre'?'':`<div class="qtfs">${qi('perda',QT.perda,QT.k==='comp'?'Perda extra nos materiais (%)':'Perda (%)')}</div>${QT.k==='comp'?'<p class="mut" style="margin:0">Os coeficientes da composição já incluem a perda normal. Preencha só se quiser acrescentar.</p>':''}`}</section>${res}</div>`}}
@@ -4233,8 +4234,7 @@ Object.assign(NA,{
   qtLivre(){const r=qtRow();if(r){qtDoItem(r);render();qtTopo()}},
   qtModo(b){if(b.dataset.v==='dig'&&!QT.qd){const q=qtQ();if(q)QT.qd=inp(q)}QT.modo=b.dataset.v;QT.msg='';render()},
   qtTrAdd(){const l=QT.T[QT.T.length-1];QT.T.push(qtTr(l?l.f:qtFs(QT.u)[0]));if(l&&l.v.b)QT.T[QT.T.length-1].v.b=l.v.b;render();app.querySelector(`[data-qt="T.${QT.T.length-1}.nome"]`)?.focus()},
-  qtMf(b){QT.mf=+b.dataset.i;render();app.querySelector(`[data-qt="T.${QT.mf}.f"]`)?.focus({preventScroll:true})},
-  qtTrRm(b){QT.mf=null;QT.T.splice(+b.dataset.i,1);render()},
+  qtTrRm(b){QT.T.splice(+b.dataset.i,1);render()},
   qtPdf(b){qtPdf(b)},
   qtInX(){QTin=null;render()},qtInPg(){QTin=null;QT.msg='';location.hash='#quantitativos'},
   qtItem(b){const o=S.obras[cur],r=o&&o.rows[+b.dataset.i];if(!r||r.id&&qtFecha('r:'+r.id))return;if(!r.id){r.id=uid();save('obras',cur)}const go=()=>{qtDoItem(r);qtAbreIn('r:'+r.id)};
@@ -4263,7 +4263,7 @@ app.addEventListener('input',e=>{const el=e.target;
   if(!el.dataset.qt||el.tagName==='SELECT')return;setP(QT,el.dataset.qt.split('.'),el.value);if(QT.msg){QT.msg='';app.querySelector('[role=status]').textContent=''}if(QTin)qtLive();else live()});
 app.addEventListener('toggle',e=>{if(QTin&&e.target.dataset&&e.target.dataset.qtmem)QTin.mem=e.target.open},true);
 app.addEventListener('change',e=>{const el=e.target;if(el.dataset.lvm){const [j,i]=el.dataset.lvm.split('.'),e=levOf(S.obras[cur]).et[+j];e.svs[i].sub=el.value;save('obras',cur);el.blur();render();return}if(el.dataset.lvs){lvS[el.dataset.lvs]=el.value;render();return}if(!el.dataset.qt||el.tagName!=='SELECT')return;const p=el.dataset.qt.split('.');
-  if(p[0]==='T'&&p[2]==='f'){const a=QT.T[+p[1]],n=qtTr(el.value);if(![a.f,n.f].includes('estribo'))for(const k of ['n','c','l','a','pq','pl','pa','jq','jl','ja'])if(k in n.v&&a.v[k])n.v[k]=a.v[k];n.nome=a.nome;QT.T[+p[1]]=n;QT.mf=null;QT.msg='';render();app.querySelector(`[data-qt^="T.${p[1]}.v"]`)?.focus({preventScroll:true});return}setP(QT,p,el.value);
+  if(p[0]==='T'&&p[2]==='f'){const a=QT.T[+p[1]],n=qtTr(el.value);if(![a.f,n.f].includes('estribo'))for(const k of ['n','c','l','a','pq','pl','pa','jq','jl','ja'])if(k in n.v&&a.v[k])n.v[k]=a.v[k];n.nome=a.nome;QT.T[+p[1]]=n;QT.msg='';render();app.querySelector(`[data-qt^="T.${p[1]}.v"]`)?.focus({preventScroll:true});return}setP(QT,p,el.value);
   QT.msg='';render();app.querySelector(`[data-qt="${el.dataset.qt}"]`)?.focus({preventScroll:true})});
 
 /* ---------- ALMOXARIFADO VIRTUAL DA OBRA: MATERIAIS, NOTAS, ENVIOS, FERRAMENTAS E EPI ---------- */
@@ -5071,7 +5071,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 104 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 105 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},

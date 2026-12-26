@@ -276,3 +276,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 
 - **Cálculo pela unidade do serviço:** o quadro já abre com a conta certa para a unidade e a descrição do item (m², m³, m, kg, un…), sem lista de opções. O botão *Mudar* mostra as outras formas daquela unidade.
 - Se a unidade do item for trocada, o cálculo passa a usar a nova unidade.
+
+## Novidades da versão 105
+
+- **Seta dentro do cálculo:** ao lado do tipo de cálculo, a seta abre a lista com os outros tipos da mesma unidade. As medidas em comum são mantidas ao trocar.
