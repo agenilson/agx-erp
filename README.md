@@ -271,3 +271,8 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Calcular embaixo do item:** no Orçamento e no Levantamento, o botão *Calcular* abre o cálculo logo abaixo da linha, com medidas, desenho, resultado e memorial. Ao confirmar, a quantidade vai para o item e o quadro fecha.
 - **Abrir em outra página:** botão dentro do quadro que leva o mesmo cálculo, com as medidas já digitadas, para a página Quantitativos.
 - Clicar de novo em *Calcular* fecha o quadro.
+
+## Novidades da versão 104
+
+- **Cálculo pela unidade do serviço:** o quadro já abre com a conta certa para a unidade e a descrição do item (m², m³, m, kg, un…), sem lista de opções. O botão *Mudar* mostra as outras formas daquela unidade.
+- Se a unidade do item for trocada, o cálculo passa a usar a nova unidade.
