@@ -250,3 +250,11 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Digitar ou calcular:** no Orçamento, a quantidade continua digitada como sempre. O botão *Calcular* ao lado é opcional.
 - **Lançar direto** no orçamento (escolhendo a obra e a etapa) ou no levantamento de material, com perda e embalagem.
 - **Cálculo rápido do material, sem composição:** blocos, concreto, vergalhão, fôrma, chapisco, reboco, contrapiso, piso, pintura, telha, tubo, cabo, drywall, impermeabilização e lastro.
+
+## Novidades da versão 101
+
+- **Levantamento separado por serviço:** dentro de cada etapa, o material de cada serviço (parede, reboco…) fica em um grupo próprio, com o valor. Vale também para o levantamento gerado pelo orçamento.
+- **Lista para a obra (PDF):** material de um serviço só, sem preço, com campo de conferência e assinatura de quem enviou e recebeu.
+- **Resumo do levantamento** e **Resumo do orçamento:** total de cada material da obra, quanto comprar, preço médio, valor total e em quais serviços será usado, com PDF. Cimento, cal, areia e brita de bases diferentes são somados juntos.
+- Exportar o mesmo cálculo de novo atualiza o serviço no levantamento, sem somar em dobro.
+- **Calcular dentro do levantamento:** botão *Calcular* ao lado da quantidade de cada material e em cada serviço. As medidas ficam guardadas para reabrir e corrigir. Digitar a quantidade continua valendo.
