@@ -299,3 +299,15 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Registrar envio:** em Almoxarifado › Histórico de envios, um só formulário manda material, ferramenta e EPI para o profissional, saindo do estoque da obra ou da empresa. Mostra previsto da obra, comprado, já enviado e estoque atual de cada item.
 - **Histórico de envios:** cada envio e devolução com data, hora, profissional e obra, e como ficaram comprado, enviado e estoque depois dele. Filtros por obra, profissional, tipo e período, com PDF e Excel.
 - Do estoque da obra, os materiais geram romaneio e as ferramentas e EPI geram o termo para assinar.
+
+## Novidades da versão 109
+
+No Estoque da empresa (Almoxarifado):
+
+- **Cadastro:** código automático, código de barras, fornecedor e estoque máximo.
+- **Movimentos:** entrada com fornecedor, nota, custo, lote e validade; perda, avaria e consumo interno; responsável pelo registro. Movimento excluído continua aparecendo no histórico, riscado.
+- **Compras:** pedido de compra (inclusive do que falta repor), conferência do recebimento, importação do XML da NF-e e lançamento no Financeiro. O que não chegou vira um novo pedido.
+- **Transferência** do estoque da empresa para o estoque da obra, em Histórico de envios › Registrar envio.
+- **Custos:** custo médio e ordem de uso por validade (PVPS) ou por entrada (PEPS).
+- **Alertas e indicadores:** mínimo, máximo, validade, itens parados, curva ABC, giro, cobertura e acerto do inventário. Os alertas também aparecem no Início.
+- **Contagem rotativa:** folha com os 20 itens há mais tempo sem contar.
