@@ -6,7 +6,7 @@ fs.mkdirSync(path.join(WEB, 'fonts'), { recursive: true });
 for (const f of ['index.html', 'composicoes.json', 'icon-192.png', 'icon-512.png', 'manifest.json']) fs.copyFileSync(path.join(ROOT, f), path.join(WEB, f));
 fs.cpSync(path.join(ROOT, 'lib'), path.join(WEB, 'lib'), { recursive: true });
 fs.cpSync(path.join(ROOT, 'bases'), path.join(WEB, 'bases'), { recursive: true });
-const fonts = [['Sora', 'sora', [600, 700]], ['Inter', 'inter', [400, 500, 600]]];
+const fonts = [['Source Sans 3', 'source-sans-3', [400, 500, 600, 700]], ['Sora', 'sora', [600, 700]], ['Inter', 'inter', [400, 500, 600]]];
 let css = '';
 for (const [fam, pkg, ws] of fonts) for (const w of ws) for (const sub of ['latin', 'latin-ext']) {
   const fn = `${pkg}-${sub}-${w}-normal.woff2`, src = path.join(__dirname, 'node_modules/@fontsource', pkg, 'files', fn);

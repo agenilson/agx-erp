@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 113): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 114): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -54,6 +54,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Download:** página [Releases](https://github.com/agenilson/agx-erp/releases/latest), arquivo `ERP-AGX-Setup-<versão>.exe`.
 - Na primeira vez, o programa pede a **pasta dos orçamentos**. Cada obra é salva como um arquivo **.agx** nessa pasta (dá para copiar, mandar por e-mail, guardar no pendrive; dois cliques abrem no ERP).
 - Funciona **sem internet**. Com internet, procura atualizações sozinho e avisa para reiniciar.
+- **Sincroniza** com o ERP do navegador e do celular: em Configurações, preencha os mesmos dados (usuário, repositório `agx-erp-dados` e token).
 - Para trazer os dados do ERP do navegador: no ERP antigo, Configurações › Exportar dados (.json); no programa, Configurações › Importar do ERP antigo.
 - Código do programa: pasta `desktop/` (Electron). Gerar o instalador: `cd desktop && npm install && npm run dist:win`.
 
@@ -336,3 +337,10 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 ## Novidades da versão 113
 
 - **Orçamento e levantamento:** o título da coluna de quantidade fica em cima do número, e não mais em cima do botão Calcular.
+
+## Novidades da versão 114
+
+- **Programa do Windows sincroniza com o celular e o navegador**, pelo mesmo repositório privado. Ligue em Configurações › Sincronização. Sem internet continua tudo funcionando, e o envio acontece quando a internet volta.
+- Vale sempre a alteração mais recente de cada registro. Antes da primeira sincronização, o programa guarda uma cópia de tudo na pasta `_Copias`.
+- Obra excluída em outro aparelho vai para `_Excluidas`. Para restaurar, devolva o arquivo para a pasta e reabra o programa.
+- Navegador: o que chega de outro aparelho aparece na hora, mesmo que a mesma obra tenha acabado de ser alterada.

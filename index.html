@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 113</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 114</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -5540,23 +5540,24 @@ function localDb(){return {
   doc:path=>{const [col,id]=path.split('/');STORE[col]=STORE[col]||{};return {
     set:async d=>{STORE[col][id]={...d,_t:Date.now()};persist();queueSync()},
     delete:async()=>{STORE[col][id]={_del:true,_t:Date.now()};persist();queueSync()}}}}}
-function cfg(){if(window.agxDesk)return null;try{return JSON.parse(localStorage.getItem(CFK)||'null')}catch(e){return null}}
+function cfg(){try{return JSON.parse(localStorage.getItem(CFK)||'null')}catch(e){return null}}
 function syncStatus(){const c=cfg();if(!c)return 'Sincronização desligada: os dados ficam só neste aparelho.';if(!navigator.onLine)return 'Sem internet: salvo no aparelho';if(syncErr)return syncErr;return syncing?'Sincronizando…':lastSync?'Sincronizado às '+lastSync:'Salvo no aparelho'}
-function queueSync(ms=2500){clearTimeout(syncT);if(cfg()&&navigator.onLine)syncT=setTimeout(sync,ms)}
+let syncDue=false;function queueSync(ms=2500){clearTimeout(syncT);if(!cfg())return;syncDue=true;if(navigator.onLine)syncT=setTimeout(sync,ms)}
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
 async function gh(c,method,body,raw){
   return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path||'dados.json'}`+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
     headers:{Authorization:'Bearer '+c.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined})}
-function merge(remote){let localNewer=false,changed=false;
+function merge(remote){let localNewer=false,changed=false;const dkCh=[];
   for(const c of COLS){const R=(remote&&remote[c])||{},L=STORE[c]=STORE[c]||{};
     for(const id of new Set([...Object.keys(R),...Object.keys(L)])){const a=L[id],b=R[id];
       if(!b){localNewer=true;continue}
-      if(!a||(+b._t||0)>(+a._t||0)){L[id]=b;changed=true}else if((+a._t||0)>(+b._t||0))localNewer=true}}
-  if(changed)persist();return {localNewer,changed}}
+      if(!a||(+b._t||0)>(+a._t||0)){L[id]=b;changed=true;delete lastT[c+'/'+(c==='config'?id.split('@')[0]:id)];if(window.agxDesk)dkCh.push([c,id,a,b])}else if((+a._t||0)>(+b._t||0))localNewer=true}}
+  if(changed){if(window.agxDesk){dkCh.forEach(x=>dkChanged(...x));dkMarkCad()}else persist()}return {localNewer,changed}}
 async function sync(){
-  const c=cfg();if(!c||!navigator.onLine)return;if(syncing){queueSync(1500);return}
-  syncing=true;syncErr='';mark('Sincronizando…');
+  const c=cfg();if(!c||!navigator.onLine)return;if(window.agxDesk&&!dkOk)return;if(syncing){queueSync(1500);return}
+  syncing=true;syncErr='';mark('Sincronizando…');const due=syncDue;syncDue=false;
   try{
+    if(window.agxDesk)await dkAntes();
     for(let tries=0;tries<3;tries++){
       let r=await gh(c,'GET'),sha=null,remote=null;
       if(r.status===404){remote={}}else if(r.ok){const j=await r.json();sha=j.sha;
@@ -5568,21 +5569,22 @@ async function sync(){
       if(p.status===409||p.status===422)continue;
       throw new Error(p.status===401||p.status===403?'Token do GitHub sem permissão':'GitHub respondeu '+p.status)}
     lastSync=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});ls.set('agx-last-sync',lastSync);mark('Sincronizado '+lastSync);
-  }catch(e){syncErr='Erro na sincronização: '+(e&&e.message||'sem resposta');mark(syncErr)}
+  }catch(e){syncDue=syncDue||due;syncErr='Erro na sincronização: '+(e&&e.message||'sem resposta');mark(syncErr)}
   finally{syncing=false;if(tab==='config')soft()}}
 function saveFile(name,data,type){const blob=data instanceof Blob?data:new Blob([data],{type:type||'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-function vConfig(){const c=cfg()||{};
-  return `<div class="top"><h1>Configurações</h1></div>
-  <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Sincronização com o GitHub</h2>
-  <p class="mut" style="margin:0 0 12px">Os dados ficam sempre salvos neste aparelho e funcionam sem internet. Com internet, vão para o seu repositório privado no GitHub, e os outros aparelhos configurados recebem as alterações.</p>
+function syncCard(){const c=cfg()||{},dk=!!window.agxDesk;return `<div class="card"><h2 style="font-size:19px;margin-bottom:6px">Sincronização com o GitHub</h2>
+  <p class="mut" style="margin:0 0 12px">${dk?'As obras continuam nos arquivos .agx da pasta e tudo funciona sem internet.':'Os dados ficam sempre salvos neste aparelho e funcionam sem internet.'} Com internet, vão para o seu repositório privado no GitHub, e os outros aparelhos configurados recebem as alterações.${dk?' Use os mesmos dados do ERP do navegador: usuário, repositório e token.':''}</p>
   <form data-form="sync"><div class="row"><label>Usuário do GitHub<input name="owner" value="${esc(c.owner)}" placeholder="seu-usuario" autocomplete="off" required></label><label>Repositório dos dados (privado)<input name="repo" value="${esc(c.repo||'agx-erp-dados')}" required></label></div>
   <div class="row" style="margin-top:10px"><label style="flex:2 1 300px">Token de acesso (fine-grained)<input name="token" type="password" value="" placeholder="${c.token?'Token salvo. Cole um novo só para trocar':'Cole aqui o token (github_pat_…)'}" autocomplete="off" ${c.token?'':'required'}></label></div>
   <div class="btns" style="margin-top:14px"><button class="pri">Salvar e sincronizar</button>${c.owner?'<button type="button" data-act="syncNow">Sincronizar agora</button><button type="button" data-act="syncOff">Desligar sincronização</button>':''}</div></form>
-  <p class="mut" style="margin:12px 0 0">Situação: ${esc(syncStatus())}</p></div>
+  <p class="mut" style="margin:12px 0 0">Situação: ${esc(syncStatus())}</p></div>`}
+function vConfig(){
+  return `<div class="top"><h1>Configurações</h1></div>
+  ${syncCard()}
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 113 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 114 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -5810,10 +5812,11 @@ app.addEventListener('change',async e=>{if(e.target.id!=='baseF')return;const fs
 
 /* ---------- PROGRAMA DE COMPUTADOR (Electron): CADA OBRA É UM ARQUIVO .agx NA PASTA ESCOLHIDA ---------- */
 const DK=window.agxDesk||null,OBC=['lanc','ponto','vis','rel','fotos'];
-let dkFolder='',dkFile={},dkTimer={},dkCadT=null,dkReady=null,dkBoot=null,dkUpd='',dkVer='';
+let dkOk=false,dkBad=[],dkFolder='',dkFile={},dkTimer={},dkCadT=null,dkReady=null,dkBoot=null,dkUpd='',dkVer='';
 const dkBase=p=>String(p||'').split(/[\\/]/).pop();
 const dkName=t=>String(t||'').replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().replace(/[. ]+$/,'');
 const dkIn=(p,f)=>{const n=s=>String(s||'').replace(/\\/g,'/').replace(/\/+$/,'').toLowerCase();return n(p).startsWith(n(f)+'/')&&!n(p).slice(n(f).length+1).includes('/')};
+const dkDev=()=>{let d=ls.get('agx-dev');if(!d){d=uid()+uid();ls.set('agx-dev',d)}return d};
 const dkClean=d=>{if(!d)return d;const {_t,...x}=d;return x};
 const dkLive=(col,id)=>{const d=STORE[col]&&STORE[col][id];return d&&!d._del?d:null};
 function dkTie(col,x){return OBC.includes(col)&&x&&x.obraId&&dkLive('obras',x.obraId)?x.obraId:null}
@@ -5822,19 +5825,21 @@ function dkPack(oid){const o=dkLive('obras',oid);if(!o)return null;const recs={}
   const prof={},forn={};pid.forEach(k=>{const p=dkLive('prof',k);if(p)prof[k]={...dkClean(p),id:k}});recs.lanc.forEach(l=>{const f=l.fornId&&dkLive('forn',l.fornId);if(f)forn[l.fornId]={...dkClean(f),id:l.fornId}});
   [...(o.ctMat||[]),...((o.alm||{}).nf||[]),...(o.loc||[])].forEach(k=>{const f=k.fornId&&dkLive('forn',k.fornId);if(f)forn[k.fornId]={...dkClean(f),id:k.fornId}});
   const cl=o.clienteId&&dkLive('clientes',o.clienteId),em=o.empId&&dkLive('clientes',o.empId);
-  return {app:'AGX-ERP',v:1,salvoEm:new Date().toISOString(),obra:{...dkClean(o),id:oid},cliente:cl?{...dkClean(cl),id:o.clienteId}:null,empresa:em?{...dkClean(em),id:o.empId}:null,prof,forn,comps:cpPack(o,STORE.comps),...recs}}
+  const _ts={},T=(c,k)=>{const x=dkLive(c,k);if(x&&x._t)_ts[k]=x._t};T('obras',oid);T('clientes',o.clienteId);T('clientes',o.empId);Object.keys(prof).forEach(k=>T('prof',k));Object.keys(forn).forEach(k=>T('forn',k));const cps=cpPack(o,STORE.comps);Object.keys(cps||{}).forEach(k=>T('comps',k));OBC.forEach(c=>recs[c].forEach(x=>T(c,x.id)));
+  return {app:'AGX-ERP',v:1,salvoEm:new Date().toISOString(),dev:dkDev(),_ts,obra:{...dkClean(o),id:oid},cliente:cl?{...dkClean(cl),id:o.clienteId}:null,empresa:em?{...dkClean(em),id:o.empId}:null,prof,forn,comps:cps,...recs}}
 async function dkNewPath(nome){const base=dkName('Obra '+(nome||'sem nome')).slice(0,90)||'Obra';const used=new Set(Object.values(dkFile).map(p=>dkBase(p).toLowerCase()));
   for(let i=1;i<999;i++){const nm=base+(i>1?' ('+i+')':'')+'.agx';if(used.has(nm.toLowerCase()))continue;if(!(await DK.exists(dkFolder+'/'+nm)))return dkFolder+'/'+nm}return dkFolder+'/'+base+' '+uid()+'.agx'}
 async function dkWriteObra(oid){clearTimeout(dkTimer[oid]);delete dkTimer[oid];const P=dkPack(oid);if(!P)return;
   try{if(!dkFile[oid])dkFile[oid]=await dkNewPath(P.obra.nome);await DK.write(dkFile[oid],JSON.stringify(P));mark('Salvo em '+dkBase(dkFile[oid]))}
   catch(e){console.error(e);mark('Erro ao salvar o arquivo da obra')}}
-function dkCadData(){const out={};for(const c of COLS){if(c==='obras')continue;out[c]={};for(const[id,x]of Object.entries(STORE[c]||{}))if(x&&!x._del&&!dkTie(c,x))out[c][id]=x}return out}
+// Guarda também o que foi excluído (_del), para a exclusão chegar aos outros aparelhos
+function dkCadData(){const out={_del:{}};for(const c of COLS){const D={};for(const[id,x]of Object.entries(STORE[c]||{}))if(x&&x._del)D[id]=x._t;if(Object.keys(D).length)out._del[c]=D;if(c==='obras')continue;out[c]={};for(const[id,x]of Object.entries(STORE[c]||{}))if(x&&!x._del&&!dkTie(c,x))out[c][id]=x}return out}
 async function dkWriteCad(){clearTimeout(dkCadT);dkCadT=null;try{await DK.writeCad(JSON.stringify(dkCadData()))}catch(e){console.error(e);mark('Erro ao salvar os cadastros')}}
 const dkMarkObra=oid=>{if(!oid)return;clearTimeout(dkTimer[oid]);dkTimer[oid]=setTimeout(()=>dkWriteObra(oid),300)};
 const dkMarkCad=()=>{clearTimeout(dkCadT);dkCadT=setTimeout(dkWriteCad,400)};
 async function dkRemoveObra(oid){clearTimeout(dkTimer[oid]);delete dkTimer[oid];const p=dkFile[oid];delete dkFile[oid];if(p){try{await DK.trash(p);mark('Obra excluída: o arquivo foi para a pasta _Excluidas')}catch(e){mark('Não foi possível mover o arquivo da obra')}}}
 function dkChanged(col,id,prev,d){
-  if(col==='obras'){if(d._del)dkRemoveObra(id);else dkMarkObra(id);return}
+  if(col==='obras'){if(d._del){dkRemoveObra(id);dkMarkCad()}else dkMarkObra(id);return}
   const a=prev&&!prev._del&&OBC.includes(col)?prev.obraId:null,b=!d._del?dkTie(col,d):null;
   if(a&&dkLive('obras',a))dkMarkObra(a);if(b)dkMarkObra(b);
   if(!b)dkMarkCad();else if(prev&&!dkTie(col,prev))dkMarkCad();
@@ -5845,17 +5850,24 @@ async function dkFlush(){for(const k of [...dirty]){const [c,i]=k.split('/');cle
 // Remapeia os ids de um pacote (quando o mesmo arquivo foi copiado na pasta)
 function dkRemap(P){const map={};[P.obra.id,...OBC.flatMap(c=>(P[c]||[]).map(x=>x.id))].forEach(k=>{if(k)map[k]=uid()+Math.random().toString(36).slice(2,4)});
   let s=JSON.stringify(P);for(const[k,v]of Object.entries(map))s=s.split('"'+k+'"').join('"'+v+'"');return JSON.parse(s)}
-function dkLoadPack(P,path){const t=Date.now();let dup=!!dkLive('obras',P.obra.id);if(dup)P=dkRemap(P);const oid=P.obra.id;
-  STORE.obras[oid]={...P.obra,_t:t};dkFile[oid]=path;
-  for(const c of [P.cliente,P.empresa])if(c&&c.id&&!dkLive('clientes',c.id))STORE.clientes[c.id]={...c,_t:t};
-  for(const c of ['prof','forn','comps'])for(const[k,x]of Object.entries(P[c]||{}))if(!dkLive(c,k))STORE[c][k]={...x,_t:t};
-  OBC.forEach(c=>(P[c]||[]).forEach(x=>{if(x&&x.id)STORE[c][x.id]={...x,obraId:oid,_t:t}}));return {oid,dup}}
+function dkLoadPack(P,path){let dup=!!dkLive('obras',P.obra.id);
+  // Mesma obra gravada por dois computadores (pasta compartilhada): fica a mais nova. Cópia feita na pasta: vira obra nova.
+  if(dup&&P.dev&&dkDevs[P.obra.id]&&P.dev!==dkDevs[P.obra.id]){const id=P.obra.id,t0=+STORE.obras[id]._t||0,t1=+(P._ts||{})[id]||Date.parse(P.salvoEm)||0,vai=t1>t0?dkFile[id]:path;if(t1<=t0){DK.trash(vai).catch(()=>{});return {oid:id,dup:false}}
+    DK.trash(vai).catch(()=>{});OBC.forEach(c=>Object.entries(STORE[c]).forEach(([k,x])=>{if(x&&!x._del&&x.obraId===id&&(+x._t||0)<=t0&&!(P[c]||[]).some(z=>z.id===k))delete STORE[c][k]}));dup=false}
+  if(dup)P=dkRemap(P);const oid=P.obra.id,volta=!!(STORE.obras[oid]&&STORE.obras[oid]._del),agora=Date.now(),ts=P._ts||{},base=Date.parse(P.salvoEm)||agora;
+  // volta: o arquivo saiu da pasta _Excluidas, então a obra vale de novo
+  const T=k=>volta||dup?agora:Math.min(+ts[k]||base,agora),pode=(c,k,t)=>{const x=STORE[c][k];return volta||!x||!x._del||t>(+x._t||0)};
+  STORE.obras[oid]={...P.obra,_t:T(oid)};dkFile[oid]=path;dkDevs[oid]=P.dev||'';
+  for(const c of [P.cliente,P.empresa])if(c&&c.id&&!dkLive('clientes',c.id)&&pode('clientes',c.id,T(c.id)))STORE.clientes[c.id]={...c,_t:T(c.id)};
+  for(const c of ['prof','forn','comps'])for(const[k,x]of Object.entries(P[c]||{}))if(!dkLive(c,k)&&pode(c,k,T(k)))STORE[c][k]={...x,_t:T(k)};
+  OBC.forEach(c=>(P[c]||[]).forEach(x=>{if(x&&x.id&&pode(c,x.id,T(x.id)))STORE[c][x.id]={...x,obraId:oid,_t:T(x.id)}}));return {oid,dup,volta}}
+let dkDevs={};
 async function dkLoad(){
-  try{const cad=JSON.parse((await DK.readCad())||'{}');for(const c of COLS)if(c!=='obras')STORE[c]=cad[c]||{}}catch(e){console.error(e)}
-  STORE.obras={};dkFile={};let n=0,bad=[];
+  try{const cad=JSON.parse((await DK.readCad())||'{}');for(const c of COLS)STORE[c]=c==='obras'?{}:cad[c]||{};for(const[c,D]of Object.entries(cad._del||{}))for(const[id,t]of Object.entries(D))if(STORE[c]&&!STORE[c][id])STORE[c][id]={_del:true,_t:+t||0}}catch(e){console.error(e);STORE.obras={};dkBad.push('cadastros do programa')}
+  dkFile={};dkDevs={};let n=0,bad=[];
   const L=await DK.list(dkFolder);
-  for(const f of L){try{const txt=await DK.read(f.path),P=JSON.parse(txt);if(!P||P.app!=='AGX-ERP'||!P.obra||!P.obra.id){bad.push(f.name);continue}const r=dkLoadPack(P,f.path);n++;if(r.dup)dkMarkObra(r.oid)}catch(e){bad.push(f.name)}}
-  if(bad.length)setTimeout(()=>mark(bad.length+' arquivo(s) .agx não puderam ser lidos: '+bad.join(', ')),1500);
+  for(const f of L){try{const txt=await DK.read(f.path),P=JSON.parse(txt);if(!P||P.app!=='AGX-ERP'||!P.obra||!P.obra.id){bad.push(f.name);continue}const r=dkLoadPack(P,f.path);n++;if(r.dup||r.volta){dkMarkObra(r.oid);dkMarkCad()}}catch(e){bad.push(f.name)}}
+  dkBad.push(...bad);dkOk=true;if(bad.length)setTimeout(()=>mark(bad.length+' arquivo(s) .agx não puderam ser lidos: '+bad.join(', ')),1500);
   if(cur&&!dkLive('obras',cur))cur=null;return n}
 function dkWelcome(msg){app.innerHTML=`<div class="card" style="max-width:640px;margin:40px auto;text-align:center;padding:32px">
   <h1 style="margin-bottom:12px">Bem-vindo ao ERP AGX</h1>
@@ -5863,22 +5875,28 @@ function dkWelcome(msg){app.innerHTML=`<div class="card" style="max-width:640px;
   <p class="mut" style="margin:0 0 20px">Cada obra vira um arquivo <b>.agx</b> nessa pasta. Você pode copiar, mandar por e-mail ou guardar no pendrive. Sugestão: crie uma pasta <b>AGX Orçamentos</b> em Documentos.</p>
   ${msg?`<p class="neg">${esc(msg)}</p>`:''}<button class="pri" id="dkPick" style="min-height:48px;font-size:17px">Escolher a pasta dos orçamentos</button></div>`;
   return new Promise(res=>{document.getElementById('dkPick').onclick=async()=>{const p=await DK.chooseFolder();if(p)res(p)}})}
+// Antes de sincronizar: não mexe na nuvem se algum arquivo não abriu e, na primeira vez, guarda uma cópia de tudo
+async function dkAntes(){if(dkBad.length)throw new Error('não abriu '+dkBad.join(', ')+'. Tire o arquivo da pasta ou conserte e reabra o programa');
+  const c=cfg(),k=c.owner+'/'+c.repo;if(ls.get('agx-dk-copia')===k)return;await dkFlush();
+  await DK.write(dkFolder+'/_Copias/Antes da sincronizacao '+today()+' '+Date.now()+'.json',JSON.stringify(STORE));ls.set('agx-dk-copia',k)}
 async function dkStart(){dkVer=await DK.version();
   dkFolder=await DK.getFolder();
   if(!dkFolder||!(await DK.isDir(dkFolder))){const was=dkFolder;dkFolder=await dkWelcome(was?'A pasta '+was+' não foi encontrada. Escolha a pasta dos orçamentos.':'')}
   app.innerHTML='<p class="mut" style="padding:20px">Abrindo os orçamentos…</p>';
   const n=await dkLoad();mark(n+' obra(s) na pasta');
-  DK.on('menu',a=>dkMenu(a));DK.on('open-file',p=>dkOpenPath(p));DK.on('flush',async()=>{await dkFlush();DK.flushed()});
+  DK.on('menu',a=>dkMenu(a));DK.on('open-file',p=>dkOpenPath(p));DK.on('flush',async()=>{await dkFlush();if(syncDue&&cfg()&&navigator.onLine){clearTimeout(syncT);await Promise.race([sync(),new Promise(r=>setTimeout(r,3500))]);await dkFlush()}DK.flushed()});
   DK.on('update',s=>{dkUpd=s;if(tab==='config')render();if(/pronta/.test(s))mark(s)});
   setTimeout(async()=>{const p=await DK.pendingOpen();if(p)dkOpenPath(p)},600)}
 function deskDb(){return {
   collection:col=>({onSnapshot:cb=>{(subs[col]=subs[col]||[]).push(cb);dkBoot.then(()=>cb(snapOf(col)));return()=>{}}}),
   doc:path=>{const [col,id]=path.split('/');STORE[col]=STORE[col]||{};return {
-    set:async d=>{const prev=STORE[col][id];STORE[col][id]={...d,_t:Date.now()};dkChanged(col,id,prev,STORE[col][id])},
-    delete:async()=>{const prev=STORE[col][id];STORE[col][id]={_del:true,_t:Date.now()};dkChanged(col,id,prev,STORE[col][id]);if(col!=='obras')setTimeout(()=>{if(STORE[col][id]&&STORE[col][id]._del)delete STORE[col][id]},5000)}}}}}
+    set:async d=>{const prev=STORE[col][id];STORE[col][id]={...d,_t:Date.now()};dkChanged(col,id,prev,STORE[col][id]);queueSync()},
+    delete:async()=>{const prev=STORE[col][id];STORE[col][id]={_del:true,_t:Date.now()};dkChanged(col,id,prev,STORE[col][id]);queueSync()}}}}}
 function startDesk(){standalone=true;clearTimeout(to);V.config=vDeskCfg;V.arquivo=vDeskArq;
   const nav=document.querySelector('nav');if(nav&&!nav.querySelector('a[href="#config"]')){const a=document.createElement('a');a.href='#config';a.textContent='Configurações';document.getElementById('ng-arq').appendChild(a)}
-  dkBoot=dkStart();return deskDb()}
+  addEventListener('online',()=>sync());setInterval(()=>{if(document.visibilityState==='visible'&&!busyField())sync()},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+  dkBoot=dkStart();dkBoot.then(()=>setTimeout(sync,800));return deskDb()}
 async function dkOpenPath(p){if(!p)return;if(!/\.(agx|json|pdf)$/i.test(p)){mark('Escolha um arquivo .agx');return}
   const known=Object.entries(dkFile).find(([,f])=>f.toLowerCase()===String(p).toLowerCase());
   if(known&&!S.obras[known[0]]&&dkLive('obras',known[0])){ambTroca(dkLive('obras',known[0]).amb||'agx',known[0],'#orcamento');return}
@@ -5910,7 +5928,8 @@ function vDeskCfg(){return `<div class="top"><h1>Configurações</h1></div>
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Pasta dos orçamentos</h2>
   <p style="margin:0 0 10px;word-break:break-all"><b>${esc(dkFolder)}</b></p>
   <div class="btns"><button data-act="dkPasta">Abrir a pasta</button><button data-act="dkTroca">Trocar de pasta…</button></div>
-  <p class="mut" style="margin:10px 0 0">Cada obra é um arquivo .agx nesta pasta. Clientes, equipe, fornecedores, preços e configurações ficam guardados no programa, neste computador.</p></div>
+  <p class="mut" style="margin:10px 0 0">Cada obra é um arquivo .agx nesta pasta. Clientes, equipe, fornecedores, preços e configurações ficam guardados no programa, neste computador.${cfg()?' Com a sincronização ligada, obra excluída em outro aparelho vai para a pasta _Excluidas, e arquivo apagado direto da pasta volta da nuvem: para excluir, use o botão Excluir.':''}</p></div>
+  ${syncCard()}
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Trazer os dados do ERP antigo</h2>
   <p class="mut" style="margin:0 0 12px">No ERP antigo (navegador), vá em Configurações › Exportar dados (.json). Aqui, escolha esse arquivo: cada obra vira um arquivo .agx na pasta e os cadastros vêm junto.</p>
   <div class="btns"><button class="pri" data-act="impJsonPick">Importar do ERP antigo (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
