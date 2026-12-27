@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 99): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 110): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -311,3 +311,14 @@ No Estoque da empresa (Almoxarifado):
 - **Custos:** custo médio e ordem de uso por validade (PVPS) ou por entrada (PEPS).
 - **Alertas e indicadores:** mínimo, máximo, validade, itens parados, curva ABC, giro, cobertura e acerto do inventário. Os alertas também aparecem no Início.
 - **Contagem rotativa:** folha com os 20 itens há mais tempo sem contar.
+
+## Novidades da versão 110
+
+Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados continuam os mesmos.
+
+- **Menu:** abas no topo e, abaixo, a barra de comandos com as telas de cada área. O botão ▲ esconde a barra.
+- **Central** (antigo Início): andamento das obras, pendências e todos os módulos em blocos.
+- **Quadro de obras:** em tabela, por fase, em linha do tempo ou em cartões. Abaixo, contas a pagar e a receber, compras e medições.
+- **Orçamento em etapas:** cada título e subtítulo abre e fecha, e as composições podem ser abertas ou fechadas de uma vez. Cada aparelho lembra as etapas fechadas.
+- **Item selecionado:** ao clicar num serviço, um quadro ao lado mostra quantidade, total, forma de contratar e composição (em telas largas; pode ser ocultado).
+- **Rodapé:** custo direto, BDI e venda do orçamento sempre à vista.
