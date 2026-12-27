@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 111</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 112</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -285,6 +285,7 @@ main .scroll:has(>table){border:1px solid var(--line);background:#fff}main .scro
 .pan button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;min-height:44px;height:auto;padding:5px 12px;border:0;border-bottom:1px solid #E6EAF1;border-radius:0;text-align:left;white-space:normal;font-weight:400;font-size:15px;line-height:1.25;background:#fff}.pan button:hover{background:var(--sub)}
 .pan button b{flex:none;font-weight:600;white-space:nowrap;text-align:right}.pan button small{display:block;color:var(--mut);font-size:14px}.pan p{margin:0;padding:10px 12px;display:flex;justify-content:space-between}
 /* Orçamento em etapas */
+#orcSel .mob{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px;background:var(--sub);border:1px solid #C5D4F0;border-radius:4px}#orcSel .mob label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mut);min-width:0}#orcSel .mob input,#orcSel .mob select{height:38px;font-size:15px;color:var(--ink);background:#fff}#orcSel .mob .w{grid-column:1/-1}#orcSel .mob .tt{align-self:end;padding-bottom:4px}#orcSel .mob .ln button{background:#fff}
 .orch{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:space-between;align-items:center}
 .mnu{position:relative}.mnu>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border:1px solid #BCC6D6;border-radius:4px;background:#fff;font-weight:500;cursor:pointer;user-select:none}.mnu>summary::-webkit-details-marker{display:none}
 .mnu>summary::after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.mnu[open]>summary::after{transform:translateY(2px) rotate(225deg)}.mnu>summary:hover{border-color:var(--blue)}.mnu>summary.pri{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -597,14 +598,29 @@ function orcSelIx(o){const R0=o.rows||[];if(selR&&selR.ob===cur){const j=selR.id
 function orcSelH(o,c){const i=orcSelIx(o),r=(o.rows||[])[i];if(!r)return '<p class="mut" style="margin:0">Clique num serviço para ver os dados dele aqui.</p>';
   const bt=(a,x,t,ti='')=>`<button data-act="${a}" data-i="${i}" ${x}${ti?` title="${ti}" aria-label="${ti}"`:''}>${t}</button>`,ln=`<div><div class="mut" style="margin-bottom:4px">Mover a linha</div><div class="ln">${bt('mv','data-d="-1"','↑ Subir')}${bt('mv','data-d="1"','↓ Descer')}${bt('lv','data-d="-1"','←','Subir nível')}${bt('lv','data-d="1"','→','Descer nível')}</div></div>`,tt=(k)=>`<div><div class="mut">${k} ${c.n[i]} selecionado</div><h2>${esc(r.d||'Sem descrição')}</h2></div>`;
   if(r.l<3)return tt(r.l==1?'Título':'Subtítulo')+`<div class="g2"><div><span class="mut">Serviços</span><b>${etN(o.rows,i)}</b></div><div><span class="mut">Total</span><b>${R(c.t[i])}</b></div><div><span class="mut">Material</span><b>${R(c.tm[i])}</b></div><div><span class="mut">Mão de obra</span><b>${R(c.to[i])}</b></div></div>`+ln;
-  const q=qtd(r),un=esc(r.u||'un'),md=moModo(o,r),code=ckOf(r);let L=[],ms='';
+  const q=qtd(r),un=esc(r.u||'un'),md=moModo(o,r),code=ckOf(r),AL=moRow(o,r)?moAlloc(o):null,aI=AL&&AL.out[i],moC=aI&&!aI.comp?aI.v:0,tI=c.t[i]+moC;let L=[],ms='';
   if(code||r.cod&&!COMP){if(!COMP){needComp();ms='Carregando a composição…'}else if(COMP.c[code])L=COMP.c[code][3].map(([t,k,f])=>{const n=t===1?COMP.i[k]:COMP.c[k],u=unitCost(t,k,new Set([code])).tot;return [n?n[0]:k,n?n[1]:'',f,u,zMO(r,t,k)]})}
   if(!L.length&&(r.ins||[]).length)L=r.ins.map(x=>[x.d||'Insumo',x.u||'',+x.k||0,+x.p||0,matRow(o,r)||moRow(o,r)&&x.t==='mo']);
-  return tt('Item')+`<div class="g2"><div><span class="mut">Quantidade</span><b>${fq(q)} ${un}</b></div><div><span class="mut">Total</span><b>${R(c.t[i])}</b></div></div>
-  ${r.locId?'':`<div><div class="mut" style="margin-bottom:4px">Como vai contratar</div><div class="g2">${[['comp','Composição'],['dia','Diária'],['emp','Empreitada'],['prod','Produção']].map(([k,t])=>bt('moModo',`data-m="${k}" aria-pressed="${md===k}"${md===k?' class="pri"':''}`,t)).join('')}</div>${md==='rateio'?'<small class="mut">Hoje: equipe contratada (rateio).</small>':''}</div>`}
-  <div class="cc"><p>Composição por ${un}</p>${L.map(([d,u,f,p,z])=>`<div><span>${esc(d)}<small>${f.toLocaleString('pt-BR',{maximumFractionDigits:6})} ${esc(u)} × ${f2(p)}${z?' · fora do preço (mão de obra contratada)':''}</small></span><span>${f2(z?0:f*p)}</span></div>`).join('')||`<div class="mut">${ms||'Sem composição: preço digitado direto no item.'}</div>`}<div class="t"><span>Preço por ${un} no item</span><span>${R(q?c.t[i]/q:0)}</span></div></div>
+  return tt('Item')+`<div class="g2"><div><span class="mut">Quantidade</span><b data-os="q">${fq(q)} ${un}</b></div><div><span class="mut">Total</span><b data-os="t">${R(tI)}</b></div></div>
+  ${r.locId?'':`<div><div class="mut" style="margin-bottom:4px">Como vai contratar</div><div class="g2">${[['comp','Composição'],['dia','Diária'],['emp','Empreitada'],['prod','Produção']].map(([k,t])=>bt('moModo',`data-m="${k}" aria-pressed="${md===k}"${md===k?' class="pri"':''}`,t)).join('')}</div>${orcSelMo(o,r,i,md)}${orcSolta(o)}</div>`}
+  <div class="cc"><p>Composição por ${un}</p>${L.map(([d,u,f,p,z])=>`<div><span>${esc(d)}<small>${f.toLocaleString('pt-BR',{maximumFractionDigits:6})} ${esc(u)} × ${f2(p)}${z?' · fora do preço (mão de obra contratada)':''}</small></span><span>${f2(z?0:f*p)}</span></div>`).join('')||`<div class="mut">${ms||'Sem composição: preço digitado direto no item.'}</div>`}${md!=='comp'?`<div><span>Mão de obra contratada<small>${R(moC)} ÷ ${fq(q)} ${un}</small></span><span data-os="mo">${f2(q?moC/q:0)}</span></div>`:''}<div class="t"><span>Preço por ${un} no item</span><span data-os="p">${R(q?tI/q:0)}</span></div></div>
   <div class="ln">${bt('tgComp','',openR.has(r.id)?'Fechar composição':'Abrir composição')}${bt('pickComp','','Trocar composição')}</div>`+ln}
-function orcSelUp(){const e=document.getElementById('orcSel'),o=S.obras[cur];if(!e||!o||!orcSelOn())return;e.innerHTML=orcSelH(o,calc(o));const i=orcSelIx(o);app.querySelectorAll('.orc>tbody').forEach(t=>t.classList.toggle('sel',+t.dataset.tb===i))}
+// Mão de obra do item (diária, empreitada ou produção), preenchida no próprio quadro
+function orcSelMo(o,r,i,md){if(md==='comp')return '<small class="mut">Usa a mão de obra da composição.</small>';
+  const L=moLines(o),pk=`<label>Quem faz<select data-mopick="${i}"><option value=""${r.moBy?'':' selected'}>Equipe contratada (rateio)</option>${L.map(l=>`<option value="${esc(l.key)}"${l.key===r.moBy?' selected':''}>${esc(l.nome)}</option>`).join('')}</select></label>`,add=(t,n)=>`<button data-act="moNew" data-i="${i}" data-tp="${t}">+ ${n}</button>`;
+  const [t,lid]=(r.moBy||'').split(':'),nm=t==='e'?'emp':'eq',j=r.moBy?((o.mob||{})[nm]||[]).findIndex(x=>x.id===lid):-1;
+  if(j<0)return `<div class="mob">${pk}<div class="ln">${add('d','Diarista')}${add('e','Empreitada')}${add('p','Produção')}</div></div>`;
+  const x=o.mob[nm][j],p=`obras|${o.id}|mob.${nm}.${j}.`,un=esc(r.u||'un'),f=(k,l,ty='n',ph='',w='')=>`<label${w}>${l}${bi(p+k,ty==='n'?x[k]||null:x[k],'',ty,ty==='n'?'0':ph)}</label>`,W=' class="w"';
+  const pf=byName(S.prof).filter(([,q])=>t==='e'?isEmpP(q):!isEmpP(q)),cad=pf.length?`<label class="w">Do cadastro${bsel(p+'profId',x.profId,[['','Escolher…']].concat(pf.map(([k,q])=>[k,q.nome+(q.funcao?' · '+q.funcao:'')])),`data-fill="${nm}"`)}</label>`:'';
+  const nS=(o.rows||[]).filter(z=>z.l==3&&z.moBy===r.moBy&&moRow(o,z)).length,parte=nS>1&&!x.porServ?`<small class="mut w">Atende ${nS} serviços deste orçamento: o valor é dividido entre eles.</small>`:'';
+  const cp=t==='d'?f('funcao','Função','s','Ex.: Pedreiro')+f('nome','Nome','s')+f('qtd','Pessoas')+f('dias','Dias')+f('diaria','Diária (R$)')+f('alim','Alimentação/dia')+f('transp','Transporte/dia')+`<div class="tt"><span class="mut">Total</span><b data-os="m">${R(eqLine(x))}</b></div>`
+    :f('nome','Nome','s','Empreiteiro',W)+f('desc','Serviço','s','',W)+`<label class="w">O que está incluso${bsel(p+'tipo',x.tipo||'mo',[['mo','Só mão de obra'],['mm','Mão de obra + material']])}</label>`+(x.porServ?`<label>Preço (R$/${un})${bi(`obras|${o.id}|rows.${i}.moPu`,r.moPu||null,'','n','0')}</label><div class="tt"><span class="mut">Total</span><b data-os="m">${R((+r.moPu||0)*qtd(r))}</b></div>`:f('valor','Valor fechado (R$)')+`<div class="tt"><span class="mut">Por ${un}</span><b data-os="m">${nS>1?'—':R(qtd(r)?(+x.valor||0)/qtd(r):0)}</b></div>`);
+  return `<div class="mob">${L.length>1?pk:''}<div class="g2">${cad}${cp}${parte}</div><div class="ln">${add(t==='d'?'d':x.porServ?'p':'e',t==='d'?'Outro diarista':'Outro profissional')}<button data-act="ctGo" data-k="${esc(r.moBy)}" data-obra="${esc(o.id)}">Contrato</button><button data-act="eqDel" data-id="${esc(o.id+':'+lid)}" data-t2="${nm}">Excluir</button></div></div>`}
+// Profissional sem serviço ligado continua somando no orçamento: avisa e deixa excluir
+function orcSolta(o){const A=moAlloc(o);if(!A||A.solta<=.005)return '';return `<div class="mob" style="background:#FFF0D6;border-color:#EBCB97"><b style="font-size:14px;color:#5C2B00">Mão de obra sem serviço ligado: ${R(A.solta)}</b><small style="color:#5C2B00">Continua somando no orçamento. Ligue a um serviço em "Quem faz" ou exclua.</small>${A.unl.filter(l=>l.v>.005).map(l=>`<div class="ln" style="align-items:center"><span style="flex:1 1 140px;font-size:14px">${esc(l.nome)}: ${R(l.v)}</span><button data-act="eqDel" data-id="${esc(o.id+':'+l.key.slice(2))}" data-t2="${l.key[0]==='e'?'emp':'eq'}" style="flex:none">Excluir</button></div>`).join('')}</div>`}
+function orcSelUp(){const e=document.getElementById('orcSel'),o=S.obras[cur];if(!e||!o||!orcSelOn())return;const ht=orcSelH(o,calc(o)),at=document.activeElement;
+  if(at&&e.contains(at)&&at.tagName==='INPUT'){const t=document.createElement('div');t.innerHTML=ht;t.querySelectorAll('[data-os]').forEach(n=>{const v=e.querySelector(`[data-os="${n.dataset.os}"]`);if(v)v.textContent=n.textContent});const eu=at.dataset.b;if(eu)app.querySelectorAll('[data-b]').forEach(n=>{if(n!==at&&n.dataset.b===eu&&n.tagName==='INPUT')n.value=at.value})}
+  else e.innerHTML=ht;const i=orcSelIx(o);app.querySelectorAll('.orc>tbody').forEach(t=>t.classList.toggle('sel',+t.dataset.tb===i))}
 app.addEventListener('focusin',e=>{const t=e.target.closest('.orc>tbody');if(!t||t.dataset.tb==null||e.target.closest('.ett'))return;orcPega(+t.dataset.tb)});
 app.addEventListener('click',e=>{const t=e.target.closest('.orc>tbody');if(t&&t.dataset.tb!=null&&!e.target.closest('button,input,select,a,label,summary'))orcPega(+t.dataset.tb)});
 function orcPega(i){const o=S.obras[cur],r=o&&(o.rows||[])[i];if(!r||orcSelIx(o)===i&&selR)return;selR={ob:cur,id:r.id,i};orcSelUp()}
@@ -2345,7 +2361,7 @@ Object.assign(NA,{moModo(b){const o=S.obras[cur],i=+b.dataset.i,r=o.rows[i],m=b.
   NA.moNew({dataset:{i:String(i),tp:m==='dia'?'d':m==='prod'?'p':'e'}});mark(m==='dia'?'Diarista criado: preencha função, dias e diária':m==='prod'?'Produção criada: preencha o nome e o preço por '+(r.u||'unidade'):'Empreitada criada: preencha o nome e o valor')},
   moNew(b){const o=S.obras[cur],i=+b.dataset.i,r=o.rows[i],m=mobOf(o),id=uid();
   if(b.dataset.tp!=='d')m.emp.push(b.dataset.tp==='p'?{id,nome:'',desc:'',valor:0,porServ:true,tipo:'mo'}:{id,nome:'',desc:'',valor:0});else m.eq.push({id,qtd:1,dias:1,diaria:0,alim:+PAR().alim||0,transp:0,funcao:''});
-  moSet(o,i,(b.dataset.tp!=='d'?'e:':'d:')+id);save('obras',cur);render();const x=app.querySelector(`[data-b="obras|${CSS.escape(o.id)}|mob.${b.dataset.tp!=='d'?'emp':'eq'}.${(b.dataset.tp!=='d'?m.emp:m.eq).length-1}.${b.dataset.tp!=='d'?'nome':'funcao'}"]`);if(x)x.focus()}});
+  moSet(o,i,(b.dataset.tp!=='d'?'e:':'d:')+id);save('obras',cur);render();const sl=`[data-b="obras|${CSS.escape(o.id)}|mob.${b.dataset.tp!=='d'?'emp':'eq'}.${(b.dataset.tp!=='d'?m.emp:m.eq).length-1}.${b.dataset.tp!=='d'?'nome':'funcao'}"]`,x=[...app.querySelectorAll('#orcSel '+sl),...app.querySelectorAll(sl)].find(z=>z.offsetParent);if(x)x.focus({preventScroll:!!x.closest('#orcSel')})}});
 
 
 /* ---------- CUSTO DO MENSALISTA (CLT) ---------- */
@@ -5565,7 +5581,7 @@ function vConfig(){const c=cfg()||{};
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 111 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 112 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},

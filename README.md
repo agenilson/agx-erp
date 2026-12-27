@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 111): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 112): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -327,3 +327,8 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 
 - **Orçamento organizado:** as impressões ficam no menu **Imprimir** (para o cliente, com BDI, sem BDI, completo e memória de cálculo). As consultas ficam em **Visualizar** e o Excel em **Planilha**.
 - BDI, impostos, desconto e a busca de composição ficam numa linha só.
+
+## Novidades da versão 112
+
+- **Mão de obra no quadro do item selecionado:** ao escolher Diária, Empreitada ou Produção, os campos (quem faz, nome, dias, diária, valor ou preço por unidade) aparecem ali mesmo, sem sair do serviço. O total do item já soma a mão de obra contratada.
+- Aviso no quadro quando há profissional somando no orçamento sem nenhum serviço ligado, com o botão de excluir.
