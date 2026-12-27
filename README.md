@@ -280,3 +280,12 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 105
 
 - **Seta dentro do cálculo:** ao lado do tipo de cálculo, a seta abre a lista com os outros tipos da mesma unidade. As medidas em comum são mantidas ao trocar.
+
+## Novidades da versão 106
+
+- **Estoque geral da empresa**, dentro do Almoxarifado: cadastro de materiais, ferramentas, EPI e outros, com quantidade, unidade, local, estoque mínimo, valor, patrimônio, CA e validade.
+- **Entrada, saída e devolução** com data, obra e quem levou, e histórico de cada item.
+- **Inventário:** folha de contagem em PDF para imprimir, lançamento do que foi contado, acerto do estoque e relatório das diferenças.
+- **Gerar o estoque pelo orçamento:** no Orçamento, escolha o estoque da obra, o da empresa ou os dois. No da empresa, o orçamento entra como *previsto nas obras* e mostra o que falta comprar; o saldo só sobe com a entrada.
+- O inventário também pode ser feito no estoque de cada obra.
+- Lista do estoque em PDF e Excel. O controle por obra continua igual.
