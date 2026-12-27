@@ -293,3 +293,9 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 ## Novidades da versão 107
 
 - **Quantidade comprada e Estoque atual:** as duas colunas aparecem no estoque da empresa e no da obra, na tela e nos PDFs, e no Excel do estoque da empresa.
+
+## Novidades da versão 108
+
+- **Registrar envio:** em Almoxarifado › Histórico de envios, um só formulário manda material, ferramenta e EPI para o profissional, saindo do estoque da obra ou da empresa. Mostra previsto da obra, comprado, já enviado e estoque atual de cada item.
+- **Histórico de envios:** cada envio e devolução com data, hora, profissional e obra, e como ficaram comprado, enviado e estoque depois dele. Filtros por obra, profissional, tipo e período, com PDF e Excel.
+- Do estoque da obra, os materiais geram romaneio e as ferramentas e EPI geram o termo para assinar.
