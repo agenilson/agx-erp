@@ -289,3 +289,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 - **Gerar o estoque pelo orçamento:** no Orçamento, escolha o estoque da obra, o da empresa ou os dois. No da empresa, o orçamento entra como *previsto nas obras* e mostra o que falta comprar; o saldo só sobe com a entrada.
 - O inventário também pode ser feito no estoque de cada obra.
 - Lista do estoque em PDF e Excel. O controle por obra continua igual.
+
+## Novidades da versão 107
+
+- **Quantidade comprada e Estoque atual:** as duas colunas aparecem no estoque da empresa e no da obra, na tela e nos PDFs, e no Excel do estoque da empresa.
