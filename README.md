@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 117): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 118): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -356,3 +356,7 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 ## Novidades da versão 117
 
 - Orçamento: o quadro **Item selecionado** tem um botão **Ocultar** nele mesmo. A tabela passa a usar a tela toda, e o botão **Mostrar item selecionado** traz o quadro de volta.
+
+## Novidades da versão 118
+
+- Windows: o atalho do programa passa a se chamar **AGX-GESTÃO DE OBRAS**. O instalador remove o atalho antigo **ERP AGX**, que voltava a cada atualização.

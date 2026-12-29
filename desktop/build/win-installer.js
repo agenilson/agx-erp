@@ -8,7 +8,7 @@ const sys = (() => { try { return execFileSync('which', ['makensis']).toString()
 const name = `ERP-AGX-Setup-${ver}.exe`, out = path.join(P, 'dist', name), src = path.join(P, 'dist', 'win-unpacked');
 if (!fs.existsSync(path.join(src, 'ERP AGX.exe'))) throw new Error('rode antes: electron-builder --win --dir');
 fs.writeFileSync(path.join(src, 'resources', 'app-update.yml'), 'owner: agenilson\nrepo: agx-erp\nprovider: github\nupdaterCacheDirName: erp-agx-updater\n');
-const args = ['-V2', `-DVERSION=${ver}`, `-DOUT=${out}`, `-DSRC=${src}`, path.join(D, 'installer.nsi')];
+const args = ['-V2', '-INPUTCHARSET', 'UTF8', `-DVERSION=${ver}`, `-DOUT=${out}`, `-DSRC=${src}`, path.join(D, 'installer.nsi')];
 if (sys) execFileSync(sys, args, { stdio: 'inherit', cwd: D });
 else { fs.chmodSync(path.join(N, 'linux', 'makensis'), 0o755); execFileSync(path.join(N, 'linux', 'makensis'), args, { stdio: 'inherit', env: { ...process.env, NSISDIR: N }, cwd: D }); }
 const buf = fs.readFileSync(out), sha = crypto.createHash('sha512').update(buf).digest('base64');

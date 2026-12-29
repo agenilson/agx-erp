@@ -4,6 +4,8 @@ Unicode true
 !include "FileFunc.nsh"
 !define APP "ERP AGX"
 !define EXE "ERP AGX.exe"
+; nome do atalho na Área de Trabalho e no menu Iniciar
+!define ATALHO "AGX-GESTÃO DE OBRAS"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\erp-agx"
 Name "${APP} ${VERSION}"
 OutFile "${OUT}"
@@ -41,8 +43,10 @@ Section "ERP AGX"
   SetOutPath "$INSTDIR"
   File /r "${SRC}\*.*"
   WriteUninstaller "$INSTDIR\Desinstalar ERP AGX.exe"
-  CreateShortCut "$DESKTOP\ERP AGX.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
-  CreateShortCut "$SMPROGRAMS\ERP AGX.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  Delete "$DESKTOP\ERP AGX.lnk" ; nome antigo
+  CreateShortCut "$DESKTOP\${ATALHO}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
+  Delete "$SMPROGRAMS\ERP AGX.lnk" ; nome antigo
+  CreateShortCut "$SMPROGRAMS\${ATALHO}.lnk" "$INSTDIR\${EXE}" "" "$INSTDIR\${EXE}" 0
   ; arquivos .agx abrem no ERP AGX com dois cliques
   WriteRegStr HKCU "Software\Classes\.agx" "" "ERPAGX.Obra"
   WriteRegStr HKCU "Software\Classes\ERPAGX.Obra" "" "Obra do ERP AGX"
@@ -75,7 +79,9 @@ Section "Uninstall"
   Sleep 800
   RMDir /r "$INSTDIR"
   Delete "$DESKTOP\ERP AGX.lnk"
+  Delete "$DESKTOP\${ATALHO}.lnk"
   Delete "$SMPROGRAMS\ERP AGX.lnk"
+  Delete "$SMPROGRAMS\${ATALHO}.lnk"
   DeleteRegKey HKCU "${UNKEY}"
   DeleteRegKey HKCU "Software\Classes\ERPAGX.Obra"
   DeleteRegKey HKCU "Software\Classes\.agx"
