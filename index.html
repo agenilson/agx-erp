@@ -20,6 +20,7 @@ input,select{height:40px;border:1px solid var(--line);border-radius:8px;backgrou
 :focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.bsq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.bsq>span{font-size:13px;margin-right:2px}.bsq button{min-height:36px;padding:4px 12px;font-size:13px;border-radius:18px}
 </style>
 </head>
 <body>
@@ -87,7 +88,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 119</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 120</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -353,7 +354,7 @@ main table td.qcab,main table th.qcab{padding-right:73px!important}
 <script>
 {
 const U=['un','m','m²','m³','kg','t','l','h','dia','diária','empreitada','mês','km','pç','cj','sc','gl','vb'];
-const SRC=['','SINAPI','SICRO','ORSE','SEINFRA','Próprio','Cotação'];
+const SRC=['','SINAPI','SICRO','ORSE','SEINFRA','TCPO','Próprio','Cotação'];
 const mat=r=>r.mat!=null?(+r.mat||0):(+r.p||0),pu=r=>mat(r)+(+r.mo||0);
 // Quantidade efetiva do item: orçada + aditivo − supressão
 const qtd=r=>(+r.q||0)+(+r.adi||0)-(+r.sup||0),adTem=o=>(o.rows||[]).some(r=>r.l==3&&(+r.adi||+r.sup)),adOn=o=>!!(o&&(o.adOn!=null?o.adOn:adTem(o)));
@@ -579,7 +580,7 @@ function vOrc(){
   }).map((h,i)=>`<tbody data-tb="${i}"${i===selI?' class="sel"':''}${hid[i]?' hidden':''}>${h}</tbody>`).join('');
   return `<div class="top"><h1>Orçamento</h1><div style="flex:1 1 260px;max-width:420px">${obraSel('data-sel="obra"')}</div></div><div class="orch">${orcTabs}<div class="btns orcm">${mnu('Imprimir',[['Para o cliente',[['ver','data-m="cli"','Só valor total','Sem preço unitário, com o total da obra']]],['Orçamento',[['ver','data-m="" data-bdi="1"','Com BDI','Preço de venda de cada serviço'],['ver','data-m="" data-bdi="0"','Sem BDI','Custo direto de cada serviço']]],['Para a empresa',[['ver','data-m="emp"','Completo','Material, mão de obra, custo e preço com BDI'],['memPdf','','Memória de cálculo (PDF)','Medidas que formam as quantidades']]]],1)}${mnu('Visualizar',[['Na tela',[['ver','data-m="an"','Orçamento com composições',''],['ver','data-m="comp"','Só as composições','']]]])}${mnu('Planilha',[['Excel',[['impPick','data-tg="orc"','Importar do Excel',''],['modelo','data-m="orc"','Modelo de planilha','']]]])}<input type="file" id="impF" data-imp="orc" accept=".xlsx,.csv,.txt" hidden></div></div>
   ${mcL(o).length?`<div class="card" style="font-size:14px"><b>${soMo(o)?'Obra só de mão de obra.':'Há serviços só com mão de obra.'}</b> O material por conta do cliente fica fora do preço e aparece em Materiais, para a lista de compra. Os equipamentos da composição também ficam fora: se forem seus, some em Aluguel de equipamentos ou no BDI.</div>`:''}
-  <div class="orcx${pain&&rows.length?' on':''}"><div class="card"><div class="orct"><div class="row"><label style="flex:0 0 auto"><span>BDI (%) · <a href="#bdi" class="lk" style="padding:0" title="Abrir a Formação do BDI">calcular</a></span><input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Desconto ao cliente (%)<input data-of="desc" inputmode="decimal" value="${esc(inp(o.desc))}" placeholder="0" style="width:110px;text-align:right"></label></div><div class="orcq"><p>${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p><div style="position:relative"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar por código ou descrição" aria-label="Buscar composição"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div></div></div>${adV&&!ad?'<p style="margin:0 0 12px;font-size:14px;border:1px solid var(--warn);border-radius:10px;padding:8px 12px">Esta obra tem aditivo ou supressão. As colunas estão ocultas, mas os valores continuam somados nos totais.</p>':''}
+  <div class="orcx${pain&&rows.length?' on':''}"><div class="card"><div class="orct"><div class="row"><label style="flex:0 0 auto"><span>BDI (%) · <a href="#bdi" class="lk" style="padding:0" title="Abrir a Formação do BDI">calcular</a></span><input data-of="bdi" inputmode="decimal" value="${esc(inp(o.bdi))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Impostos sobre a venda (%)<input data-of="imp" inputmode="decimal" value="${esc(inp(o.imp))}" style="width:96px;text-align:right"></label><label style="flex:0 0 auto">Desconto ao cliente (%)<input data-of="desc" inputmode="decimal" value="${esc(inp(o.desc))}" placeholder="0" style="width:110px;text-align:right"></label></div><div class="orcq"><p>${pickRow!=null&&rows[pickRow]?`Escolha a composição para o item ${c.n[pickRow]} <button class="lk" data-act="pickCancel">cancelar</button>`:'Adicionar composição ao orçamento'}</p>${bsUI()}<div style="position:relative"><input data-cs="orc" value="${esc(oq)}" placeholder="Buscar por código ou descrição" aria-label="Buscar composição"><div id="ores" class="drop">${oq.trim()&&COMP?compRes(oq,'compAdd'):''}</div></div></div></div>${adV&&!ad?'<p style="margin:0 0 12px;font-size:14px;border:1px solid var(--warn);border-radius:10px;padding:8px 12px">Esta obra tem aditivo ou supressão. As colunas estão ocultas, mas os valores continuam somados nos totais.</p>':''}
   ${rows.length?orcBar(pain,adB()):''}<div class="scroll"><table class="sheet orc${ad?' ad':''}"${ad&&!pain?' style="min-width:1536px"':''}><colgroup><col style="width:${pain?64:72}px"><col style="width:${pain?150:266}px"><col style="width:${pain?90:96}px"><col style="width:${pain?74:94}px"><col><col style="width:${pain?66:78}px"><col style="width:${pain?140:158}px">${ad?'<col style="width:84px"><col style="width:84px"><col style="width:78px">':''}<col style="width:${pain?84:100}px"><col style="width:${pain?84:100}px"><col style="width:${pain?94:110}px"></colgroup>${tr||`<tbody><tr><td colspan="${ad?13:10}" class="empty">Comece adicionando um título.</td></tr></tbody>`}${rows.length?`<tfoot><tr class="l1"><td colspan="${ad?10:7}" style="text-align:right;padding:10px;font-weight:700">TOTAL DO ORÇAMENTO</td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MATERIAL</small><span id="ttm">${f2(c.cMat)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">MÃO DE OBRA</small><span id="tto">${f2(c.cMo)}</span></td><td class="r" style="font-weight:700;line-height:1.2"><small style="display:block;font-size:10px;opacity:.8">TOTAL</small><span id="ttt">${f2(c.custo)}</span></td></tr></tfoot>`:''}</table></div>${orcEmp(o)}
   <div class="otot" id="orcTot">${orcTot(c)}</div>
   <div class="btns" style="margin-top:12px"><button data-act="add" data-l="1">+ Título</button><button data-act="add" data-l="2">+ Subtítulo</button><button data-act="add" data-l="3">+ Item</button>${rows.some(r=>r.comp)?'<button data-act="refreshComp">Atualizar preços das composições</button>':''}${adB()}</div>
@@ -660,7 +661,7 @@ function ownApply(i){const o=S.obras[cur],r=o.rows[i],s=ownCalc(r);r.mat=s.m;r.m
   for(const[f,v]of[['mat',s.m],['mo',s.mo]]){const e=app.querySelector(`[data-i="${i}"][data-f="${f}"]`);if(e&&e!==document.activeElement)e.value=inp(v)}
   (r.ins||[]).forEach((x,j)=>{const e=app.querySelector(`[data-ow="${i}-${j}"]`);if(e)e.textContent=f2(matRow(o,r)||moRow(o,r)&&x.t==='mo'?0:(+x.k||0)*(+x.p||0))});
   const e=app.querySelector(`[data-ows="${i}"]`);if(e)e.innerHTML=ownSum(r);save('obras',cur);patchOrc()}
-const ckOf=r=>r.comp||(COMP&&r.cod?(r.src==='ORSE'&&COMP.c['ORSE '+String(r.cod).trim()]?'ORSE '+String(r.cod).trim():COMP.c[String(r.cod).trim()]?String(r.cod).trim():null):null);
+const ckOf=r=>r.comp||(COMP&&r.cod?((r.src==='ORSE'||r.src==='TCPO')&&COMP.c[r.src+' '+String(r.cod).trim()]?r.src+' '+String(r.cod).trim():COMP.c[String(r.cod).trim()]?String(r.cod).trim():null):null);
 function cxSum(code){const s=cost(code);return `Custo unitário da composição: material ${R(s.mat+s.eq)} · mão de obra ${R(s.mo)} · total ${R(s.tot)}. Valor em cinza = preço da base (${esc(baseOf(code))}). Digite o seu preço para substituir; o item do orçamento é atualizado.${s.miss?' <span class="neg">Há insumos sem preço.</span>':''}`}
 function patchOrcComp(){const o=S.obras[cur];if(!o||!COMP)return;let ch=false;
   (o.rows||[]).forEach((r,i)=>{const code=ckOf(r);if(!code||!openR.has(r.id)||!COMP.c[code])return;r.comp=code;const s=unitCost(0,code,new Set()),m=r2(s.mat+s.eq),mo=r2(s.mo);
@@ -881,7 +882,7 @@ function matData(o){
     let add=(key,cod,d,u,qq,p,tp)=>{const x=its[key]||(its[key]={key,cod,d,u,q:0,p,tp});x.q+=qq;const y=cons[key]||(cons[key]={key,cod,d,u,q:0,p,tp,sv:new Set()});y.q+=qq;y.sv.add(c.n[i])};
     let src='';
     const add0=add;if(matRow(o,r))return;if(moRow(o,r))add=(key,cod,d,u,qq,p,tp)=>{if(tp!=='mo')add0(key,cod,d,u,qq,p,tp)};
-    if(code&&COMP.c[code]){explode(code,q,add);src=baseOf(code)+' '+code.replace(/^ORSE /,'')}
+    if(code&&COMP.c[code]){explode(code,q,add);src=baseOf(code)+' '+code.replace(/^(ORSE|TCPO) /,'')}
     else if((r.ins||[]).length){r.ins.forEach((x,j)=>add('o'+i+'-'+j,'',String(x.d||'').toUpperCase()||'INSUMO SEM DESCRIÇÃO',x.u||'',q*(+x.k||0),+x.p||0,x.t==='mo'?'mo':'mat'));src='Insumos próprios'}
     else{add('s'+i,r.cod||'',String(r.d||'').toUpperCase(),r.u||'',q,puO(o,r),r.locId?'eq':'sv');src=r.locId?'Aluguel de equipamentos':'Sem composição (valor da linha)'}
     serv.push({i,n:c.n[i],d:String(r.d||'').toUpperCase(),u:r.u,q,src,its:Object.values(its)})});
@@ -1325,7 +1326,18 @@ function loadComp(){
     COMP=JSON.parse(txt);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0])]);{const e=document.getElementById('cprog');if(e)e.textContent='Carregando bases SEINFRA e ORSE…'}await basesLoad();return COMP})();
   compP.catch(()=>{compP=null});return compP;
 }
-function searchComp(q,lim=40){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!compN)return[];const out=[];const ex=q.trim();if(COMP.c[ex])out.push(ex);for(const[k,s]of compN){if(k!==ex&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=lim)break}}return out}
+// Bases escolhidas para a busca (vazio = todas). A escolha fica guardada no aparelho.
+let bsq=[];try{bsq=JSON.parse(ls.get('agx-bsq')||'[]')||[]}catch(e){}
+const bsLst=()=>['SINAPI','SEINFRA','ORSE',...(BINFO.TCPO||ls.get('agx-tcpo')?['TCPO']:[]),...(COMP&&(cpKC.length||cpKI.length)?[CPB]:[])];
+const bsOn=()=>{const L=bsLst(),s=bsq.filter(b=>L.includes(b));return s.length&&s.length<L.length?s:[]};
+const baseI=k=>{k=String(k);return cpKI.includes(k)?CPB:k.startsWith('ORSE ')?'ORSE':k.startsWith('TCPO ')?'TCPO':/^[ICG]\d{3,}$/.test(k)?'SEINFRA':'SINAPI'};
+const bsUI=()=>{const s=bsOn();return `<div class="bsq" role="group" aria-label="Bases da busca"><span class="mut">Buscar em:</span>${[['','Todas'],...bsLst().map(b=>[b,b===CPB?'Minhas':b])].map(([b,t])=>{const on=b?s.includes(b):!s.length;return `<button type="button" data-act="bsq" data-v="${esc(b)}" aria-pressed="${on}"${on?' class="pri"':''}>${esc(t)}</button>`}).join('')}</div>`};
+const bsNo=()=>bsOn().length?` em ${esc(bsOn().join(', '))}. Marque <b>Todas</b> em "Buscar em" para procurar nas outras bases.`:'.';
+function searchComp(q,lim=40,todas){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!compN)return[];const F=todas?[]:bsOn(),ex=q.trim(),G={};let cheias=0;const nb=F.length||bsLst().length;
+  // guarda por base, para uma base grande não esconder as outras
+  for(const[k,s]of compN){if(k===ex||!t.every(w=>s.includes(w)))continue;const b=baseOf(k);if(F.length&&!F.includes(b))continue;const g=G[b]||(G[b]=[]);if(g.length<lim){g.push(k);if(g.length===lim&&++cheias>=nb)break}}
+  const out=COMP.c[ex]&&(!F.length||F.includes(baseOf(ex)))?[ex]:[],L=Object.values(G),n=L.map(()=>0);let r=lim-out.length,mv=true;while(r>0&&mv){mv=false;L.forEach((g,i)=>{if(r>0&&n[i]<g.length){n[i]++;r--;mv=true}})}
+  return out.concat(...L.map((g,i)=>g.slice(0,n[i])))}
 const PR=k=>{const p=S.precos[k];return p&&p.v!=null?+p.v:null};
 const NP=c=>{const v=COMP&&COMP.i[c];return v&&v[2]!=null?+v[2]:null};
 const isLab=c=>/COM ENCARGOS COMPLEMENTARES|^Encargos Complementares - /.test(COMP.c[c]?.[0]||'');
@@ -1342,28 +1354,28 @@ function cost(code,st=new Set()){
   if(!v[3].length&&+v[2]>0){r.mat=+v[2];r.tot=r.mat;memo[code]=r;return r}st.add(code);for(const[t,c,k]of v[3]){const u=unitCost(t,c,st);r.mat+=k*u.mat;r.mo+=k*u.mo;r.eq+=k*u.eq;r.miss+=u.miss}st.delete(code);
   r.tot=r.mat+r.mo+r.eq;memo[code]=r;return r;
 }
-function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:baseOf(code),cod:code.replace(/^ORSE /,''),d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code,...(v[6]?{cpId:v[6]}:{})}}
+function rowFromComp(code,q){const v=COMP.c[code],s=unitCost(0,code,new Set());return {id:uid(),l:3,src:baseOf(code),cod:code.replace(/^(ORSE|TCPO) /,''),d:v[0].toUpperCase(),u:UM[v[1]]||v[1].toLowerCase(),q,mat:r2(s.mat+s.eq),mo:r2(s.mo),prev:0,real:0,comp:code,...(v[6]?{cpId:v[6]}:{})}}
 function needComp(){if(COMP)return true;loadComp().then(()=>soft(),()=>{const e=document.getElementById('cprog');if(e)e.textContent='Não foi possível carregar as composições. Recarregue a página.'});return false}
 
 function vComp(){
-  const head=`<div class="top"><h1>Composições</h1><div class="btns"><button data-act="cmode" data-m="comp"${cmode==='comp'?' class="pri"':''}>Composições</button><button data-act="cmode" data-m="minhas"${cmode==='minhas'?' class="pri"':''}>Minhas composições</button><button data-act="cmode" data-m="ins"${cmode==='ins'?' class="pri"':''}>Meus preços de insumos</button><button data-act="cmode" data-m="bases"${cmode==='bases'?' class="pri"':''}>Bases e atualização (SINAPI, SEINFRA, ORSE)</button></div></div>`;
+  const head=`<div class="top"><h1>Composições</h1><div class="btns"><button data-act="cmode" data-m="comp"${cmode==='comp'?' class="pri"':''}>Composições</button><button data-act="cmode" data-m="minhas"${cmode==='minhas'?' class="pri"':''}>Minhas composições</button><button data-act="cmode" data-m="ins"${cmode==='ins'?' class="pri"':''}>Meus preços de insumos</button><button data-act="cmode" data-m="bases"${cmode==='bases'?' class="pri"':''}>Bases e atualização</button></div></div>`;
   if(!needComp())return head+`<div class="card empty" id="cprog">Carregando composições…</div>`;
   const nP=Object.keys(S.precos).filter(k=>k[0]==='i').length,nI=Object.keys(COMP.i).length;
   if(cmode==='bases')return head+vBases();
   if(cmode==='minhas')return head+vMinhas();
   if(cmode==='ins')return head+`<p class="mut" style="margin:-6px 0 0">Você definiu o preço de ${nP.toLocaleString('pt-BR')} de ${nI.toLocaleString('pt-BR')} insumos. Sem preço seu, vale o preço da base (${esc(baseTxt())}). O seu preço substitui o da base em todas as composições que usam o insumo. Apague o seu preço para voltar ao nacional.</p>
-   <input data-cs="ins" value="${esc(iq)}" placeholder="Buscar insumo por código ou nome" aria-label="Buscar insumo" style="height:48px">
+   ${bsUI()}<input data-cs="ins" value="${esc(iq)}" placeholder="Buscar insumo por código ou nome" aria-label="Buscar insumo" style="height:48px">
    <div class="card" style="padding:8px 12px"><div class="scroll"><table class="sheet"><thead><tr><th>Código</th><th class="w-d">Insumo</th><th>Un</th><th class="w-p r">Preço da base (R$)</th><th class="w-p r">Meu preço (R$)</th></tr></thead><tbody id="ires">${insRows()}</tbody></table></div></div>`;
-  return head+`<p class="mut" style="margin:-6px 0 0">${Object.keys(COMP.c).length.toLocaleString('pt-BR')} composições (SINAPI, SEINFRA, ORSE e as suas). Bases: ${esc(baseTxt())}. Para atualizar pela tabela nova, use <b>Bases e atualização</b>. Digite o seu preço onde quiser e o custo do serviço é recalculado pelos coeficientes.</p>
-   <input data-cs="comp" value="${esc(cq)}" placeholder="Buscar composição por código ou descrição" aria-label="Buscar composição" style="height:48px">
+  return head+`<p class="mut" style="margin:-6px 0 0">${Object.keys(COMP.c).length.toLocaleString('pt-BR')} composições. Bases: ${esc(baseTxt())}. Para atualizar pela tabela nova, use <b>Bases e atualização</b>. Digite o seu preço onde quiser e o custo do serviço é recalculado pelos coeficientes.</p>
+   ${bsUI()}<input data-cs="comp" value="${esc(cq)}" placeholder="Buscar composição por código ou descrição" aria-label="Buscar composição" style="height:48px">
    <div id="cres" class="card" style="padding:0;overflow:hidden${cq.trim()?'':';display:none'}">${compRes(cq)}</div>
    <div id="cdet">${csel?compDet(csel):`<div class="card empty">Pesquise e escolha uma composição para ver os itens e calcular o preço.</div>`}</div>`;
 }
-function compRes(q,act='openComp'){const l=searchComp(q);if(!q.trim())return'';if(!l.length)return `<p class="mut" style="margin:0;padding:12px">Nenhuma composição encontrada.</p>`;
+function compRes(q,act='openComp'){const l=searchComp(q);if(!q.trim())return'';if(!l.length)return `<p class="mut" style="margin:0;padding:12px">Nenhuma composição encontrada${bsNo()}</p>`;
   return l.map(k=>`<button class="ri" data-act="${act}" data-id="${esc(k)}"><b>${esc(k)}</b> <span class="chip" style="font-size:11px;padding:1px 6px">${esc(baseOf(k))}</span> ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('')}
-function insRows(){const t=norm(iq).split(/\s+/).filter(Boolean);let l=Object.entries(COMP.i);
-  l=t.length?l.filter(([k,v])=>{const s=norm(k+' '+v[0]);return t.every(w=>s.includes(w))}):l.filter(([k])=>S.precos['i'+k]);
-  if(!l.length)return `<tr><td colspan="5" class="empty">${t.length?'Nenhum insumo encontrado.':'Busque um insumo para definir o preço.'}</td></tr>`;
+function insRows(){const t=norm(iq).split(/\s+/).filter(Boolean);let l=Object.entries(COMP.i);const F=bsOn();
+  l=t.length?l.filter(([k,v])=>{if(F.length&&!F.includes(baseI(k)))return false;const s=norm(k+' '+v[0]);return t.every(w=>s.includes(w))}):l.filter(([k])=>S.precos['i'+k]);
+  if(!l.length)return `<tr><td colspan="5" class="empty">${t.length?'Nenhum insumo encontrado'+bsNo():'Busque um insumo para definir o preço.'}</td></tr>`;
   return l.slice(0,80).map(([k,v])=>`<tr><td class="num">${esc(k)}</td><td class="dsc">${esc(v[0])}${insEst(v)}</td><td>${esc(v[1])}</td><td class="r">${NP(k)!=null?f2(NP(k)):'<span class="neg">sem preço</span>'}</td><td><input data-pk="i${esc(k)}" inputmode="decimal" style="text-align:right" value="${esc(inp(PR('i'+k)))}" placeholder="${NP(k)!=null?esc(f2(NP(k))):'0,00'}" aria-label="Meu preço"></td></tr>`).join('')}
 function compDet(code){
   const v=COMP.c[code];if(!v)return '';const s=cost(code);
@@ -1467,7 +1479,7 @@ function acShow(el){
   const box=document.createElement('div');box.id='ac';box.dataset.for=el.dataset.i+'-'+el.dataset.f;document.body.appendChild(box);acEl=el;acPlace(box,el);
   if(!COMP){box.innerHTML='<p class="mut" style="margin:0;padding:12px">Carregando composições…</p>';loadComp().then(()=>{if(document.activeElement===el)acShow(el)},()=>{box.innerHTML='<p class="neg" style="margin:0;padding:12px">Não foi possível carregar as composições. Recarregue a página.</p>'});return}
   const l=searchComp(v,40);if(!l.length){acClose();return}
-  box.innerHTML='<p class="mut" style="margin:0;padding:8px 12px;font-size:12px">Toque para preencher este item com a composição</p>'+l.map(k=>`<button class="ri" data-act="acPick" data-i="${i}" data-id="${esc(k)}"><b>${esc(k)}</b> <span class="chip" style="font-size:11px;padding:1px 6px">${esc(baseOf(k))}</span> ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('');
+  box.innerHTML='<p class="mut" style="margin:0;padding:8px 12px;font-size:12px">Toque para preencher este item com a composição'+(bsOn().length?' · buscando só em '+esc(bsOn().join(', ')):'')+'</p>'+l.map(k=>`<button class="ri" data-act="acPick" data-i="${i}" data-id="${esc(k)}"><b>${esc(k)}</b> <span class="chip" style="font-size:11px;padding:1px 6px">${esc(baseOf(k))}</span> ${esc(COMP.c[k][0])} <span class="mut">(${esc(COMP.c[k][1])})</span></button>`).join('');
 }
 
 /* ---------- MEDIÇÃO ---------- */
@@ -4060,7 +4072,7 @@ function lvEmb(d,u){d=norm(d);u=String(u||'').toLowerCase();
   return [null,'']}
 const lvU=u=>UM[u]||String(u||'').toLowerCase();
 function lvSearch(q){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!COMP)return[];if(!insN)insN=insIdx();
-  const ex=q.trim(),out=[];if(COMP.i[ex])out.push(ex);for(const[k,s]of insN){if(k!==ex&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=30)break}}return out}
+  const ex=q.trim(),out=[];const F=bsOn(),bk=k=>!F.length||F.includes(baseI(k));if(COMP.i[ex]&&bk(ex))out.push(ex);for(const[k,s]of insN){if(k!==ex&&t.every(w=>s.includes(w))&&bk(k)){out.push(k);if(out.length>=30)break}}return out}
 function lvRes(j){const q=lvQ[j]||'';if(!q.trim())return '';if(!COMP)return '<p class="mut" style="margin:0;padding:12px">Carregando insumos…</p>';const l=lvSearch(q);
   return (l.length?l.map(c=>{const v=COMP.i[c],p=PR('i'+c)??NP(c);return `<button class="ri" data-act="lvAdd" data-j="${j}" data-c="${esc(c)}"><b>${esc(c)}</b> ${esc(v[0])} <span class="mut">(${esc(lvU(v[1]))}${p!=null?' · '+R(p):''})</span></button>`}).join(''):'<p class="mut" style="margin:0;padding:12px">Nenhum insumo encontrado. Use "+ Insumo digitado".</p>')}
 function lvData(o){const L=levOf(o),G={};
@@ -4196,9 +4208,9 @@ const qtCat=(n,u)=>{u=String(u||'');if(/^(CHP|CHI|H|MES|MÊS|HXM)/.test(u))retur
   let b='outros',p=1e9;for(const[id,,,rx]of QTC){const m=n.search(rx);if(m>=0&&m<p){p=m;b=id;if(!m)break}}return b};
 const QTO='bloco conc aco forma reboco piso tinta telha hidr eletr dry imper esq louca clima terra pav demol mo outros'.split(' ');
 let QTI=null;
-function qtIdx(){if(!COMP||!compN)return null;if(QTI&&QTI.ref===compN&&QTI.n===compN.length)return QTI;
+function qtIdx(){if(!COMP||!compN)return null;const F=bsOn(),fk=F.join();if(QTI&&QTI.ref===compN&&QTI.n===compN.length&&QTI.f===fk)return QTI;
   const g=(L,o)=>{const ct={};return {L:L.map(([k,d,u])=>{const s=norm(d),c=qtCat(s,u);ct[c]=(ct[c]||0)+1;return [k,norm(k)+' '+s,c]}),ct}};
-  QTI={ref:compN,n:compN.length,comp:g(Object.entries(COMP.c).map(([k,v])=>[k,v[0],v[1]])),ins:g(Object.entries(COMP.i).map(([k,v])=>[k,v[0],v[1]]))};return QTI}
+  QTI={ref:compN,n:compN.length,f:fk,comp:g(Object.entries(COMP.c).filter(([k])=>!F.length||F.includes(baseOf(k))).map(([k,v])=>[k,v[0],v[1]])),ins:g(Object.entries(COMP.i).filter(([k])=>!F.length||F.includes(baseI(k))).map(([k,v])=>[k,v[0],v[1]]))};return QTI}
 
 // Formas de medir. f = campos [chave, rótulo, valor inicial]; L = linhas da memória (vezes × comprimento × largura × altura)
 const QBIT=[['5.0','5,0 mm · 0,154 kg/m',.154],['6.3','6,3 mm (1/4") · 0,245 kg/m',.245],['8.0','8,0 mm (5/16") · 0,395 kg/m',.395],['10.0','10,0 mm (3/8") · 0,617 kg/m',.617],['12.5','12,5 mm (1/2") · 0,963 kg/m',.963],['16.0','16,0 mm (5/8") · 1,578 kg/m',1.578],['20.0','20,0 mm (3/4") · 2,466 kg/m',2.466],['25.0','25,0 mm (1") · 3,853 kg/m',3.853]];
@@ -4344,7 +4356,7 @@ function vQtEsc(dentro){const r=qtRow(),I=needComp()?qtIdx():null,n=I?[I.comp.L.
   const c=QTC.find(x=>x[0]===QT.cat),ct=I?(QT.tp==='ins'?I.ins.ct:I.comp.ct):{};
   return (dentro?'':qtTop('Quantitativos'))+`${r?`<div class="card" style="border-color:var(--ac)"><b>Item ${esc(qtRn(r))} do orçamento:</b> ${esc(r.d||'sem descrição')}<div class="btns" style="margin-top:8px"><button class="pri" data-act="qtLivre">Calcular só a quantidade deste item</button>${dentro?'':'<button data-act="qtSolta">Calcular outra coisa</button>'}</div><p class="mut" style="margin:8px 0 0">Ou escolha uma composição ou insumo abaixo para este item.</p></div>`:''}
   ${dentro?'':'<div><h2 style="font-size:22px;margin-bottom:4px">O que você vai calcular?</h2><p class="mut" style="margin:0;font-size:15px">Escolha o serviço ou o material. O ERP mostra as medidas que ele precisa. Se preferir, digite a quantidade direto no Orçamento.</p></div>'}
-  <div class="row" style="align-items:center"><input data-qts="q" value="${esc(QT.q)}" placeholder="Buscar por nome ou código (ex.: bloco 9x19, piso, vergalhão, 87292)" aria-label="Buscar composição ou insumo" style="height:48px;flex:2 1 340px;width:auto" autocomplete="off">
+  ${bsUI()}<div class="row" style="align-items:center"><input data-qts="q" value="${esc(QT.q)}" placeholder="Buscar por nome ou código (ex.: bloco 9x19, piso, vergalhão, 87292)" aria-label="Buscar composição ou insumo" style="height:48px;flex:2 1 340px;width:auto" autocomplete="off">
   <div class="btns" style="flex:0 0 auto">${[['comp','Composições',n[0]],['ins','Insumos (materiais)',n[1]]].map(([k,t,x])=>`<button data-act="qtTp" data-v="${k}"${QT.tp===k?' class="pri"':''} aria-pressed="${QT.tp===k}">${t}${x?' · '+nf0(x):''}</button>`).join('')}</div></div>
   ${c?`<div class="btns" style="align-items:center"><button data-act="qtCat" data-v="">← Todas as categorias</button><h2 style="font-size:20px">${esc(c[1])}</h2></div>`:''}
   <div id="qtl">${I?qtLista(I,ct):'<div class="card empty" id="cprog">Carregando composições…</div>'}</div>`}
@@ -4355,7 +4367,7 @@ function qtLista(I,ct){ct=ct||(QT.tp==='ins'?I.ins.ct:I.comp.ct);const T=norm(QT
   const dt=k=>{const v=QT.tp==='ins'?COMP.i[k]:COMP.c[k],b=QT.tp==='ins'?'':baseOf(k);return `<button class="ri" data-act="qtSel" data-k="${QT.tp}" data-id="${esc(k)}"><b>${esc(k)}</b> ${b?`<span class="chip" style="font-size:11px;padding:1px 6px">${esc(b)}</span> `:''}${esc(v[0])} <span class="mut">(${esc(qtU(v[1]))})</span></button>`};
   return (D.length?`<div class="card" style="margin-bottom:12px"><h3 style="font-size:16px;margin-bottom:8px">Cálculo rápido do material, sem composição</h3><div class="btns">${D.map(([k,x])=>`<button data-act="qtSel" data-k="dir" data-id="${k}">${esc(x.n)}</button>`).join('')}</div></div>`:'')+
   `<p class="mut" style="margin:0 0 6px">${M.length.toLocaleString('pt-BR')} ${QT.tp==='ins'?(M.length===1?'insumo':'insumos'):(M.length===1?'composição':'composições')}${QT.cat&&T.length?' nesta categoria':''}</p>`+
-  (M.length?`<div class="card" style="padding:0;overflow:hidden">${M.slice(0,QT.lim).map(x=>dt(x[0])).join('')}</div>${M.length>QT.lim?`<div class="btns" style="margin-top:10px"><button data-act="qtMais">Mostrar mais ${Math.min(60,M.length-QT.lim)}</button></div>`:''}`:`<div class="card empty">Nada encontrado. ${QT.cat?'Tente em todas as categorias':'Tente outra palavra'} ou troque entre composições e insumos.</div>`)}
+  (M.length?`<div class="card" style="padding:0;overflow:hidden">${M.slice(0,QT.lim).map(x=>dt(x[0])).join('')}</div>${M.length>QT.lim?`<div class="btns" style="margin-top:10px"><button data-act="qtMais">Mostrar mais ${Math.min(60,M.length-QT.lim)}</button></div>`:''}`:`<div class="card empty">Nada encontrado${bsNo()} ${QT.cat?'Tente em todas as categorias':'Tente outra palavra'} ou troque entre composições e insumos.</div>`)}
 
 // Partes usadas na página Quantitativos e no cálculo embaixo do item
 const qtMemH=mem=>`${mem.length?`<div class="scroll"><table class="sheet"><thead><tr><th>Etapa do cálculo</th><th>Conta</th><th class="r">Resultado</th></tr></thead><tbody>${mem.map(x=>`<tr${x[4]?' style="font-weight:700"':''}><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td class="r">${esc(x[2])} ${esc(x[3])}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut" style="margin:0">As contas aparecem aqui conforme você preenche as medidas.</p>'}`;
@@ -5371,12 +5383,12 @@ addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 let ngTab=null;const ngSet=k=>document.querySelectorAll('.ng').forEach(g=>{const on=g.dataset.g===k;g.firstElementChild.setAttribute('aria-expanded',on);g.lastElementChild.hidden=!on});
 function navGrp(){if(ngTab===tab)return;ngTab=tab;const g=document.querySelector(`nav a[href="#${tab}"]`)?.closest('.ng');ngSet(g?g.dataset.g:'')}
 // Busca geral do topo
-const BUSK={inicio:'inicio resumo geral pendencias hoje avisos',agenda:'compromisso calendario lembrete reuniao alerta dia semana mes',maodeobra:'empreitada diaria prazo lucro dias equipe pedreiro controle frequencia presenca 30 dias prejuizo pagamento contrato relatorio custo',impressao:'imprimir tudo pdf impressora ordem documentos selecionar',orcamento:'servicos planilha preco levantamento quantitativo',quantitativos:'calcular quantidade material medidas parede bloco concreto piso tinta telhado ferro memorial calculadora',composicoes:'sinapi seinfra orse insumo minhas composicoes preco',bdi:'imposto lucro taxa',gestao:'administracao proposta taxa',cronograma:'prazo gantt',medicao:'boletim medir',fisico:'avanco executado',relatorios:'diario fotos',projetos:'visita proposta laudo',materiais:'lista insumos',almoxarifado:'compra nota epi ferramenta envio estoque inventario material contagem historico rastrear profissional',fornecedores:'cotacao preco',aluguel:'locacao locadora equipamento maquina carro veiculo ferramenta betoneira andaime diaria hora mensal',equipe:'diaria profissional pedreiro empreitada contrato mensalista ponto',contrato:'cliente assinatura',financeiro:'despesa receita conta pagar receber lancamento',contabil:'banco dre caixa balancete',dashboard:'grafico indicador',arquivo:'agx salvar abrir pasta',config:'backup sincronizar github',painel:'inicio resumo',obras:'nova obra cadastro',clientes:'cadastro'};
+const BUSK={inicio:'inicio resumo geral pendencias hoje avisos',agenda:'compromisso calendario lembrete reuniao alerta dia semana mes',maodeobra:'empreitada diaria prazo lucro dias equipe pedreiro controle frequencia presenca 30 dias prejuizo pagamento contrato relatorio custo',impressao:'imprimir tudo pdf impressora ordem documentos selecionar',orcamento:'servicos planilha preco levantamento quantitativo',quantitativos:'calcular quantidade material medidas parede bloco concreto piso tinta telhado ferro memorial calculadora',composicoes:'sinapi seinfra orse tcpo insumo minhas composicoes preco',bdi:'imposto lucro taxa',gestao:'administracao proposta taxa',cronograma:'prazo gantt',medicao:'boletim medir',fisico:'avanco executado',relatorios:'diario fotos',projetos:'visita proposta laudo',materiais:'lista insumos',almoxarifado:'compra nota epi ferramenta envio estoque inventario material contagem historico rastrear profissional',fornecedores:'cotacao preco',aluguel:'locacao locadora equipamento maquina carro veiculo ferramenta betoneira andaime diaria hora mensal',equipe:'diaria profissional pedreiro empreitada contrato mensalista ponto',contrato:'cliente assinatura',financeiro:'despesa receita conta pagar receber lancamento',contabil:'banco dre caixa balancete',dashboard:'grafico indicador',arquivo:'agx salvar abrir pasta',config:'backup sincronizar github',painel:'inicio resumo',obras:'nova obra cadastro',clientes:'cadastro'};
 function busRes(q){const T=norm(q).split(/\s+/).filter(Boolean);if(!T.length)return '';const ok=s=>{const n=norm(s);return T.every(w=>n.includes(w))},L=[],bt=(k,at,t,d)=>L.push(`<button type="button" class="ri" data-bus="${k}" ${at}><b>${esc(t)}</b> <span>${esc(d)}</span></button>`);
   document.querySelectorAll('nav a').forEach(a=>{const k=a.getAttribute('href').slice(1),t=a.firstChild.textContent.trim();if(ok(t+' '+(BUSK[k]||'')))bt('tela',`data-id="${k}"`,t,'abrir tela')});
   byName(S.obras).filter(([,o])=>ok((o.nome||'')+' '+(o.endereco||'')+' '+((S.clientes[o.clienteId]||{}).nome||''))).slice(0,6).forEach(([id,o])=>bt('obra',`data-id="${esc(id)}"`,o.nome||'Sem nome','obra · '+stOf(o)));
   for(const[c,h,n]of[['clientes','clientes','cliente'],['prof','equipe','equipe'],['forn','fornecedores','fornecedor']])byName(S[c]).filter(([,x])=>ok((x.nome||'')+' '+(x.funcao||''))).slice(0,5).forEach(([,x])=>bt('tela',`data-id="${h}"`,x.nome||'Sem nome',n));
-  if(COMP)searchComp(q,5).forEach(k=>bt('comp',`data-id="${esc(k)}"`,k,COMP.c[k][0]));
+  if(COMP)searchComp(q,5,true).forEach(k=>bt('comp',`data-id="${esc(k)}"`,k,COMP.c[k][0]));
   bt('compq','','Buscar "'+q.trim()+'"','em todas as composições');return L.join('')}
 {const q=document.getElementById('busQ'),r=document.getElementById('busR'),fim=()=>{q.value='';r.innerHTML=''};
   const go=b=>{const k=b.dataset.bus,id=b.dataset.id,t=q.value.trim();fim();q.blur();if(k==='obra')A.goto({dataset:{id,tab:'orcamento'}});else if(k==='comp')A.openComp({dataset:{id}});else{if(k==='compq'){cq=t;cmode='comp';csel=null}const h=k==='compq'?'composicoes':id;if(location.hash==='#'+h)render();else location.hash='#'+h}};
@@ -5587,7 +5599,7 @@ function vConfig(){
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 119 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 120 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -5702,10 +5714,10 @@ app.addEventListener('input',e=>{const el=e.target,d=el.dataset;
 app.addEventListener('change',e=>{const d=e.target.dataset;if(d.cp==='u')render();else if(d.b&&d.b.startsWith('comps|')){cpReg();soft()}});
 
 /* ---------- BASES DE PREÇOS: SINAPI, SEINFRA, ORSE (embutidas + atualização por planilha Excel) ---------- */
-const BASES_EMB=[['SEINFRA','bases/seinfra.json'],['ORSE','bases/orse.json']],BASE_PFX={SINAPI:'',SEINFRA:'',ORSE:'ORSE '};
-const baseOf=k=>(COMP&&COMP.c[k]&&COMP.c[k][4])||(String(k).startsWith('ORSE ')?'ORSE':'SINAPI');
+const BASES_EMB=[['SEINFRA','bases/seinfra.json'],['ORSE','bases/orse.json']],BASE_PFX={SINAPI:'',SEINFRA:'',ORSE:'ORSE ',TCPO:'TCPO '};
+const baseOf=k=>(COMP&&COMP.c[k]&&COMP.c[k][4])||(/^(ORSE|TCPO) /.test(k)?String(k).slice(0,4):'SINAPI');
 const insKind=c=>{const v=COMP&&COMP.i[c];if(!v)return 'mat';if(v[3])return v[3];return (v[1]==='H'||/HORISTA|MENSALISTA/.test(v[0]))?'mo':'mat'};
-const insEst=v=>v&&v[4]?`<div class="mut" style="font-size:11px">Preço estimado: ${esc(v[4])}</div>`:'';
+const insEst=v=>v&&v[4]?`<div class="mut" style="font-size:11px">Preço estimado: ${esc(v[4]===1?'TCPO de '+(BINFO.TCPO&&BINFO.TCPO.ref||'origem')+' com correção pelo INCC':v[4])}</div>`:'';
 const KNM={mo:'Mão de obra',eq:'Equipamento',mat:'Material'};
 let BINFO={SINAPI:{lbl:'SINAPI · preço médio nacional 10/2026 (sem desoneração)',orig:true}},bUpd=null,bFiles=null,bBusy='';
 // guarda as atualizações: no programa, num arquivo do computador; no navegador, no IndexedDB
@@ -5716,10 +5728,10 @@ async function kvSet(k,v){if(window.agxDesk)return window.agxDesk.writeData(k+'.
   const d=await kvDb();return new Promise(ok=>{const t=d.transaction('kv','readwrite');v==null?t.objectStore('kv').delete(k):t.objectStore('kv').put(v,k);t.oncomplete=()=>ok(true);t.onerror=()=>ok(false)})}
 function baseMerge(U){if(!U)return;for(const[k,v]of Object.entries(U.i||{}))COMP.i[k]=COMP.i[k]&&!v[3]&&COMP.i[k][3]?[...v.slice(0,3),COMP.i[k][3]]:v;
   for(const[k,v]of Object.entries(U.c||{}))COMP.c[k]=v[3]&&v[3].length||!COMP.c[k]?v:[COMP.c[k][0],COMP.c[k][1],v[2],COMP.c[k][3],COMP.c[k][4]];
-  BINFO[U.base]={lbl:U.lbl,data:U.data,ni:Object.keys(U.i||{}).length,nc:Object.keys(U.c||{}).length,upd:!!U.upd,orig:!U.upd}}
+  BINFO[U.base]={lbl:U.lbl,data:U.data,ref:U.ref,ni:Object.keys(U.i||{}).length,nc:Object.keys(U.c||{}).length,upd:!!U.upd,orig:!U.upd}}
 async function basesLoad(){
   for(const[b,url]of BASES_EMB){try{const r=await fetch(url);if(r.ok){const U=await r.json();baseMerge({...U,upd:false})}}catch(e){console.error(e)}}
-  for(const b of ['SINAPI','SEINFRA','ORSE']){try{const U=await kvGet('base-'+b);if(U)baseMerge({...U,upd:true})}catch(e){}}
+  for(const b of ['SINAPI','SEINFRA','ORSE','TCPO']){try{const U=await kvGet('base-'+b);if(U)baseMerge({...U,upd:true})}catch(e){}}
   compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={};cpReg()}
 const baseTxt=()=>Object.entries(BINFO).map(([b,x])=>x.lbl||b).join(' · ');
 
@@ -5732,8 +5744,35 @@ async function basesRead(files){await xlsLoad();const out=[];
   for(const f of files){const wb=XLSX.read(new Uint8Array(await f.arrayBuffer()),{type:'array',dense:true,cellHTML:false,cellText:false,cellFormula:false});
     for(const n of wb.SheetNames)out.push({file:f.name,name:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})})}
   return out}
+// ---- TCPO (Volare/PINI): lê a planilha que o usuário tem. Os dados ficam só no aparelho dele: a TCPO é paga e não pode ser publicada junto com o ERP.
+// Insumos com equivalente no SINAPI usam o próprio insumo do SINAPI (código TCPO : código SINAPI : divisor quando a embalagem é diferente).
+const TCMAP={},tcM=(s,x)=>s.split(' ').forEach(z=>{const[a,b,d]=z.split(':');TCMAP[a+x]=[b,+d||0]});
+tcM('01.001.000001:248 01.001.000002:6114 01.001.000003:6117 01.001.000004:247 01.001.000005:246 01.001.000006:242 01.001.000007:34466 01.001.000008:242 01.001.000010:252 01.001.000011:242 01.002.000001:12873 01.003.000001:4760 01.004.000001:647 01.006.000001:4759 01.007.000001:1213 01.008.000001:4235 01.009.000001:2436 01.010.000001:2696 01.011.000001:378 01.012.000001:12872 01.013.000001:4755 01.014.000001:44503 01.015.000001:4251 01.016.000001:4760 01.018.000001:44497 01.019.000003:4230 01.020.000001:4751 01.021.000001:4750 01.022.000001:4783 01.023.000001:4752 01.025.000001:6110 01.026.000001:6111 01.027.000001:6160 01.029.000001:12869 01.030.000001:4093 60.170.000001:7592 60.170.000002:244','.MOD');
+tcM('03.001.000008:370 03.001.000004:367 03.001.000006:366 03.002.000003:4722 03.002.000007:4730 03.002.000008:4720 03.002.000011:4721 03.002.000014:4718 04.002.000002:1379 04.003.000001:3315 04.004.000036:1381 04.004.000029:34357 04.004.000030:371 04.004.000033:371 04.004.000007:371 05.001.000007:651 05.001.000008:654 05.001.000031:650 05.001.000013:674 05.001.000010:34600 05.001.000011:652 05.001.000018:25070 05.001.000019:25067 05.004.000001:44457 05.004.000002:44463 05.004.000003:44465 05.004.000004:7271 05.004.000006:7258 06.004.000005:1523 06.004.000007:34492 06.004.000009:34493 06.004.000010:34494 07.001.000005:21141:1.48 07.001.000013:7155:2.2 07.007.000003:43053 07.007.000006:43054 07.007.000007:43054 07.007.000022:43054 07.007.000008:32 07.007.000010:34 07.007.000011:43055 07.007.000013:33 07.007.000014:43059 07.007.000016:43059 07.007.000030:43055 07.007.000031:43056 07.009.000007:43132 08.002.000002:43682 08.002.000003:43681 08.002.000004:43681 08.002.000006:1347 08.002.000005:1345 08.005.000003:4491 08.005.000022:6212:.3 12.004.000002:2692 12.029.000004:4229 12.031.000002:4221 12.031.000004:4222 14.001.000564:122:.85 14.001.000471:20083:1 14.001.000971:20078:.4 14.001.000937:301 14.001.000936:297 14.001.000935:296 14.001.001022:299 14.001.001021:298 14.001.000436:3529 14.001.000437:3536 14.001.000438:3535 14.001.000439:3540 14.001.000440:3539 14.001.000446:3522 14.001.000489:37947 14.001.000498:7140 14.001.000500:7142 14.001.000501:7143 14.001.000505:9867 14.001.000506:9868 14.001.000507:9869 14.001.000508:9874 14.001.000509:9875 14.001.000510:9873 14.001.000511:9871 14.001.000512:9872 14.001.000513:9870 14.001.000945:3526 14.001.000946:3509 14.001.000947:3520 14.001.000985:7097 14.001.000987:7091 14.001.000989:9835 14.001.000990:9838 14.001.000991:9836 14.001.000993:20065 16.006.000013:939 16.006.000050:863 16.006.000052:864 16.012.000008:2674 16.012.000011:2684 16.012.000027:2685 16.012.000029:2681 16.012.000031:2682 16.012.000032:2673 16.012.000034:2680 16.012.000036:2683 16.012.000037:2686 16.012.000020:2689 20.201.000010:39413 20.201.000033:39434 21.001.000005:43651 21.001.000007:43626 21.001.000025:6085 21.004.000003:7356 21.004.000005:43776 21.004.000014:7348 21.001.000032:5318 21.006.000005:3767 21.006.000002:3768 22.006.000002:10507 23.004.000043:7194 25.007.000002:5068 25.007.000003:40304 25.007.000005:5065 25.007.000006:5066 25.007.000007:5067 25.007.000008:20247 25.007.000009:5061 25.007.000010:5075 25.011.000002:4350 25.012.000003:13388 28.002.000001:2705:1','.MAT');
+const TCINCC={'04/2017':697.24,'10/2018':743.87,'11/2018':744.87,'12/2018':745.86},TCHOJE=['11/2026',1307];
+const TCMES=['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const tcCab=R=>R.slice(0,40).findIndex(r=>/^codigo$/.test(norm(cs(r[0])))&&/^descri/.test(norm(cs(r[1])))&&/^class/.test(norm(cs(r[2])))&&/^coef/.test(norm(cs(r[4]))));
+function tcData(R){for(const r of R.slice(0,12))for(const x of r){const m=norm(cs(x)).match(/mes:\s*([a-z]+)\s*\/\s*(\d{2,4})/);if(m){const i=TCMES.indexOf(m[1]);if(i>=0)return String(i+1).padStart(2,'0')+'/'+(m[2].length===2?'20':'')+m[2]}}return ''}
+const tcCorr=d=>TCINCC[d]?Math.round((TCHOJE[1]/TCINCC[d]-1)*1e4)/100:null;
+function tcBuild(A,opt){const U={base:'TCPO',i:{},c:{},data:today(),ref:A.tc},f=1+(opt.corr||0)/100,F=/\.(MAT|MOD|MOE|SET|EQA|EQL)$/,un=u=>({'H PROD':'CHP','H IMP':'CHI','KW':'KWH'})[cs(u).toUpperCase()]||cs(u).toUpperCase(),eqv=new Set();
+  const ins=r=>{const c=cs(r[0]),k='TCPO '+c,m=TCMAP[c],s=m&&COMP.i[m[0]],p=s&&+s[2]>0?+s[2]:0;if(p&&!m[1]){eqv.add(c);return m[0]}
+    if(!U.i[k]){if(p)eqv.add(c);const t=c.split('.').pop(),kd=/^MO[DE]$/.test(t)?'mo':/^E/.test(t)?'eq':'mat',v=p?p/m[1]:nv(r[5])*f;U.i[k]=[cs(r[1]),un(r[3]),Math.round(v*1e4)/1e4,kd];if(!p&&f!==1)U.i[k].push(1)}return k};
+  for(const s of A.sheets){let cur=null,tot=0,acc=0,n=0,fim=false;
+    for(const r of s.rows.slice(s.info.h+1)){const c=cs(r[0]);if(/^99\.INSUMOS/i.test(c)){fim=true;cur=null;continue}
+      if(!/^\d\d\.\d{3}\.\d{6,7}\.[A-Z]{3}$/.test(c)){if(c)cur=null;continue}
+      const k=nv(r[4]),v=nv(r[6]);if(fim){ins(r);continue}
+      // um serviço só começa quando a soma dos itens do anterior já fechou com o preço dele
+      const novo=!F.test(c)&&k===1&&(cur==null||n>0&&acc>=tot-Math.max(.06,.01*tot,.006*n)&&!(Math.abs(acc+v-tot)+.05<Math.abs(acc-tot)));
+      if(novo){cur=c;tot=v;acc=0;n=0;if(/\.(SER|EQH|EQI)$/.test(c))U.c['TCPO '+c]=[cs(r[1]),un(r[3]),0,[],'TCPO'];continue}
+      if(!cur)continue;acc+=v;n++;const C=U.c['TCPO '+cur];if(!C)continue;
+      if(/\.(SER|EQH|EQI)$/.test(c))C[3].push([0,'TCPO '+c,k]);else C[3].push([1,ins(r),k])}}
+  // serviço citado como auxiliar que não tem composição na planilha não pode ficar sem preço
+  U.falta=0;for(const v of Object.values(U.c))for(const x of v[3])if(x[0]===0&&!U.c[x[1]])U.falta++;
+  U.nIns=Object.keys(U.i).length;U.nComp=Object.keys(U.c).length;U.nEqv=eqv.size;U.nNovos=0;U.var=null;U.upd=true;
+  U.lbl='TCPO '+(opt.ref||'')+(A.tc?' · preços de '+A.tc+(opt.corr?' corrigidos em '+f2(opt.corr)+'% (INCC)':''):'')+' · principais insumos pelo SINAPI';return U}
 // Descobre o que cada aba tem: insumos, composições (sintético), analítico, SEINFRA
 function sheetInfo(sh){const R=sh.rows,nm=norm(sh.name),fn=norm(sh.file);
+  {const i=tcCab(R);if(i>=0)return {tipo:'tcpo',h:i}}
   const seiC=R.slice(0,400).filter(r=>/^C\d{3,}\s*-\s/.test(cs(r[0]))).length;
   if(seiC>3||(seiC>0||R.slice(0,20).some(r=>/^Valor Geral:?$/.test(cs(r[3]))))&&/composi/.test(fn))return {tipo:'seiComp'};
   let h=-1;for(let i=0;i<Math.min(60,R.length);i++){const H=R[i].map(x=>norm(x));if(H.some(x=>/^(cod|codigo|insumo|codigo do insumo|codigo da composicao)\b/.test(x)||/^cod/.test(x))&&H.some(x=>/descri/.test(x))){h=i;break}}
@@ -5749,6 +5788,7 @@ function sheetInfo(sh){const R=sh.rows,nm=norm(sh.name),fn=norm(sh.file);
 function basesAnalyze(sheets){const S2=sheets.map(s=>({...s,info:sheetInfo(s)})).filter(s=>s.info);
   const ufs=new Set(),regs=new Set();S2.forEach(s=>{Object.keys(s.info.ufc||{}).forEach(u=>ufs.add(u));if(s.info.reg)regs.add(s.info.reg)});
   const sei=S2.some(s=>s.info.tipo==='seiComp')||S2.some(s=>s.info.tipo==='ins'&&s.rows.slice(s.info.h+1,s.info.h+40).some(r=>/^[IG]\d{3,}$/.test(cs(r[s.info.cC]))));
+  if(S2.some(s=>s.info.tipo==='tcpo'))return {sheets:S2.filter(s=>s.info.tipo==='tcpo'),ufs:[],regs:[],base:'TCPO',files:[...new Set(sheets.map(s=>s.file))],tc:tcData(S2.find(s=>s.info.tipo==='tcpo').rows)};
   return {sheets:S2,ufs:[...ufs].sort(),regs:[...regs],base:sei?'SEINFRA':'SINAPI',files:[...new Set(sheets.map(s=>s.file))]}}
 function seiParse(rows,U,kindOf){let cur=null,kind='mat';const KD={'MAO DE OBRA':'mo','MATERIAIS':'mat','SERVIÇOS':'srv','SERVICOS':'srv','EMPREITADA':'mat','DEFAULT':'mat'};
   for(const r of rows){const a=cs(r[0]);let m=a.match(/^(C\d{3,})\s*-\s*([\s\S]*)$/);
@@ -5782,33 +5822,37 @@ function basesBuild(A,opt){const pf=BASE_PFX[opt.base]||'',U={base:opt.base,i:{}
   U.var=nv2?sv/nv2:null;U.nIns=Object.keys(U.i).length;U.nComp=Object.keys(U.c).length;U.nNovos=Object.keys(U.i).filter(k=>!COMP.i[k]).length+Object.keys(U.c).filter(k=>!COMP.c[k]).length;
   return U}
 function vBases(){const B=Object.entries(BINFO),A=bFiles;
-  const tb=B.map(([b,x])=>`<tr><td><b>${esc(b)}</b></td><td>${esc(x.lbl||'—')}</td><td>${x.upd?'Atualizada por você em '+esc(dbr(x.data)||'—'):'Original do ERP'}</td><td>${x.upd?`<button data-act="baseUndo" data-b="${esc(b)}">Voltar ao original</button>`:''}</td></tr>`).join('');
+  const tb=B.map(([b,x])=>`<tr><td><b>${esc(b)}</b></td><td>${esc(x.lbl||'—')}</td><td>${x.upd?'Atualizada por você em '+esc(dbr(x.data)||'—'):'Original do ERP'}</td><td>${x.upd?`<button data-act="baseUndo" data-b="${esc(b)}">${b==='TCPO'?'Remover deste aparelho':'Voltar ao original'}</button>`:''}</td></tr>`).join('');
   const nI=s=>s.filter(x=>x.info.tipo==='ins').length,nC=s=>s.filter(x=>x.info.tipo==='comp').length,nA=s=>s.filter(x=>x.info.tipo==='anal'||x.info.tipo==='seiComp').length;
   const step=A?`<div class="card" style="border:2px solid var(--blue)"><h3 style="font-size:16px;margin:0 0 8px">Arquivos lidos: ${esc(A.files.join(', '))}</h3>
     <p class="mut" style="margin:0 0 10px">Encontrei ${nI(A.sheets)} tabela(s) de insumos, ${nC(A.sheets)} de composições (preços) e ${nA(A.sheets)} analítica(s) (itens e coeficientes).</p>
-    <div class="row" style="align-items:end"><label style="flex:0 1 180px">Base<select id="bBase">${['SINAPI','SEINFRA','ORSE'].map(b=>`<option${b===A.base?' selected':''}>${b}</option>`).join('')}</select></label>
+    <div class="row" style="align-items:end"><label style="flex:0 1 180px">Base<select id="bBase">${(A.base==='TCPO'?['TCPO']:['SINAPI','SEINFRA','ORSE']).map(b=>`<option${b===A.base?' selected':''}>${b}</option>`).join('')}</select></label>
     ${A.ufs.length?`<label style="flex:0 1 140px">Estado (UF)<select id="bUf">${A.ufs.map(u=>`<option${u===(ls.get('agx-uf')||'BA')?' selected':''}>${u}</option>`).join('')}</select></label>`:''}
     ${A.regs.filter(r=>r!=='se').length>1||A.regs.includes('cd')?`<label style="flex:0 1 220px">Regime<select id="bReg"><option value="sd">Sem desoneração</option><option value="cd">Com desoneração</option>${A.regs.includes('se')?'<option value="se">Sem encargos</option>':''}</select></label>`:''}
-    <label style="flex:1 1 200px">Mês / versão de referência<input id="bRef" value="${esc(A.ref||'')}" placeholder="Ex.: 11/2026 ou 028.1"></label></div>
+    <label style="flex:1 1 200px">Mês / versão de referência<input id="bRef" value="${esc(A.ref||'')}" placeholder="Ex.: 11/2026 ou 028.1"></label>${A.base==='TCPO'?`<label style="flex:1 1 220px">Correção dos preços (%)<input id="bCorr" inputmode="decimal" value="${esc(inp(tcCorr(A.tc)))}" placeholder="INCC do período"></label>`:''}</div>
+    ${A.base==='TCPO'?`<p class="mut" style="margin:10px 0 0">Preços da planilha: <b>${esc(A.tc||'data não encontrada')}</b>. Mão de obra e principais materiais passam a usar o preço do SINAPI do ERP; os demais recebem a correção acima${tcCorr(A.tc)!=null?` (INCC-DI de ${esc(A.tc)} até ${TCHOJE[0]})`:''}. A TCPO fica guardada só neste aparelho: ela é uma tabela paga da PINI e não é publicada junto com o ERP.</p>`:''}
     <div class="btns" style="margin-top:12px"><button class="pri" data-act="baseApply">Aplicar a atualização</button><button data-act="baseCancel">Cancelar</button></div></div>`:'';
   return `<p class="mut" style="margin:-6px 0 0">As composições e os preços dos insumos vêm destas bases. Os seus preços (Meus preços de insumos) sempre valem por cima delas.</p>
   <div class="card"><div class="scroll"><table class="sheet"><thead><tr><th>Base</th><th>Referência em uso</th><th>Situação</th><th></th></tr></thead><tbody>${tb}</tbody></table></div></div>
   <div class="card"><h2 style="font-size:18px;margin-bottom:6px">Atualizar uma base pela planilha (Excel)</h2>
   <p class="mut" style="margin:0 0 10px">Quando sair a tabela nova, baixe os arquivos no site oficial e escolha aqui (pode escolher vários de uma vez):</p>
-  <ul class="mut" style="margin:0 0 10px;padding-left:20px;font-size:14px"><li><b>SINAPI</b> (Caixa): o arquivo <i>SINAPI_Referência_AAAA_MM.xlsx</i> (traz todas as UFs; inclui o analítico) ou, no formato antigo, os relatórios de insumos e de composições da sua UF.</li><li><b>SEINFRA</b> (Ceará): <i>Tabela de Insumos</i> e <i>Composições</i> da nova versão (.xls).</li><li><b>ORSE</b> (Sergipe): planilha de insumos e de composições.</li></ul>
+  <ul class="mut" style="margin:0 0 10px;padding-left:20px;font-size:14px"><li><b>SINAPI</b> (Caixa): o arquivo <i>SINAPI_Referência_AAAA_MM.xlsx</i> (traz todas as UFs; inclui o analítico) ou, no formato antigo, os relatórios de insumos e de composições da sua UF.</li><li><b>SEINFRA</b> (Ceará): <i>Tabela de Insumos</i> e <i>Composições</i> da nova versão (.xls).</li><li><b>ORSE</b> (Sergipe): planilha de insumos e de composições.</li><li><b>TCPO</b> (Volare/PINI): o relatório analítico em Excel (código, descrição, class, unidade, coef., preço).</li></ul>
   <div class="btns"><button class="pri" data-act="basePick"${bBusy?' disabled':''}>${bBusy?esc(bBusy):'Escolher planilhas da base…'}</button><input type="file" id="baseF" accept=".xlsx,.xls,.csv" multiple hidden></div>
   ${bUpd?`<p class="pos" style="margin:10px 0 0;font-weight:600">${esc(bUpd)}</p>`:''}</div>${step}`}
 Object.assign(A,{
+  bsq(b){const v=b.dataset.v,foco=b.closest('.bsq')?.parentElement?.querySelector('input[data-cs],input[data-qts]'),fk=foco&&(foco.dataset.cs?`[data-cs="${foco.dataset.cs}"]`:'[data-qts="q"]');
+    if(!v)bsq=[];else{const s=bsOn();bsq=s.includes(v)?s.filter(x=>x!==v):[...s,v]}ls.set('agx-bsq',JSON.stringify(bsq));render();if(fk){const x=app.querySelector(fk);if(x&&x.value){x.focus({preventScroll:true});try{x.setSelectionRange(x.value.length,x.value.length)}catch(e){}}}},
   basePick(){document.getElementById('baseF')?.click()},
   baseCancel(){bFiles=null;render()},
   async baseApply(){if(!bFiles)return;const opt={base:document.getElementById('bBase').value,uf:document.getElementById('bUf')?.value||'',reg:document.getElementById('bReg')?.value||(bFiles.regs.length?'sd':''),ref:document.getElementById('bRef').value.trim()};
     if(opt.uf)ls.set('agx-uf',opt.uf);bBusy='Atualizando…';render();await new Promise(r=>setTimeout(r,30));
-    try{const U=basesBuild(bFiles,opt);if(!U.nIns&&!U.nComp){bBusy='';mark('Não encontrei preços nessas planilhas para '+opt.base+(opt.uf?' / '+opt.uf:''));render();return}
-      const old=await kvGet('base-'+opt.base);if(old){for(const[k,v]of Object.entries(old.i||{}))if(!U.i[k])U.i[k]=v;for(const[k,v]of Object.entries(old.c||{}))if(!U.c[k])U.c[k]=v}
-      await kvSet('base-'+opt.base,U);baseMerge(U);compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={};cpReg();
-      bUpd=`${opt.base} atualizada: ${U.nIns.toLocaleString('pt-BR')} insumo(s) e ${U.nComp.toLocaleString('pt-BR')} composição(ões)${U.nNovos?', '+U.nNovos.toLocaleString('pt-BR')+' novos':''}${U.var!=null?'. Variação média dos insumos: '+P(U.var):''}. Nos orçamentos já feitos, use "Atualizar preços das composições" no Orçamento.`;
+    opt.corr=num(document.getElementById('bCorr')?.value||'');
+    try{const U=opt.base==='TCPO'?tcBuild(bFiles,opt):basesBuild(bFiles,opt);if(!U.nIns&&!U.nComp){bBusy='';mark('Não encontrei preços nessas planilhas para '+opt.base+(opt.uf?' / '+opt.uf:''));render();return}
+      const old=opt.base==='TCPO'?null:await kvGet('base-'+opt.base);if(old){for(const[k,v]of Object.entries(old.i||{}))if(!U.i[k])U.i[k]=v;for(const[k,v]of Object.entries(old.c||{}))if(!U.c[k])U.c[k]=v}
+      if(await kvSet('base-'+opt.base,U)===false)throw new Error('sem espaço para guardar a base neste aparelho');if(opt.base==='TCPO')ls.set('agx-tcpo','1');baseMerge(U);insN=null;compN=Object.entries(COMP.c).map(([k,v])=>[k,norm(k+' '+v[0]+' '+(v[4]||'SINAPI'))]);memo={};cpReg();
+      bUpd=`${opt.base} atualizada: ${U.nIns.toLocaleString('pt-BR')} insumo(s) e ${U.nComp.toLocaleString('pt-BR')} composição(ões)${U.nNovos?', '+U.nNovos.toLocaleString('pt-BR')+' novos':''}${U.var!=null?'. Variação média dos insumos: '+P(U.var):''}${U.nEqv?'. '+U.nEqv+' insumos principais ligados ao SINAPI':''}. Nos orçamentos já feitos, use "Atualizar preços das composições" no Orçamento.`;
       bFiles=null;mark(opt.base+' atualizada')}catch(e){console.error(e);mark('Não consegui ler as planilhas: '+(e.message||e))}bBusy='';render()},
-  baseUndo(b){confirm2(b,async()=>{await kvSet('base-'+b.dataset.b,null);mark('Voltando ao original…');location.reload()})}
+  baseUndo(b){confirm2(b,async()=>{await kvSet('base-'+b.dataset.b,null);if(b.dataset.b==='TCPO')ls.set('agx-tcpo','');mark('Voltando ao original…');location.reload()})}
 });
 app.addEventListener('change',async e=>{if(e.target.id!=='baseF')return;const fs=[...(e.target.files||[])];if(!fs.length)return;bBusy='Lendo as planilhas…';bUpd=null;render();
   try{if(!COMP)await loadComp();const A2=basesAnalyze(await basesRead(fs));const m=fs.map(f=>f.name).join(' ').match(/(20\d\d)[_\-. ]?(0[1-9]|1[0-2])|(\d{3}\.\d)/);A2.ref=m?(m[3]||m[2]+'/'+m[1]):'';
