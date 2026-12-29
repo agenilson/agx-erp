@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 122): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 123): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -390,3 +390,11 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
   - *Produtividade e equipe:* índice (h/un), produção por dia, horas por função, pessoas para cumprir o prazo e comparação do índice orçado com o real, que vira composição própria.
   - *Encargos sociais:* horista e mensalista, com custo da hora do profissional.
   - *Custo horário de equipamento:* hora produtiva e improdutiva. Os dois salvam insumos próprios.
+
+## Novidades da versão 123
+
+- **Dimensionar equipe** (menu Equipe): quantos pedreiros, serventes e outros profissionais a obra precisa.
+  - *Pelo orçamento:* usa as horas das composições, o prazo e as etapas (ou o cronograma). Mostra a equipe de cada etapa, o pico e a média por função e o gráfico de pessoas por semana.
+  - *Tenho:* informe a equipe disponível e veja em quantos dias ela faz a obra.
+  - *Estimativa rápida pela área:* para obra sem orçamento, por m² e tipo de obra (referência do CUB, editável).
+  - PDF com equipe por função, por etapa e por semana.
