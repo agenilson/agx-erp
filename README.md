@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 114): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 115): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -344,3 +344,7 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 - Vale sempre a alteração mais recente de cada registro. Antes da primeira sincronização, o programa guarda uma cópia de tudo na pasta `_Copias`.
 - Obra excluída em outro aparelho vai para `_Excluidas`. Para restaurar, devolva o arquivo para a pasta e reabra o programa.
 - Navegador: o que chega de outro aparelho aparece na hora, mesmo que a mesma obra tenha acabado de ser alterada.
+
+## Novidades da versão 115
+
+- Sincronização: os erros do GitHub agora dizem o que corrigir (token vencido, sem permissão de gravar ou sem acesso ao repositório de dados), em vez de só mostrar o número.

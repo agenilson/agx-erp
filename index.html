@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 114</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 115</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -5544,6 +5544,7 @@ function cfg(){try{return JSON.parse(localStorage.getItem(CFK)||'null')}catch(e)
 function syncStatus(){const c=cfg();if(!c)return 'Sincronização desligada: os dados ficam só neste aparelho.';if(!navigator.onLine)return 'Sem internet: salvo no aparelho';if(syncErr)return syncErr;return syncing?'Sincronizando…':lastSync?'Sincronizado às '+lastSync:'Salvo no aparelho'}
 let syncDue=false;function queueSync(ms=2500){clearTimeout(syncT);if(!cfg())return;syncDue=true;if(navigator.onLine)syncT=setTimeout(sync,ms)}
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const ghErro=(n,c)=>n===401?'o token do GitHub venceu ou está errado. Crie um novo e cole em Token de acesso':n===403?'o token não pode gravar. No GitHub, dê a ele a permissão Contents: Read and write':n===404?'o token não tem acesso ao repositório '+c.owner+'/'+c.repo+'. Confira o usuário e o repositório e, no GitHub, libere esse repositório no token':'GitHub respondeu '+n;
 async function gh(c,method,body,raw){
   return fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path||'dados.json'}`+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
     headers:{Authorization:'Bearer '+c.token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined})}
@@ -5562,12 +5563,12 @@ async function sync(){
       let r=await gh(c,'GET'),sha=null,remote=null;
       if(r.status===404){remote={}}else if(r.ok){const j=await r.json();sha=j.sha;
         if(j.content)remote=JSON.parse(b64d(j.content)||'{}');else{const rr=await gh(c,'GET',null,true);remote=rr.ok?JSON.parse(await rr.text()||'{}'):{}}}
-      else throw new Error(r.status===401||r.status===403?'Token do GitHub sem permissão':'GitHub respondeu '+r.status);
+      else throw new Error(ghErro(r.status,c));
       const m=merge(remote);if(m.changed)fireAll();
       if(!m.localNewer&&sha)break;
       const p=await gh(c,'PUT',{message:'ERP AGX: dados '+new Date().toLocaleString('pt-BR'),content:b64e(JSON.stringify(STORE)),...(sha?{sha}:{})});if(p.ok)break;
       if(p.status===409||p.status===422)continue;
-      throw new Error(p.status===401||p.status===403?'Token do GitHub sem permissão':'GitHub respondeu '+p.status)}
+      throw new Error(ghErro(p.status,c))}
     lastSync=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});ls.set('agx-last-sync',lastSync);mark('Sincronizado '+lastSync);
   }catch(e){syncDue=syncDue||due;syncErr='Erro na sincronização: '+(e&&e.message||'sem resposta');mark(syncErr)}
   finally{syncing=false;if(tab==='config')soft()}}
@@ -5584,7 +5585,7 @@ function vConfig(){
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 114 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 115 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
