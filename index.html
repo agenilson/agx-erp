@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 115</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 116</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -5585,7 +5585,7 @@ function vConfig(){
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 115 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 116 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -5830,8 +5830,11 @@ function dkPack(oid){const o=dkLive('obras',oid);if(!o)return null;const recs={}
   return {app:'AGX-ERP',v:1,salvoEm:new Date().toISOString(),dev:dkDev(),_ts,obra:{...dkClean(o),id:oid},cliente:cl?{...dkClean(cl),id:o.clienteId}:null,empresa:em?{...dkClean(em),id:o.empId}:null,prof,forn,comps:cps,...recs}}
 async function dkNewPath(nome){const base=dkName('Obra '+(nome||'sem nome')).slice(0,90)||'Obra';const used=new Set(Object.values(dkFile).map(p=>dkBase(p).toLowerCase()));
   for(let i=1;i<999;i++){const nm=base+(i>1?' ('+i+')':'')+'.agx';if(used.has(nm.toLowerCase()))continue;if(!(await DK.exists(dkFolder+'/'+nm)))return dkFolder+'/'+nm}return dkFolder+'/'+base+' '+uid()+'.agx'}
+// Um nome de arquivo por vez: duas obras com o mesmo nome nunca podem cair no mesmo arquivo
+let dkNmQ=Promise.resolve();
+function dkPathOf(oid,nome){const p=dkNmQ.then(async()=>dkFile[oid]||(dkFile[oid]=await dkNewPath(nome)));dkNmQ=p.catch(()=>{});return p}
 async function dkWriteObra(oid){clearTimeout(dkTimer[oid]);delete dkTimer[oid];const P=dkPack(oid);if(!P)return;
-  try{if(!dkFile[oid])dkFile[oid]=await dkNewPath(P.obra.nome);await DK.write(dkFile[oid],JSON.stringify(P));mark('Salvo em '+dkBase(dkFile[oid]))}
+  try{const pth=await dkPathOf(oid,P.obra.nome);if(!dkLive('obras',oid)){if(dkFile[oid]===pth)delete dkFile[oid];return}await DK.write(pth,JSON.stringify(P));mark('Salvo em '+dkBase(pth))}
   catch(e){console.error(e);mark('Erro ao salvar o arquivo da obra')}}
 // Guarda também o que foi excluído (_del), para a exclusão chegar aos outros aparelhos
 function dkCadData(){const out={_del:{}};for(const c of COLS){const D={};for(const[id,x]of Object.entries(STORE[c]||{}))if(x&&x._del)D[id]=x._t;if(Object.keys(D).length)out._del[c]=D;if(c==='obras')continue;out[c]={};for(const[id,x]of Object.entries(STORE[c]||{}))if(x&&!x._del&&!dkTie(c,x))out[c][id]=x}return out}
