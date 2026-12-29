@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 120): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 121): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -372,3 +372,11 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 - **Buscar em:** escolha uma ou mais bases antes de pesquisar (SINAPI, SEINFRA, ORSE, TCPO, Minhas) ou deixe em **Todas**. Vale no Orçamento, em Composições, em Meus preços de insumos, em Minhas composições e nos Quantitativos. O aparelho lembra a escolha.
 - Com mais de uma base marcada, os resultados são divididos entre elas.
 - **TCPO (Volare/PINI):** em Composições › Bases e atualização, escolha a sua planilha analítica da TCPO. O ERP lê as composições, liga a mão de obra e os principais materiais ao preço do SINAPI e corrige os demais insumos pelo INCC. A TCPO é uma tabela paga: ela fica só no aparelho em que você carregou e não vai junto com o ERP.
+
+## Novidades da versão 121
+
+- **Composições AGX:** cópia de todas as composições das bases, com código próprio em sequência (a partir de `AGX-10001`), sem as repetidas. As bases originais continuam. Marque **AGX** em *Buscar em*, abra a composição e toque em **Alterar composição** para mudar descrição, unidade, itens e coeficientes. **Voltar ao original** desfaz. Só o que você altera é gravado e sincronizado; o resto acompanha os preços da base de origem.
+- As composições AGX que vêm da TCPO aparecem só no aparelho em que a planilha da TCPO foi carregada.
+- **38 composições novas** (`AGX-40001` em diante): tendas, box truss, palcos, geradores, banheiros químicos, octanorm, ACM, grafiato, cimento queimado, escada metálica, manta líquida e outras. Preço de referência pública aparece como **Preço estimado**; insumo sem fonte aparece sem preço.
+- **Composição com fórmulas:** medidas com nome curto e fórmulas nos coeficientes (ex.: `=e/100*1,1`), botão **Calcular** (produtividade da equipe, consumo medido, rendimento da embalagem) e 12 modelos prontos (alvenaria, concreto e argamassa pelo traço, reboco, contrapiso, piso, pintura, drywall, fôrma, armação, impermeabilização, mão de obra).
+- **Quantitativo do orçamento:** em Orçamento › Levantamento de quantitativos, todos os materiais das composições por etapa e somados na obra toda, com quantidade, preço unitário, total e **preço negociado** com o fornecedor. PDF, lista para cotação e Excel com fórmulas.
