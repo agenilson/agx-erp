@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 124): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 125): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -403,3 +403,9 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 
 - **Ocultar valores** no quantitativo do orçamento, no levantamento e no resumo: some com preço unitário, total e negociado na tela, no PDF e no Excel.
 - **Fornecedor cotar (PDF e Excel):** todos os materiais iguais da obra já somados, sem nenhum preço nosso, com colunas em branco para o fornecedor preencher e devolver. No Excel, o total é calculado sozinho.
+
+## Novidades da versão 125
+
+- **Tintas em balde, galão e quarto:** látex, acrílica, piso, selador, esmalte, verniz, zarcão, epóxi, massa corrida, massa acrílica, textura e diluente aparecem na embalagem em que são vendidos (ex.: 2 baldes 18 L + 1 galão 3,6 L), no quantitativo, no levantamento e na cotação.
+- **Rendimento:** em *Tintas: rendimento, baldes e galões*, informe as demãos e quantos m² a embalagem rende. A conta é área × demãos ÷ rendimento, e a quantidade muda em todo o quantitativo. Dá para trocar o tamanho da embalagem (20 L, 16,2 L, 3,24 L...).
+- O preço negociado e a cotação das tintas são por embalagem.
