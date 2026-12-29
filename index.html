@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 118</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 119</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -1328,7 +1328,7 @@ function loadComp(){
 function searchComp(q,lim=40){const t=norm(q).split(/\s+/).filter(Boolean);if(!t.length||!compN)return[];const out=[];const ex=q.trim();if(COMP.c[ex])out.push(ex);for(const[k,s]of compN){if(k!==ex&&t.every(w=>s.includes(w))){out.push(k);if(out.length>=lim)break}}return out}
 const PR=k=>{const p=S.precos[k];return p&&p.v!=null?+p.v:null};
 const NP=c=>{const v=COMP&&COMP.i[c];return v&&v[2]!=null?+v[2]:null};
-const isLab=c=>/COM ENCARGOS COMPLEMENTARES/.test(COMP.c[c]?.[0]||'');
+const isLab=c=>/COM ENCARGOS COMPLEMENTARES|^Encargos Complementares - /.test(COMP.c[c]?.[0]||'');
 const isEqp=c=>{const v=COMP.c[c];return !!v&&(v[1]==='CHP'||v[1]==='CHI')};
 const insMo=c=>insKind(c)==='mo';
 const kindC=c=>isLab(c)?'mo':isEqp(c)?'eq':'mat';
@@ -1364,11 +1364,11 @@ function compRes(q,act='openComp'){const l=searchComp(q);if(!q.trim())return'';i
 function insRows(){const t=norm(iq).split(/\s+/).filter(Boolean);let l=Object.entries(COMP.i);
   l=t.length?l.filter(([k,v])=>{const s=norm(k+' '+v[0]);return t.every(w=>s.includes(w))}):l.filter(([k])=>S.precos['i'+k]);
   if(!l.length)return `<tr><td colspan="5" class="empty">${t.length?'Nenhum insumo encontrado.':'Busque um insumo para definir o preço.'}</td></tr>`;
-  return l.slice(0,80).map(([k,v])=>`<tr><td class="num">${esc(k)}</td><td class="dsc">${esc(v[0])}</td><td>${esc(v[1])}</td><td class="r">${NP(k)!=null?f2(NP(k)):'<span class="neg">sem preço</span>'}</td><td><input data-pk="i${esc(k)}" inputmode="decimal" style="text-align:right" value="${esc(inp(PR('i'+k)))}" placeholder="${NP(k)!=null?esc(f2(NP(k))):'0,00'}" aria-label="Meu preço"></td></tr>`).join('')}
+  return l.slice(0,80).map(([k,v])=>`<tr><td class="num">${esc(k)}</td><td class="dsc">${esc(v[0])}${insEst(v)}</td><td>${esc(v[1])}</td><td class="r">${NP(k)!=null?f2(NP(k)):'<span class="neg">sem preço</span>'}</td><td><input data-pk="i${esc(k)}" inputmode="decimal" style="text-align:right" value="${esc(inp(PR('i'+k)))}" placeholder="${NP(k)!=null?esc(f2(NP(k))):'0,00'}" aria-label="Meu preço"></td></tr>`).join('')}
 function compDet(code){
   const v=COMP.c[code];if(!v)return '';const s=cost(code);
   const tr=v[3].map(([t,c,k],j)=>{const nm=t===1?COMP.i[c]:COMP.c[c],u=unitCost(t,c,new Set([code])),p=PR((t===1?'i':'c')+c),kd=t===1?KNM[insKind(c)]:({mo:'Mão de obra',eq:'Equipamento',mat:'Composição'})[kindC(c)];
-    return `<tr><td><span class="chip">${t===1?'Insumo':'Composição'}</span><div class="mut" style="font-size:11px;margin-top:2px">${kd}</div></td><td class="num">${t===0?`<button class="lk" data-act="openComp" data-id="${esc(c)}">${esc(c)}</button>`:esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${k.toLocaleString('pt-BR',{maximumFractionDigits:7})}</td>
+    return `<tr><td><span class="chip">${t===1?'Insumo':'Composição'}</span><div class="mut" style="font-size:11px;margin-top:2px">${kd}</div></td><td class="num">${t===0?`<button class="lk" data-act="openComp" data-id="${esc(c)}">${esc(c)}</button>`:esc(c)}</td><td class="dsc">${esc(nm?nm[0]:'')}${t===1?insEst(nm):''}</td><td>${esc(nm?nm[1]:'')}</td><td class="r">${k.toLocaleString('pt-BR',{maximumFractionDigits:7})}</td>
     <td><input data-pk="${t===1?'i':'c'}${esc(c)}" inputmode="decimal" style="text-align:right" value="${esc(inp(p))}" placeholder="${esc(f2(u.tot))}" aria-label="Meu preço" data-ph="${t===0?esc(c):''}"></td><td class="r" data-ct="${j}">${f2(k*u.tot)}</td></tr>`}).join('');
   return `<div class="card"><p class="mut" style="margin:0 0 4px">${esc(code)} · ${esc(v[4]?v[4]+(v[5]?' · '+v[5]:''):COMP.k[v[2]])}</p><h2 style="font-size:19px;line-height:1.3;font-family:Arial,Helvetica,sans-serif">${esc(v[0])}</h2><p class="mut" style="margin:4px 0 12px">Unidade: ${esc(v[1])}${v[6]&&S.comps[v[6]]&&S.comps[v[6]].obs?' · '+esc(S.comps[v[6]].obs):''}</p>
   <div class="btns" style="margin-bottom:12px">${v[6]?`<button data-act="cpEd" data-id="${esc(v[6])}">Editar</button>`:''}<button data-act="qtComp" data-id="${esc(code)}">Calcular quantitativo</button><button data-act="cpDup" data-id="${esc(code)}">${v[6]?'Duplicar':'Usar como modelo para a minha composição'}</button></div>
@@ -5587,7 +5587,7 @@ function vConfig(){
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 118 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 119 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
@@ -5702,9 +5702,10 @@ app.addEventListener('input',e=>{const el=e.target,d=el.dataset;
 app.addEventListener('change',e=>{const d=e.target.dataset;if(d.cp==='u')render();else if(d.b&&d.b.startsWith('comps|')){cpReg();soft()}});
 
 /* ---------- BASES DE PREÇOS: SINAPI, SEINFRA, ORSE (embutidas + atualização por planilha Excel) ---------- */
-const BASES_EMB=[['SEINFRA','bases/seinfra.json']],BASE_PFX={SINAPI:'',SEINFRA:'',ORSE:'ORSE '};
+const BASES_EMB=[['SEINFRA','bases/seinfra.json'],['ORSE','bases/orse.json']],BASE_PFX={SINAPI:'',SEINFRA:'',ORSE:'ORSE '};
 const baseOf=k=>(COMP&&COMP.c[k]&&COMP.c[k][4])||(String(k).startsWith('ORSE ')?'ORSE':'SINAPI');
 const insKind=c=>{const v=COMP&&COMP.i[c];if(!v)return 'mat';if(v[3])return v[3];return (v[1]==='H'||/HORISTA|MENSALISTA/.test(v[0]))?'mo':'mat'};
+const insEst=v=>v&&v[4]?`<div class="mut" style="font-size:11px">Preço estimado: ${esc(v[4])}</div>`:'';
 const KNM={mo:'Mão de obra',eq:'Equipamento',mat:'Material'};
 let BINFO={SINAPI:{lbl:'SINAPI · preço médio nacional 10/2026 (sem desoneração)',orig:true}},bUpd=null,bFiles=null,bBusy='';
 // guarda as atualizações: no programa, num arquivo do computador; no navegador, no IndexedDB

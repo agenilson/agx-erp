@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 118): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 119): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -60,7 +60,7 @@ O ERP também existe como programa instalável, parecido com os softwares de or�
 
 ## Bases de preços
 
-- **SINAPI** (`composicoes.json`) e **SEINFRA 028.1** (`bases/seinfra.json`, gerada por `tools/build_seinfra.py` a partir das planilhas oficiais) já vêm no ERP.
+- **SINAPI** (`composicoes.json`) e **SEINFRA 028.1** (`bases/seinfra.json`, gerada por `tools/build_seinfra.py` a partir das planilhas oficiais) já vêm no ERP. Do **ORSE** vem uma seleção de 111 composições (`bases/orse.json`), com preços de 09/2026.
 - Em **Composições › Bases e atualização**, carregue as planilhas novas da SINAPI (Caixa), SEINFRA ou ORSE: o ERP escolhe UF/regime, atualiza os preços dos insumos e, se houver o analítico, a estrutura das composições. Os seus preços próprios continuam valendo por cima.
 
 ## Novidades das versões 69 e 70
@@ -360,3 +360,9 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 ## Novidades da versão 118
 
 - Windows: o atalho do programa passa a se chamar **AGX-GESTÃO DE OBRAS**. O instalador remove o atalho antigo **ERP AGX**, que voltava a cada atualização.
+
+## Novidades da versão 119
+
+- **Base ORSE dentro do ERP:** 111 composições novas (canteiro, concreto, fôrma, alvenaria, argamassa, pintura, elétrica, hidráulica, steel deck, encargos complementares) e 157 insumos, já na busca do Orçamento, das Composições e dos Quantitativos.
+- Preços dos insumos ORSE: 09/2026 (Sergipe), do site oficial. Insumos SINAPI usados nessas composições seguem o preço da base SINAPI do ERP (10/2026).
+- 12 insumos sem preço novo publicado aparecem com o aviso **Preço estimado** em Composições e em Meus preços de insumos. Digite a sua cotação para substituir.
