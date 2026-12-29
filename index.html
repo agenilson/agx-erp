@@ -87,7 +87,7 @@ body.navoff{padding-left:0}body.navoff nav{transform:translateX(-100%)}body.navo
 <div class="brand"><b>AGX</b><span>ENGENHARIA</span></div>
 <div id="bus"><input id="busQ" type="search" autocomplete="off" placeholder="Buscar obra, cliente, tela ou composição" aria-label="Buscar no sistema"><div id="busR"></div></div>
 <div id="amb"></div>
-<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 116</span>
+<span id="st">Carregando…</span><span style="font-size:11px;color:var(--hdmut)">versão 117</span>
 <button id="inst" hidden style="background:#1F6BFF;border-color:#1F6BFF;color:#fff;min-height:36px;font-size:14px">Instalar no computador</button>
 <button id="navT" aria-label="Ocultar os comandos">▴</button>
 </div>
@@ -309,6 +309,7 @@ main table td.qcab,main table th.qcab{padding-right:73px!important}
 @media (min-width:1240px){.orcx.on{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:14px;align-items:start}
 .orcx.on #orcSel{display:flex;flex-direction:column;gap:12px;position:sticky;top:150px;max-height:calc(100vh - 210px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:5px;padding:14px;font-size:15px}
 .orcx.on .orc{min-width:1030px}.orcx.on .orc.ad{min-width:1280px}.orcx.on .orc>tbody>tr>td>select{padding:0 2px}.orcx.on .orc .ac [data-act=mv],.orcx.on .orc .ac [data-act=lv]{display:none}}
+#orcSel .osh{position:sticky;top:-14px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-14px -14px 0;padding:8px 8px 8px 14px;background:var(--th);border-bottom:1px solid var(--line)}#orcSel .osh button{min-height:34px;padding:0 10px;font-size:14px;flex:none}
 #orcSel h2{font-size:18px;line-height:1.25;text-transform:none}#orcSel .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}#orcSel .g2 button{padding:0 6px;font-size:14px;font-weight:600}#orcSel .g2 b{display:block;font-size:18px}
 #orcSel .ln{display:flex;gap:4px;flex-wrap:wrap}#orcSel .ln button{flex:1 1 auto;padding:0 8px;font-size:14px;min-height:36px}
 #orcSel .cc{border:1px solid var(--line)}#orcSel .cc>p{margin:0;padding:7px 10px;background:var(--th);font-weight:700}#orcSel .cc>div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-top:1px solid var(--gl);line-height:1.25}#orcSel .cc>div>span:last-child{flex:none}#orcSel .cc small{display:block;color:var(--mut);font-size:13px}#orcSel .cc>div.t{font-weight:700}
@@ -583,7 +584,7 @@ function vOrc(){
   <div class="otot" id="orcTot">${orcTot(c)}</div>
   <div class="btns" style="margin-top:12px"><button data-act="add" data-l="1">+ Título</button><button data-act="add" data-l="2">+ Subtítulo</button><button data-act="add" data-l="3">+ Item</button>${rows.some(r=>r.comp)?'<button data-act="refreshComp">Atualizar preços das composições</button>':''}${adB()}</div>
   ${ad?'<p class="mut" style="margin:8px 0 0">Qtd = quantidade contratada. Aditivo soma e supressão subtrai; os totais, a medição, os materiais e o físico-financeiro usam a Qtd final. O contrato continua com a quantidade contratada.</p>':''}
-  <div class="sum" id="orcSum">${orcSum(c)}</div></div>${rows.length?`<aside id="orcSel" aria-label="Item selecionado">${pain?orcSelH(o,c):''}</aside>`:''}</div>${locOrc(o)}${orcFinCard(o)}${orcExtra(o)}${orcPreco(o)}`;
+  <div class="sum" id="orcSum">${orcSum(c)}</div></div>${rows.length?`<aside id="orcSel" aria-label="Item selecionado">${pain?orcSelC+orcSelH(o,c):''}</aside>`:''}</div>${locOrc(o)}${orcFinCard(o)}${orcExtra(o)}${orcPreco(o)}`;
 }
 /* Etapas que abrem e fecham (cada aparelho lembra as que ficaram fechadas) */
 const etK=(r,i)=>r.id||'#'+i,etAll=()=>{try{return JSON.parse(ls.get('agx-et')||'{}')||{}}catch(e){return {}}},etFe=o=>new Set(etAll()[o.id||cur]||[]);
@@ -619,7 +620,8 @@ function orcSelMo(o,r,i,md){if(md==='comp')return '<small class="mut">Usa a mão
   return `<div class="mob">${L.length>1?pk:''}<div class="g2">${cad}${cp}${parte}</div><div class="ln">${add(t==='d'?'d':x.porServ?'p':'e',t==='d'?'Outro diarista':'Outro profissional')}<button data-act="ctGo" data-k="${esc(r.moBy)}" data-obra="${esc(o.id)}">Contrato</button><button data-act="eqDel" data-id="${esc(o.id+':'+lid)}" data-t2="${nm}">Excluir</button></div></div>`}
 // Profissional sem serviço ligado continua somando no orçamento: avisa e deixa excluir
 function orcSolta(o){const A=moAlloc(o);if(!A||A.solta<=.005)return '';return `<div class="mob" style="background:#FFF0D6;border-color:#EBCB97"><b style="font-size:14px;color:#5C2B00">Mão de obra sem serviço ligado: ${R(A.solta)}</b><small style="color:#5C2B00">Continua somando no orçamento. Ligue a um serviço em "Quem faz" ou exclua.</small>${A.unl.filter(l=>l.v>.005).map(l=>`<div class="ln" style="align-items:center"><span style="flex:1 1 140px;font-size:14px">${esc(l.nome)}: ${R(l.v)}</span><button data-act="eqDel" data-id="${esc(o.id+':'+l.key.slice(2))}" data-t2="${l.key[0]==='e'?'emp':'eq'}" style="flex:none">Excluir</button></div>`).join('')}</div>`}
-function orcSelUp(){const e=document.getElementById('orcSel'),o=S.obras[cur];if(!e||!o||!orcSelOn())return;const ht=orcSelH(o,calc(o)),at=document.activeElement;
+const orcSelC='<div class="osh"><b>Item selecionado</b><button data-act="selTg" title="Ocultar este quadro e usar a tela toda no orçamento">Ocultar ✕</button></div>';
+function orcSelUp(){const e=document.getElementById('orcSel'),o=S.obras[cur];if(!e||!o||!orcSelOn())return;const ht=orcSelC+orcSelH(o,calc(o)),at=document.activeElement;
   if(at&&e.contains(at)&&at.tagName==='INPUT'){const t=document.createElement('div');t.innerHTML=ht;t.querySelectorAll('[data-os]').forEach(n=>{const v=e.querySelector(`[data-os="${n.dataset.os}"]`);if(v)v.textContent=n.textContent});const eu=at.dataset.b;if(eu)app.querySelectorAll('[data-b]').forEach(n=>{if(n!==at&&n.dataset.b===eu&&n.tagName==='INPUT')n.value=at.value})}
   else e.innerHTML=ht;const i=orcSelIx(o);app.querySelectorAll('.orc>tbody').forEach(t=>t.classList.toggle('sel',+t.dataset.tb===i))}
 app.addEventListener('focusin',e=>{const t=e.target.closest('.orc>tbody');if(!t||t.dataset.tb==null||e.target.closest('.ett'))return;orcPega(+t.dataset.tb)});
@@ -5585,7 +5587,7 @@ function vConfig(){
   <div class="card"><h2 style="font-size:19px;margin-bottom:6px">Cópia de segurança</h2>
   <p class="mut" style="margin:0 0 12px">O arquivo .json guarda todos os dados e pode ser importado em outro aparelho. O Excel serve para consulta.</p>
   <div class="btns"><button data-act="expJson">Exportar dados (.json)</button><button data-act="backup">Exportar Excel</button><button data-act="impJsonPick">Importar dados (.json)</button><input type="file" id="impJ" accept=".json,application/json" hidden></div></div>
-  <p class="mut">AGX Engenharia ERP · versão 116 instalada</p>`}
+  <p class="mut">AGX Engenharia ERP · versão 117 instalada</p>`}
 Object.assign(A,{
   syncNow(){sync()},syncOff(b){confirm2(b,()=>{localStorage.removeItem(CFK);syncErr='';render()})},
   expJson(){saveFile('AGX ERP dados '+today()+'.json',JSON.stringify(STORE),'application/json');mark('Dados exportados')},
