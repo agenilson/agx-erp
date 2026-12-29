@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 123): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 124): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -398,3 +398,8 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
   - *Tenho:* informe a equipe disponível e veja em quantos dias ela faz a obra.
   - *Estimativa rápida pela área:* para obra sem orçamento, por m² e tipo de obra (referência do CUB, editável).
   - PDF com equipe por função, por etapa e por semana.
+
+## Novidades da versão 124
+
+- **Ocultar valores** no quantitativo do orçamento, no levantamento e no resumo: some com preço unitário, total e negociado na tela, no PDF e no Excel.
+- **Fornecedor cotar (PDF e Excel):** todos os materiais iguais da obra já somados, sem nenhum preço nosso, com colunas em branco para o fornecedor preencher e devolver. No Excel, o total é calculado sozinho.
