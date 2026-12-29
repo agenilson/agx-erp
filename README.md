@@ -1,6 +1,6 @@
 # AGX Engenharia ERP
 
-Sistema de gestão da AGX Engenharia (versão 121): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
+Sistema de gestão da AGX Engenharia (versão 122): painel, obras, clientes, orçamento com composições SINAPI, memória de cálculo, BDI detalhado, simulador de preço, curva ABC, materiais, almoxarifado (compras, notas, envios, ferramentas e EPI), fornecedores e cotações, equipe e diárias, empreitadas, projetos e visitas, financeiro, contábil (DRE, fluxo de caixa, diário, razão, balancete, bancos), físico-financeiro, medição, cronograma e contrato.
 
 - Funciona **sem internet**: os dados ficam salvos no próprio aparelho.
 - Com internet, **sincroniza** com um repositório **privado** do GitHub (`agx-erp-dados`), e todos os aparelhos configurados ficam com os mesmos dados.
@@ -380,3 +380,13 @@ Visual novo em todo o sistema. Todos os módulos, cálculos, PDFs e dados contin
 - **38 composições novas** (`AGX-40001` em diante): tendas, box truss, palcos, geradores, banheiros químicos, octanorm, ACM, grafiato, cimento queimado, escada metálica, manta líquida e outras. Preço de referência pública aparece como **Preço estimado**; insumo sem fonte aparece sem preço.
 - **Composição com fórmulas:** medidas com nome curto e fórmulas nos coeficientes (ex.: `=e/100*1,1`), botão **Calcular** (produtividade da equipe, consumo medido, rendimento da embalagem) e 12 modelos prontos (alvenaria, concreto e argamassa pelo traço, reboco, contrapiso, piso, pintura, drywall, fôrma, armação, impermeabilização, mão de obra).
 - **Quantitativo do orçamento:** em Orçamento › Levantamento de quantitativos, todos os materiais das composições por etapa e somados na obra toda, com quantidade, preço unitário, total e **preço negociado** com o fornecedor. PDF, lista para cotação e Excel com fórmulas.
+
+## Novidades da versão 122
+
+- **Colunas alinhadas nas telas:** o título de cada coluna fica exatamente em cima dos valores, também nas tabelas com campos de digitar.
+- **Escolher o alinhamento** (esquerda, centro ou direita) agora vale para as tabelas da tela, além dos PDFs. Fica em *Alinhamento das colunas*, no Orçamento, no Quantitativo do orçamento e em Impressão.
+- **Engenharia de custos** (menu Orçamento), com os métodos clássicos da orçamentação de obras:
+  - *Conferir o orçamento:* serviço sem preço, sem quantidade, sem composição ou repetido, preço distante da composição, BDI, impostos e itens que costumam ser esquecidos; e os serviços que somam 80% do custo.
+  - *Produtividade e equipe:* índice (h/un), produção por dia, horas por função, pessoas para cumprir o prazo e comparação do índice orçado com o real, que vira composição própria.
+  - *Encargos sociais:* horista e mensalista, com custo da hora do profissional.
+  - *Custo horário de equipamento:* hora produtiva e improdutiva. Os dois salvam insumos próprios.
